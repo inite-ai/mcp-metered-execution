@@ -17,6 +17,8 @@ npm run typecheck
 | `src/server.ts` | `MeteredExecution`: capability, `execution/run`, `execution/get`, tools.   |
 | `src/client.ts` | `runProgram`, `getExecution`.                                              |
 | `test/`         | `engine.test.ts` for the rules, `protocol.test.ts` for the wire.           |
+| `src/gateway.ts` | An executor whose tools live on another MCP server.                       |
+| `examples/atlas-demo.ts` | One task on the live INITE Atlas MCP server, direct and as a program. |
 
 ## Server
 
@@ -38,6 +40,22 @@ const result = await runProgram(client, { executionId, runtime: 'javascript', pr
 ```
 
 The host writes `grant` and `budget`. Only `program` comes from the model.
+
+## Scripted comparison
+
+`npx tsx examples/atlas-demo.ts` lists a shelf of the INITE Atlas and reads
+each card, first as the separate calls a model would make, then as one
+metered program through the gateway. No model is involved, so it shows what
+crosses into context and nothing about whether a model writes the program
+well. One run on 2026-12-02 (11 calls):
+
+|         | model round trips | chars into context |
+| ------- | ----------------- | ------------------ |
+| direct  | 11                | 10,054             |
+| program | 1                 | 1,851              |
+
+The 12 tool definitions (16,456 chars) are in context either way. Wall time
+is printed but is not comparable: the second pass hits a warm server.
 
 ## Known limits
 
