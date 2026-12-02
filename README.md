@@ -1,0 +1,46 @@
+# MCP Metered Execution
+
+A proposal for a Model Context Protocol extension, `ai.inite/metered-execution`,
+with a reference implementation.
+
+A client hands an MCP server a short program that calls the server's tools,
+together with a **grant** (which tools, which classes of side effect) and a
+**budget** (time, tool calls, output size, memory, money). The server runs the
+program in a sandbox, enforces both, and returns the output with an
+**execution receipt**: what was consumed, which calls were dispatched, and
+which side effects were applied before the program ended, however it ended.
+
+- [`seps/0000-metered-execution.md`](seps/0000-metered-execution.md): the
+  draft, in SEP format (Extensions Track), written against protocol revision
+  `2026-07-28`.
+- [`reference/`](reference/): server and client on the official TypeScript
+  SDK, with tests.
+
+## Status
+
+Pre-draft, revision 0.1.0. This is an unofficial, vendor-prefixed extension
+under SEP-2133. It has not been submitted to the MCP project, has no sponsor,
+and is not endorsed by anyone. No benchmark has been run yet; the evaluation
+plan is in the draft.
+
+The draft and the reference implementation were prepared with AI assistance.
+
+## Why
+
+Server-side "code mode" ships today as ordinary tools with private contracts.
+In the implementations we read, limits exist but a client cannot see or set
+them, the model writes every argument including any limit, a program that
+fails halfway reports an error string and nothing about the writes it already
+made, and usage is not reported. The draft's Motivation section gives the
+details and the prior art.
+
+## Feedback
+
+Issues are open. The questions we most want answered are listed under "Open
+Questions" in the draft.
+
+## License
+
+Apache-2.0.
+
+Author: Mikhail Savchenko ([mikefluff.com](https://mikefluff.com)), INITE.

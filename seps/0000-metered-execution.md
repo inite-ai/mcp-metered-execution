@@ -1,0 +1,713 @@
+# SEP-0000: Metered Execution Extension
+
+| Field       | Value                                                              |
+| ----------- | ------------------------------------------------------------------ |
+| SEP         | 0000 (unassigned; the number is the PR number)                     |
+| Title       | Metered Execution Extension                                        |
+| Status      | Pre-draft. Not submitted. No sponsor.                              |
+| Type        | Extensions Track                                                   |
+| Created     | 2026-12-02                                                         |
+| Author(s)   | Mikhail Savchenko (mikefluff.com), INITE                           |
+| Sponsor     | None yet                                                           |
+| Extension   | `ai.inite/metered-execution` (unofficial, vendor-prefixed)         |
+| Revision    | 0.1.0, written against protocol revision `2026-07-28`              |
+
+> **Disclosure.** This draft and its reference implementation were prepared
+> with AI assistance. No benchmark has been run yet; the section that depends
+> on one says so.
+
+## Abstract
+
+This extension lets a client hand an MCP server a short program that calls
+the server's tools, together with two things the client decides and the
+program cannot change: a **grant** (which tools the program may call and
+which classes of side effect it may cause) and a **budget** (how much wall
+time, how many tool calls, how many output bytes, how much compute, how much
+money). The server runs the program in a sandbox, enforces both, and returns
+the program's output with an **execution receipt**: what was consumed, which
+nested calls were dispatched, and which side effects were applied before the
+program ended, however it ended.
+
+The extension does not standardize a sandbox, a discovery mechanism or a
+tool-search method. It standardizes the contract around an execution: what is
+asked for, what is allowed, what it may cost, and what is reported afterwards.
+
+## Motivation
+
+Programmatic tool calling ("code mode") is established practice. The client
+best-practices guide describes it as a host-side pattern in which "the model
+writes code that calls tools" and notes that it "requires clients to
+implement a sandbox environment". Server-side variants ship today as ordinary
+tools with private contracts: Cloudflare's `codeMcpServer()` and
+`openApiMcpServer()` (`code`, `search`, `execute`), and FastMCP's CodeMode
+transform (`search`, `get_schema`, `execute`).
+
+Reading those implementations side by side shows what is missing. None of
+this is a criticism of them; each is marked experimental by its authors.
+
+1. **Limits exist and are invisible.** Cloudflare's executor has a 60 s
+   default timeout and truncates text at roughly 6,000 tokens; FastMCP caps an
+   execution at 50 tool calls and 100 MB by default. A client cannot read any
+   of these, cannot ask for less, and cannot tell which one ended a run.
+2. **The model writes its own limits, or nobody does.** When execution is a
+   tool, every argument comes from the model. There is no place for the host
+   to say "this program may read, may not write, and may spend at most five
+   cents" in a way the model cannot edit.
+3. **Partial failure is unreported.** A program makes seven writes and throws
+   on the eighth. The caller receives an error string. Cloudflare's own
+   documentation says "Truncation does not reduce API work already
+   performed." Neither MCP wrapper returns a record of the nested calls.
+   (Cloudflare's separate runtime API does keep a call log with `applied`,
+   `pending`, `reverted` and `error` states, which shows the need is real; it
+   is not exposed through MCP.)
+4. **Usage is unreported.** No implementation returns what an execution
+   consumed.
+
+The same gaps recur in the specification repository as separate threads:
+per-call budgets for sampling with a typed `budget_exceeded` failure
+(discussion #2736), a portable execution record for multi-step workflows
+(discussion #2493), effect receipts with a `failed_after_effects` disposition
+(agents-ig PR #31), lost responses on mutating calls (issue #3394), and cost
+metadata on tools (experimental-ext-tool-annotations PR #11). Each addresses
+one call. A program is the unit where they meet, because a program is where
+one request turns into many calls that no model and no person sees one by one.
+
+### Why server-side at all
+
+The official guidance places the sandbox in the host, and that remains the
+right default for a host that has one. A server-side contract is worth having
+for three cases the host-side pattern does not cover:
+
+- **Hosts with no sandbox.** Most MCP clients cannot run untrusted code. For
+  them, code mode exists only if a server offers it.
+- **Data locality.** In a host-side loop every intermediate result crosses the
+  wire to the host. When the tools are in-process on the server, or the server
+  is a gateway in front of many upstream servers, running the program beside
+  the tools removes those round trips.
+- **Accounting at the source.** Only the party executing the calls can state
+  what was dispatched and what it cost. A receipt produced anywhere else is a
+  reconstruction.
+
+The receipt and budget shapes defined here do not depend on where the code
+runs. A host-side broker could emit the same receipt; see Open Questions.
+
+## Design Principles
+
+1. **The host sets the limits, the model writes the program.** Grant and
+   budget are request parameters outside the program. Nothing the program does
+   can widen them.
+2. **A limit the server cannot enforce is refused, never ignored.**
+3. **Once anything was dispatched, the answer is a receipt.** A failed program
+   is a result, not a protocol error, for the reason tool execution errors are
+   results: the caller needs the detail to decide what to do next.
+4. **Unknown is a valid answer.** A call that was dispatched and whose outcome
+   was never observed is reported as unknown, not guessed.
+5. **A grant never adds authority.** It narrows what the caller could already
+   do with `tools/call`.
+6. **Stay out of discovery.** How a client learns which tools exist is the
+   business of `tools/list` and of whatever the Progressive Disclosure Working
+   Group recommends. A program names its tools.
+
+## Specification
+
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as in
+RFC 2119.
+
+### Extension identifier
+
+`ai.inite/metered-execution`. This is an unofficial extension under SEP-2133.
+If it is ever adopted officially, the identifier follows SEP-3392.
+
+### Capability negotiation
+
+A server declares the extension in the `server/discover` result:
+
+```json
+{
+  "capabilities": {
+    "tools": {},
+    "extensions": {
+      "ai.inite/metered-execution": {
+        "runtimes": ["javascript"],
+        "dimensions": {
+          "wallTimeMs":   { "max": 30000, "default": 10000 },
+          "toolCalls":    { "max": 100,   "default": 20 },
+          "outputBytes":  { "max": 65536, "default": 16384 },
+          "memoryBytes":  { "max": 67108864 },
+          "computeUnits": { "max": 1000000000, "unit": "com.example/fuel" },
+          "cost":         { "max": "1.00", "currency": "USD" }
+        },
+        "effects": ["read", "write"],
+        "trace": ["none", "digest", "full"],
+        "receiptTtlMs": 86400000,
+        "maxProgramBytes": 65536
+      }
+    }
+  }
+}
+```
+
+| Field             | Meaning                                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `runtimes`        | Runtime profiles the server runs. `javascript` is defined below; others use a vendor-prefixed name.  |
+| `dimensions`      | Every budget dimension the server meters, with its ceiling (`max`) and the value used when a request omits it (`default`; if absent, `max`). |
+| `effects`         | Effect classes the server is willing to let a program cause. A server that offers only `read` runs read-only programs. |
+| `trace`           | Trace levels the server can produce.                                                                 |
+| `receiptTtlMs`    | How long a finished execution's result stays retrievable with `execution/get`.                       |
+| `maxProgramBytes` | Largest program source accepted, in UTF-8 bytes.                                                     |
+
+A server MUST meter `wallTimeMs`, `toolCalls` and `outputBytes`. Other
+dimensions are optional. A server MUST NOT list a dimension it does not
+enforce.
+
+A client declares the extension per request with an empty settings object in
+`params._meta["io.modelcontextprotocol/clientCapabilities"].extensions`. A
+server MUST reject `execution/run` and `execution/get` from a client that did
+not declare it, with `-32021` (`MISSING_REQUIRED_CLIENT_CAPABILITY`).
+
+### Effect classes
+
+The server assigns every tool exactly one effect class:
+
+| Class         | Meaning                                              | Core annotation it corresponds to                        |
+| ------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| `read`        | Does not modify its environment.                     | `readOnlyHint: true`                                     |
+| `write`       | Modifies its environment, additively only.           | `readOnlyHint: false`, `destructiveHint: false`          |
+| `destructive` | May update or remove what exists.                    | `readOnlyHint: false`, `destructiveHint: true`           |
+
+The class a server enforces MUST agree with the annotations it publishes for
+the tool. A tool with no annotations is `destructive`, which is what the core
+defaults say. The classes are ordered `read` < `write` < `destructive`; they
+are listed individually in a grant and one does not imply another.
+
+Core annotations are hints that clients are told not to trust from untrusted
+servers. Here the classification is not a hint to the client: it is the rule
+the server enforces against the program. A server that misclassifies its own
+tool has a bug the receipt will show.
+
+### Running a program: `execution/run`
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "execution/run",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {
+        "extensions": { "ai.inite/metered-execution": {} }
+      }
+    },
+    "executionId": "0f8b6c1e-6a52-4f0b-9d5e-3b1f6f1f2a10",
+    "runtime": "javascript",
+    "program": "export default async ({ tools, input }) => { /* ... */ }",
+    "input": { "status": "overdue" },
+    "grant": {
+      "effects": ["read", "write"],
+      "tools": {
+        "list_customers": {},
+        "list_invoices": { "maxCalls": 50 },
+        "send_reminder": { "maxCalls": 3 }
+      }
+    },
+    "budget": {
+      "wallTimeMs": 8000,
+      "toolCalls": 60,
+      "outputBytes": 8192,
+      "cost": { "amount": "0.05", "currency": "USD" }
+    },
+    "trace": "digest"
+  }
+}
+```
+
+| Param         | Required | Meaning                                                                                       |
+| ------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `executionId` | yes      | Chosen by the client, unique per execution. A UUID is RECOMMENDED.                            |
+| `runtime`     | yes      | One of the server's `runtimes`.                                                               |
+| `program`     | yes      | Program source, as the runtime profile defines it.                                            |
+| `input`       | no       | Any JSON value, handed to the program. Lets a host pass data without splicing it into source. |
+| `grant`       | yes      | What the program may do. See below.                                                           |
+| `budget`      | no       | Per-dimension limits. An omitted dimension takes the server's `default`.                      |
+| `trace`       | no       | `none`, `digest` or `full`. Default `digest`.                                                 |
+
+#### Grant
+
+`grant.tools` maps a tool name to its constraints. A program can call only
+the tools named there. `maxCalls`, if present, caps calls to that tool within
+this execution. `grant.effects` lists the effect classes the program may
+cause; if omitted it is `["read"]`.
+
+Before running anything, the server MUST check the grant and reject the
+request (see Errors) if:
+
+- a named tool does not exist or the caller is not authorized to call it
+  directly;
+- a named tool's effect class is absent from `grant.effects`;
+- `grant.effects` contains a class absent from the server's `effects`.
+
+Because the grant names its tools, this check is complete before the first
+instruction runs: a program cannot fail halfway for asking for a class nobody
+granted.
+
+A nested call is subject to every access control a direct `tools/call` from
+the same caller would be. The grant narrows; it never adds.
+
+#### Budget
+
+Dimensions defined by this revision:
+
+| Dimension      | Unit                         | Counts                                                                 | Enforced            |
+| -------------- | ---------------------------- | ---------------------------------------------------------------------- | ------------------- |
+| `wallTimeMs`   | milliseconds                 | Elapsed time while the program is running or waiting on a nested call. | by interruption     |
+| `toolCalls`    | calls                        | Nested calls dispatched, whatever their outcome.                       | before dispatch     |
+| `outputBytes`  | bytes                        | The program's output, serialized as UTF-8 JSON.                        | at completion       |
+| `memoryBytes`  | bytes                        | Peak sandbox memory.                                                   | by interruption     |
+| `computeUnits` | named by the server's `unit` | Runtime-defined work (instructions, fuel).                             | by interruption     |
+| `cost`         | decimal string + ISO 4217    | What the server charges for nested calls and for the execution itself. | before dispatch     |
+
+Rules:
+
+- The server MUST reject a request whose budget names a dimension the server
+  did not advertise, or a `cost.currency` other than the advertised one.
+- A requested value above the server's `max` is lowered to `max`. The receipt
+  states the limits actually applied.
+- For a dimension enforced **before dispatch**, the server MUST NOT dispatch a
+  call that would take consumption past the limit. For `cost`, a call whose
+  price is not known in advance MUST NOT be dispatched unless its maximum
+  price fits in what remains. These dimensions are never overshot.
+- For a dimension enforced **by interruption**, the server MUST stop the
+  program promptly after the limit is passed. Reported usage MAY exceed the
+  limit by the amount it took to stop.
+- Exhausting any dimension ends the execution. The program cannot catch it.
+  A program that wants to stop early reads what remains (see the runtime
+  profile).
+- Output larger than `outputBytes` is not truncated. The execution ends
+  `budget_exhausted` with no output, since a prefix of a JSON document is not
+  a usable value.
+
+### Result
+
+`execution/run` answers with a result whenever the grant check passed, however
+the program ended:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "resultType": "complete",
+    "executionId": "0f8b6c1e-6a52-4f0b-9d5e-3b1f6f1f2a10",
+    "status": "failed",
+    "error": {
+      "reason": "program_error",
+      "message": "TypeError: Cannot read properties of undefined (reading 'email')",
+      "seq": 5
+    },
+    "receipt": {
+      "disposition": "failed_after_effects",
+      "programDigest": "sha256:9a1c...e07b",
+      "limits": {
+        "wallTimeMs": 8000, "toolCalls": 60, "outputBytes": 8192,
+        "cost": { "amount": "0.05", "currency": "USD" }
+      },
+      "usage": {
+        "wallTimeMs": 1840, "toolCalls": 5, "outputBytes": 0,
+        "cost": { "amount": "0.012", "currency": "USD" }
+      },
+      "effects": { "applied": 2, "unknown": 0, "notApplied": 0 },
+      "trace": "digest",
+      "calls": [
+        { "seq": 1, "tool": "list_customers", "effect": "read",  "outcome": "ok", "argumentsDigest": "sha256:41f0...", "durationMs": 310, "resultBytes": 4212 },
+        { "seq": 2, "tool": "list_invoices",  "effect": "read",  "outcome": "ok", "argumentsDigest": "sha256:77ab...", "durationMs": 205, "resultBytes": 911 },
+        { "seq": 3, "tool": "send_reminder",  "effect": "write", "outcome": "ok", "applied": "yes", "argumentsDigest": "sha256:0c3d...", "durationMs": 480, "resultBytes": 64 },
+        { "seq": 4, "tool": "list_invoices",  "effect": "read",  "outcome": "ok", "argumentsDigest": "sha256:b2e9...", "durationMs": 198, "resultBytes": 1033 },
+        { "seq": 5, "tool": "send_reminder",  "effect": "write", "outcome": "ok", "applied": "yes", "argumentsDigest": "sha256:5d10...", "durationMs": 455, "resultBytes": 64 }
+      ]
+    }
+  }
+}
+```
+
+#### `status`
+
+| Status             | Meaning                                                                       |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `completed`        | The program returned. `output` holds its value.                               |
+| `failed`           | The program did not compile, threw, or was stopped by an internal fault.      |
+| `budget_exhausted` | A budget dimension ran out. `error.dimension` names it.                       |
+| `cancelled`        | The client cancelled the request.                                             |
+| `running`          | Returned only by `execution/get`: the execution has not ended.                |
+
+`output` is present only when `status` is `completed`. `error` is present for
+`failed` and `budget_exhausted`:
+
+| `error.reason`         | When                                                                      |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `compile_error`        | The source was not a valid program for the runtime.                       |
+| `program_error`        | The program threw and did not catch.                                      |
+| `permission_denied`    | An uncaught failure from calling a tool outside the grant, or past its `maxCalls`. |
+| `approval_required`    | An uncaught failure from calling a tool that needs approval the grant does not carry. |
+| `budget_exhausted`     | With `dimension`.                                                         |
+| `internal`             | The server's fault.                                                       |
+
+`error.seq`, when present, is the last nested call dispatched before the
+failure.
+
+#### Receipt
+
+A server MUST include `receipt` in every `execution/run` and `execution/get`
+result.
+
+- `disposition` summarizes the execution for a caller that reads nothing
+  else. It is absent while `status` is `running`:
+
+  | Disposition            | Meaning                                                                        |
+  | ---------------------- | ------------------------------------------------------------------------------ |
+  | `completed`            | Status is `completed`.                                                         |
+  | `not_executed`         | Ended before any nested call was dispatched.                                   |
+  | `failed_no_effects`    | Did not complete; every dispatched call was `read`, or is known not applied.   |
+  | `failed_after_effects` | Did not complete; at least one `write` or `destructive` call is applied or unknown. |
+
+  The vocabulary follows the call statements drafted in agents-ig PR #31, so
+  one reader can handle both.
+
+- `limits` are the limits applied, after defaults and ceilings. `usage` is
+  consumption in the same dimensions. Both MUST list every dimension the
+  server meters for this execution.
+
+- `effects` counts dispatched calls whose class is not `read`, by whether the
+  effect took place: `applied`, `unknown`, `notApplied`.
+
+- `calls` lists nested calls in dispatch order. `seq` starts at 1. At trace
+  level `none` the list is omitted and the counts above still stand.
+
+  | Field             | Present              | Meaning                                                                 |
+  | ----------------- | -------------------- | ----------------------------------------------------------------------- |
+  | `seq`             | always               | Order in which the program made the call, counting denied calls.        |
+  | `tool`            | always               | Tool name.                                                              |
+  | `effect`          | tool is in the grant | The tool's effect class.                                                |
+  | `outcome`         | always               | `ok`; `tool_error` (a result with `isError: true`); `protocol_error`; `denied` (refused before dispatch); `unknown` (dispatched, outcome never observed). |
+  | `applied`         | class is not `read`  | `yes`, `no` or `unknown`. See below.                                    |
+  | `argumentsDigest` | `digest`, `full`     | `sha256:` of the arguments as RFC 8785 canonical JSON.                  |
+  | `arguments`       | `full`               | The arguments.                                                          |
+  | `durationMs`      | when observed        | Time from dispatch to outcome.                                          |
+  | `resultBytes`     | when observed        | Size of the result handed to the program.                               |
+  | `cost`            | when metered         | What this call cost.                                                    |
+
+  A receipt never contains tool results.
+
+- **`applied`.** For a call that is not `read`: `yes` when `outcome` is `ok`;
+  `unknown` when `outcome` is `unknown`; for `tool_error` and
+  `protocol_error`, `no` only if the server knows the effect did not take
+  place, otherwise `unknown`. A `denied` call was never dispatched, is `no`,
+  and does not count toward `toolCalls`.
+
+- `programDigest` is `sha256:` of the program source as UTF-8.
+
+- A receipt is a statement by the server. Signing it is out of scope; a
+  server MAY carry a signature in the receipt's `_meta`.
+
+### Retrieving an execution: `execution/get`
+
+```json
+{ "jsonrpc": "2.0", "id": 8, "method": "execution/get",
+  "params": { "executionId": "0f8b6c1e-6a52-4f0b-9d5e-3b1f6f1f2a10" } }
+```
+
+The result has the shape of an `execution/run` result. `execution/get` never
+runs anything.
+
+This is how a client learns what happened when it did not get the answer: the
+response was lost, the client timed out, or it cancelled. On Streamable HTTP,
+cancelling means closing the response stream, so the receipt of a cancelled
+execution can only be fetched afterwards.
+
+- A server MUST keep the result of an execution for at least `receiptTtlMs`
+  after it ends, and MUST record an execution before dispatching its first
+  nested call.
+- A server MUST answer only the caller whose authorization started the
+  execution.
+- A second `execution/run` with an `executionId` the server already holds MUST
+  NOT run anything and MUST be rejected with reason `duplicate_execution`.
+
+### Approval
+
+A server MAY require a user's approval before a tool is called, by its own
+policy. A program runs unattended, so approval is given in the grant, before
+the execution starts:
+
+```json
+"send_reminder": { "maxCalls": 3, "approved": true }
+```
+
+`approved: true` is the host's statement that the user agreed to this tool
+being called by this program, up to `maxCalls` times. A host MUST NOT set it
+without that agreement, and SHOULD set `maxCalls` whenever it sets `approved`.
+
+A call to a tool that requires approval and is not marked `approved` is
+refused inside the program with `outcome: "denied"`. The program may catch the
+refusal and continue. The receipt's `calls` then show which tools need
+approval, and the host can ask the user and run again.
+
+This revision does not pause an execution to ask. The multi round-trip
+mechanism is defined for `tools/call`, `prompts/get` and `resources/read`
+only, and the official TypeScript SDK (2.4.0) rejects an `input_required`
+result from any other method. See Open Questions.
+
+### Cancellation and progress
+
+Cancellation follows the base protocol: closing the response stream on
+Streamable HTTP, `notifications/cancelled` on stdio. On cancellation the
+server MUST stop dispatching nested calls. A call in flight is recorded with
+the outcome the server observes, or `unknown`. The result stays available
+through `execution/get` with status `cancelled`.
+
+If the request carried a `progressToken`, the server MAY send
+`notifications/progress`, with `progress` set to the number of nested calls
+dispatched.
+
+### Runtime profile: `javascript`
+
+The program is the source of one ECMAScript module whose default export is an
+async function taking one argument:
+
+```js
+export default async ({ tools, input, budget }) => {
+  const customers = await tools.call("list_customers", { status: input.status });
+  const overdue = [];
+  for (const c of customers.structuredContent.customers) {
+    if (budget.remaining().toolCalls < 2) break;
+    const inv = await tools.call("list_invoices", { customerId: c.id, status: "overdue" });
+    if (inv.structuredContent.invoices.length) {
+      overdue.push({ customer: c.name, count: inv.structuredContent.invoices.length });
+    }
+  }
+  return overdue;
+};
+```
+
+| Member                   | Behavior                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `input`                  | The request's `input`, or `undefined`.                                                   |
+| `tools.call(name, args)` | Dispatches a nested call. Resolves to the tool's result (`content`, `structuredContent`, `isError`), including when `isError` is true. Rejects with an error whose `code` is `permission_denied`, `approval_required` or `protocol_error`. |
+| `budget.remaining()`     | An object with what is left in each metered dimension.                                   |
+
+- The value the function resolves to is the output. It MUST be JSON-serializable.
+- The sandbox MUST NOT give the program network access, a file system,
+  environment variables, credentials, or the ability to load code from
+  outside the request. Everything the program reaches, it reaches through
+  `tools.call`.
+- A program MAY have several calls in flight. `seq` follows dispatch order.
+- The language level is at least ES2023. A server MAY accept more.
+
+The profile fixes one untyped entry point on purpose. A client that wants
+typed stubs generates them from `tools/list` (`inputSchema`, `outputSchema`)
+and prepends them to the program; nothing in the protocol needs to know.
+
+Other runtimes (WebAssembly modules, Python) can be defined as further
+profiles without changing anything above. This revision defines none.
+
+### Errors
+
+A JSON-RPC error means nothing ran and there is no receipt.
+
+| Code     | `data.reason`           | When                                                           |
+| -------- | ----------------------- | -------------------------------------------------------------- |
+| `-32021` |                         | The client did not declare the extension.                      |
+| `-32602` | `unknown_runtime`       | `runtime` is not offered.                                      |
+| `-32602` | `program_too_large`     | Source exceeds `maxProgramBytes`.                              |
+| `-32602` | `unknown_tool`          | A granted tool does not exist or is not callable by the caller. `data.tools` lists them. |
+| `-32602` | `effect_not_granted`    | A granted tool's class is absent from `grant.effects`. `data.tools` lists them with their class. |
+| `-32602` | `effect_not_offered`    | `grant.effects` names a class the server does not offer.       |
+| `-32602` | `unsupported_dimension` | The budget names a dimension the server does not meter, or another currency. |
+| `-32602` | `duplicate_execution`   | The `executionId` is already known.                            |
+| `-32602` | `unknown_execution`     | `execution/get` for an id the caller has no execution under.   |
+
+Once the grant check has passed, the server MUST answer with a result, not an
+error, including for a program that fails to compile (`not_executed`).
+
+## Rationale
+
+**A method, not a tool.** Every shipping implementation exposes execution as a
+tool, and a tool works with every client today. But a tool's arguments are
+written by the model, and the point of a grant and a budget is that the model
+does not write them. A method gives the host its own parameters. A server MAY
+also expose a tool facade for clients without the extension; it then runs
+under server defaults and SHOULD return the receipt as `structuredContent`.
+
+**No search method.** An earlier sketch had `execution/search` and
+`execution/describe`. They were removed. Discovery has an owner (the
+Progressive Disclosure Working Group has an open groups proposal and a written
+critique of search-plus-execute meta-tools), and an execution contract that
+depends on one discovery design would have to change when that design does.
+
+**The grant names tools instead of patterns.** Naming makes the grant
+checkable before execution, keeps it readable by a person approving it, and
+means a server adding a tool never widens an existing program's reach.
+
+**Budget exhaustion is uncatchable.** If a program could catch it, the handler
+would run on a budget that is already spent. This is the lesson of gas in
+smart-contract runtimes, which solved the same problem: untrusted code, a
+caller-set ceiling, and a receipt that reports consumption whether or not the
+code finished.
+
+**`applied` is three-valued.** Issue #3394 documents what happens when a
+mutating call's response is lost: the caller cannot tell whether to retry. A
+program multiplies that. Forcing a yes/no would make servers guess, and a
+receipt that guesses is worse than none.
+
+**Client-chosen `executionId`.** A server-chosen id is lost with the response
+it was sent in, which is the case `execution/get` exists for.
+
+**Not built on Tasks.** The Tasks extension applies to `tools/call` only. This
+revision keeps executions bounded by `wallTimeMs` and synchronous. See Open
+Questions.
+
+### Prior art
+
+| Work                                                        | Relation                                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Client best practices, "Programmatic Tool Calling"          | Host-side pattern. Its sandbox rules (no network, no credentials, limits) are adopted here as server requirements, and its rule that approving a script is not blanket approval of its calls is why approval is per tool, in the grant, with a call cap. |
+| Cloudflare `codeMcpServer` / `openApiMcpServer`             | Server-side execution as tools. No client-visible limits, no trace, no usage.              |
+| Cloudflare codemode runtime API                             | Call log with applied/pending/reverted states, approval pauses, replay. Closest design; not an MCP contract. |
+| FastMCP CodeMode                                            | Server-side execution as tools; `max_tool_calls`, memory and time caps, not reported.      |
+| SEP-1928 (closed, dormant)                                  | Proposed standard `searchTools` / `runSandbox` tools. No grant, budget or receipt.         |
+| ext-skills#64                                               | A server-side `execute_script` tool was considered and not adopted for Skills.             |
+| Discussion #2736                                            | Per-call limits and a typed `budget_exceeded` failure for sampling. Same shape, one call.  |
+| agents-ig PR #31 (AMEP)                                     | Signed per-call effect receipts and dispositions. This draft reuses the disposition terms. |
+| experimental-ext-tool-annotations (`action-metadata`, PR #11) | Per-tool effect and cost metadata. Would be the source of effect classes and prices.     |
+| SEP-2624 Interceptors                                       | Cross-cutting validation and audit around calls. Nested calls SHOULD pass through them.    |
+| core-primitives-wg, tool result shape                       | Names programmatic callers as a first-class consumer. Decides what `tools.call` resolves to. |
+| Issue #3394                                                 | Lost responses on mutating calls. `executionId` plus `execution/get` is this draft's answer at program level. |
+
+## Backward Compatibility
+
+The extension adds two methods and changes nothing existing. A server without
+it answers `-32601`. A client without it sees no difference. Tools remain
+callable with `tools/call`.
+
+## Security Implications
+
+**The server runs code it did not write.** The sandbox requirements above are
+the minimum. A server SHOULD treat every program as hostile: bound memory and
+compute even when the client did not ask, and isolate executions of different
+callers from each other.
+
+**Secrets.** The objection raised against server-side scripts (typescript-sdk
+#3168) is exposure of server-held secrets to client code. The program never
+holds a credential: it calls tools, and the server calls the tools' backends
+as it does for `tools/call`. A server MUST NOT place credentials in anything a
+program can read, including tool results and error messages.
+
+**Unreviewed data flow.** Inside a program, one tool's output becomes another
+tool's input without a model or a person reading it. Text returned by a `read`
+tool can therefore steer a `write` call. The controls are the grant (a
+read-only grant cannot be steered into writing) and `maxCalls`. A host SHOULD
+NOT grant `write` or `destructive` together with tools that return content
+from untrusted sources unless a person approved those tools for this program
+and `maxCalls` is small.
+
+**Human in the loop.** The base specification says there SHOULD always be a
+human able to deny tool invocations. A host SHOULD show the user the grant and
+budget, which are short and exact, in place of the program, which most users
+cannot review. Approving a grant is not approving each call: the server still
+checks every call against it.
+
+**Gateways.** A server that fronts other servers and runs programs across them
+is a confused-deputy risk. Such a server MUST evaluate each nested call with
+the caller's authority for that upstream server, never its own.
+
+**Receipts disclose.** Arguments may hold personal data; the default trace
+level is `digest` for that reason. `execution/get` MUST be bound to the
+caller's authorization.
+
+**Denial of service.** Advertised ceilings are a promise of capacity. A server
+SHOULD rate-limit executions per caller as it does tool calls.
+
+**Receipts are claims.** A receipt is as trustworthy as the server that issued
+it. It makes a server's account of an execution explicit and comparable; it
+does not make it true.
+
+## Reference Implementation
+
+`reference/` in this repository, on the official TypeScript SDK
+(`@modelcontextprotocol/server` and `/client` 2.4.0), served for protocol
+revision `2026-07-28` through `createMcpHandler`:
+
+- `src/engine.ts`: grant check, budget, sandbox (QuickJS compiled to
+  WebAssembly), receipt. No protocol in it.
+- `src/server.ts`: the capability, `execution/run`, `execution/get`, and one
+  way to define a tool so that `tools/call` and programs run the same handler
+  under the class its annotations state.
+- `src/client.ts`: the two calls a host makes.
+- `test/`: 28 tests, one per rule a reader is likely to doubt (a budget cannot
+  be caught, cost is never overshot, a call in flight at the limit is
+  `unknown`, an execution never runs twice).
+
+It meters `wallTimeMs`, `toolCalls`, `outputBytes`, `memoryBytes` and `cost`,
+and does not offer `computeUnits`.
+
+Two things the implementation taught that the text now reflects:
+
+- **A runtime's own memory limit is not a budget.** QuickJS reports its limit
+  as an exception the program can catch and loop on. The budget has to be
+  enforced from outside the program, with the runtime's limit set above it.
+- **An extension method cannot pause for input today.** The SDK accepts
+  `input_required` from `tools/call`, `prompts/get` and `resources/read` only,
+  which is why approval travels in the grant.
+
+Not yet built: the experimental deployment on INITE Atlas, whose hub indexes
+roughly 16,800 public MCP servers. It will grant `read` only.
+
+## Evaluation Plan
+
+Maintainers have asked that proposals in this area come with evals. Not yet
+run. The plan is to compare three arms on the same tasks and tool catalog:
+
+| Arm                       | What the model sees                                           |
+| ------------------------- | ------------------------------------------------------------- |
+| A. Direct                 | All tool definitions; one `tools/call` per step.              |
+| B. Search, then call      | A search tool; definitions on demand; one `tools/call` per step. |
+| C. Metered execution      | A search tool; one `execution/run` per task.                  |
+
+Measured per task: tokens in the initial context, total tokens, model round
+trips, end-to-end latency, task success, cost. Arm B is the baseline that
+matters; beating arm A is expected and proves little. The tasks, catalog and
+harness will be published with the results.
+
+## Open Questions
+
+1. **Pausing for approval.** Asking the user in the middle of an execution
+   needs `input_required` on an extension method, which SEP-2322 does not
+   provide for and the TypeScript SDK refuses. Until it is allowed, approval
+   is given up front in the grant. Pausing also needs a rule against
+   dispatching a call twice on resume (a journal of call results, or a
+   suspended sandbox).
+2. **Durable executions.** Should a long execution be a task? That needs Tasks
+   to cover methods other than `tools/call`, or the tool facade.
+3. **Method names.** `execution/run` and `execution/get` are unprefixed, as in
+   official extensions. Should an unofficial extension prefix its methods?
+4. **Error codes.** Everything here is `-32602` with `data.reason`. Dedicated
+   codes may be warranted.
+5. **`tools.call` result shape.** Tied to the Core Primitives WG's typed tool
+   results. Resolving to `structuredContent` directly would make programs
+   shorter and may be right once return types are discoverable.
+6. **Should `isError` reject?** The profile mirrors `tools/call` and resolves.
+7. **Effect vocabulary.** Three classes from core annotations, or the richer
+   `action-metadata` vocabulary once it settles.
+8. **Reverting.** Cloudflare's runtime has `revert` functions and rollback.
+   Left out: most tools have no inverse, and a partial rollback needs its own
+   receipt.
+9. **Discovery inside a program.** Cloudflare's `search` runs code over an API
+   description. Should a profile offer `tools.list()`? Left out to stay clear
+   of discovery.
+10. **Host-side receipts.** The receipt does not depend on where code runs.
+    Should a host-side broker emit the same shape, and does that belong in a
+    separate document?
+11. **Routing headers.** Whether `execution/get` should set `Mcp-Name` to the
+    `executionId`, as Tasks does for `taskId`.
+12. **Which group.** The Progressive Disclosure WG's charter names code mode;
+    receipts and budgets are being discussed in the Agents IG and the
+    Financial Services IG. No single group owns both halves.
