@@ -7,6 +7,7 @@
  * not its own (the draft's "Gateways" paragraph). This one fronts a server
  * that answers openly, so there is one authority and nothing to confuse.
  */
+import { loadQuickJS } from './quickjs.ts'
 import type { Client } from '@modelcontextprotocol/client'
 import { MeteredExecutor, type ExecutorSettings, type HostTool, type ToolResult } from './engine.ts'
 import { effectOf } from './server.ts'
@@ -38,5 +39,5 @@ export async function upstreamExecutor(client: Client, settings: ExecutorSetting
         return { content: r.content as unknown[], structuredContent: r.structuredContent, isError: r.isError === true }
       },
     })
-  return { executor: new MeteredExecutor(settings, (name) => host.get(name)), tools }
+  return { executor: new MeteredExecutor(settings, (name) => host.get(name), loadQuickJS), tools }
 }

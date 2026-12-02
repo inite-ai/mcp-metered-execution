@@ -1,4 +1,5 @@
 import { MeteredExecutor, type ExecutionResult } from '../../reference/src/engine.ts'
+import { loadQuickJS } from '../../reference/src/quickjs.ts'
 import { buildTools, type ToolDef, type World } from './data.ts'
 
 /** What a program in the benchmark may spend. The host sets this; the model does not see a way to change it. */
@@ -11,6 +12,7 @@ export function executorFor(world: World, unconnected: ToolDef[] = []) {
   const executor = new MeteredExecutor(
     { dimensions: { wallTimeMs: { max: 30_000 }, toolCalls: { max: 300 }, outputBytes: { max: 16_384 }, memoryBytes: { max: 64 << 20 } }, effects: ['read'], receiptTtlMs: 60_000, maxProgramBytes: 65_536 },
     (name) => tools.host.get(name),
+    loadQuickJS,
   )
   const grant = { effects: ['read' as const], tools: Object.fromEntries([...tools.host.keys()].map((name) => [name, {}])) }
   const run = (program: string, input?: unknown): Promise<ExecutionResult> =>

@@ -7,6 +7,8 @@ import { McpServer, MissingRequiredClientCapabilityError, ProtocolError, type Se
 import { z } from 'zod'
 import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type ToolResult } from './engine.ts'
 import { IsolatedExecutor } from './isolated.ts'
+import { loadQuickJS } from './quickjs.ts'
+import { threadFromFile } from './spawn.ts'
 
 const INVALID_PARAMS = -32602
 
@@ -63,7 +65,7 @@ export class MeteredExecution {
     options: { isolated?: boolean } = {},
   ) {
     const resolve = (name: string) => this.#tools.get(name)
-    this.executor = options.isolated ? new IsolatedExecutor(settings, resolve) : new MeteredExecutor(settings, resolve)
+    this.executor = options.isolated ? new IsolatedExecutor(settings, resolve, threadFromFile) : new MeteredExecutor(settings, resolve, loadQuickJS)
   }
 
   /** Declares the capability and registers `execution/run`, `execution/get` and every tool on `mcp`. */

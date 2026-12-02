@@ -13,11 +13,14 @@ npm run typecheck
 
 | File            | What it is                                                                 |
 | --------------- | -------------------------------------------------------------------------- |
-| `src/engine.ts` | Grant check, budget, QuickJS sandbox, receipt. No protocol.                |
+| `src/model.ts`  | The receipt's words, the settings a server publishes.                       |
+| `src/engine.ts` | The check before anything runs, and the executions kept. No protocol.      |
+| `src/execution.ts` | One execution: QuickJS sandbox, calls, budget, receipt.                 |
 | `src/server.ts` | `MeteredExecution`: capability, `execution/run`, `execution/get`, tools.   |
 | `src/client.ts` | `runProgram`, `getExecution`.                                              |
 | `test/`         | `engine.test.ts` for the rules, `protocol.test.ts` for the wire.           |
-| `src/isolated.ts`, `src/worker.ts` | The same executor with each program on its own thread.    |
+| `src/isolated.ts`, `src/thread.ts` | The same executor with each program on its own thread.    |
+| `src/quickjs.ts`, `src/spawn.ts`, `src/worker.ts` | This reference's interpreter build and how it starts a thread; a host passes its own. |
 | `src/gateway.ts` | An executor whose tools live on another MCP server.                       |
 | `examples/atlas-demo.ts` | One task on the live INITE Atlas MCP server, direct and as a program. |
 
@@ -65,6 +68,16 @@ well. One run on 2026-12-02 (11 calls):
 
 The 12 tool definitions (16,456 chars) are in context either way. Wall time
 is printed but is not comparable: the second pass hits a warm server.
+
+## Taking it into a host
+
+`model.ts`, `engine.ts`, `execution.ts`, `isolated.ts` and `thread.ts` import
+nothing from the MCP SDK and are written for an older compile target (no `#`
+fields, no bigint literals), with no function over 150 lines. A host copies
+them and supplies two things: the interpreter (`MeteredExecutor`'s `load`) and
+how a thread starts (`IsolatedExecutor`'s `spawn`). INITE Atlas does this with
+QuickJS as a single file and a thread started from a bundled string, on a
+server that does not use the SDK.
 
 ## Known limits
 

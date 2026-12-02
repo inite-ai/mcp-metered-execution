@@ -7,9 +7,12 @@
  * control back; here the thread is ended from outside when it does not.
  *
  * Tools still run on the main thread, with the caller's own authorization, exactly as for tools/call.
+ *
+ * How a thread is started is the host's: a file beside this one (`threadFromFile` in ./spawn.ts), or
+ * code a bundler has already made into a string. What runs on it is `serve` from ./thread.ts.
  */
-import { Worker } from 'node:worker_threads'
-import { ExecutionRejected, MeteredExecutor, type Disposition, type ExecutionResult, type Executor, type ExecutorSettings, type HostTool, type RunParams } from './engine.ts'
+import type { Worker } from 'node:worker_threads'
+import { ExecutionRejected, capabilityOf, type Disposition, type ExecutionResult, type Executor, type ExecutorSettings, type HostTool, type RunParams } from './engine.ts'
 
 /** How long past its wall time an execution may take to stop by itself before its thread is ended. */
 const GRACE_MS = 1_000
@@ -26,44 +29,51 @@ type FromWorker =
   | { type: 'rejected'; reason: string; message: string; data?: Record<string, unknown> }
   | { type: 'crashed'; message: string }
 
+/** What a thread is started with: the execution it runs, and how much memory the thread itself may hold. */
+export interface ThreadStart {
+  workerData: unknown
+  resourceLimits: { maxOldGenerationSizeMb: number }
+}
+
 export class IsolatedExecutor implements Executor {
-  readonly #store = new Map<string, Entry>()
-  readonly #capability: Record<string, unknown>
+  private readonly store = new Map<string, Entry>()
 
   constructor(
     readonly settings: ExecutorSettings,
     readonly resolveTool: (name: string, caller: string) => HostTool | undefined,
-  ) {
-    this.#capability = new MeteredExecutor(settings, resolveTool).capability()
-  }
+    /** Starts the thread that runs one execution. */
+    readonly spawn: (start: ThreadStart) => Worker,
+  ) {}
 
   capability(): Record<string, unknown> {
-    return this.#capability
+    return capabilityOf(this.settings)
   }
 
   get(executionId: string, caller: string): ExecutionResult {
-    this.#sweep()
-    const e = this.#store.get(caller + '\u0000' + executionId)
+    this.sweep()
+    const e = this.store.get(caller + '\u0000' + executionId)
     if (!e?.result) throw new ExecutionRejected('unknown_execution', `No execution "${executionId}".`)
     const r = e.result
     return r.status === 'running' ? { ...r, receipt: { ...r.receipt, usage: { ...r.receipt.usage, wallTimeMs: Date.now() - e.startedAt } } } : r
   }
 
-  #sweep() {
+  private sweep(): void {
     const now = Date.now()
-    for (const [k, e] of this.#store) if (e.expiresAt !== undefined && e.expiresAt <= now) this.#store.delete(k)
+    this.store.forEach((e, k) => {
+      if (e.expiresAt !== undefined && e.expiresAt <= now) this.store.delete(k)
+    })
   }
 
   run(params: RunParams, who: { caller: string; signal?: AbortSignal }): Promise<ExecutionResult> {
-    this.#sweep()
+    this.sweep()
     const key = who.caller + '\u0000' + params.executionId
-    if (this.#store.has(key)) return Promise.reject(new ExecutionRejected('duplicate_execution', `Execution "${params.executionId}" already exists. Read it with execution/get.`))
+    if (this.store.has(key)) return Promise.reject(new ExecutionRejected('duplicate_execution', `Execution "${params.executionId}" already exists. Read it with execution/get.`))
     const entry: Entry = { result: undefined, startedAt: Date.now() }
-    this.#store.set(key, entry)
+    this.store.set(key, entry)
 
     const tools = new Map<string, HostTool>()
     const meta: Record<string, unknown> = {}
-    for (const name of Object.keys(params.grant?.tools ?? {})) {
+    for (const name of Object.keys(params.grant.tools)) {
       const t = this.resolveTool(name, who.caller)
       if (!t) continue
       tools.set(name, t)
@@ -76,8 +86,7 @@ export class IsolatedExecutor implements Executor {
     const memoryMb = Math.ceil(this.settings.dimensions.memoryBytes.max / (1 << 20))
 
     return new Promise<ExecutionResult>((resolve, reject) => {
-      const file = import.meta.url.endsWith('.ts') ? './worker.ts' : './worker.js'
-      const worker = new Worker(new URL(file, import.meta.url), {
+      const worker = this.spawn({
         workerData: { settings: this.settings, params, caller: who.caller, tools: meta },
         // The interpreter's memory lives outside the JavaScript heap; this bounds what the thread itself may hold.
         resourceLimits: { maxOldGenerationSizeMb: 64 + memoryMb },
@@ -96,7 +105,7 @@ export class IsolatedExecutor implements Executor {
           entry.expiresAt = Date.now() + this.settings.receiptTtlMs
           resolve(result)
         } else {
-          this.#store.delete(key)
+          this.store.delete(key)
           reject(error!)
         }
       }

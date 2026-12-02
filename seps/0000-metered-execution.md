@@ -636,8 +636,9 @@ does not make it true.
 (`@modelcontextprotocol/server` and `/client` 2.4.0), served for protocol
 revision `2026-07-28` through `createMcpHandler`:
 
-- `src/engine.ts`: grant check, budget, sandbox (QuickJS compiled to
-  WebAssembly), receipt. No protocol in it.
+- `src/engine.ts`, `src/execution.ts`: grant check, budget, sandbox (QuickJS
+  compiled to WebAssembly), receipt. No protocol in them, so a server that
+  does not use the SDK can take them as they are.
 - `src/server.ts`: the capability, `execution/run`, `execution/get`, and one
   way to define a tool so that `tools/call` and programs run the same handler
   under the class its annotations state.
