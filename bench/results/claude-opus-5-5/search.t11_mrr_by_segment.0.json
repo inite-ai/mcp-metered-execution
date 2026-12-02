@@ -1,0 +1,2273 @@
+{
+ "row": {
+  "arm": "search",
+  "task": "t11_mrr_by_segment",
+  "kind": "fanout",
+  "rep": 0,
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 6,
+  "firstPromptTokens": 2611,
+  "inputTokens": 16,
+  "cacheReadTokens": 47547,
+  "cacheWriteTokens": 30986,
+  "outputTokens": 7971,
+  "costUsd": 0.32392340000000003,
+  "modelMs": 54954,
+  "directCalls": 125,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 49916
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "What is the total MRR of each customer segment? Answer with keys \"smb\", \"mid\" and \"enterprise\" (whole USD)."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01CPj3PvMYZnjGLjpWSeoezo",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "customer MRR segment"
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01CPj3PvMYZnjGLjpWSeoezo",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01SeG6qa5KeuPhK5kTkwWrkJ",
+     "name": "list_customers",
+     "input": {},
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SeG6qa5KeuPhK5kTkwWrkJ",
+     "content": "{\"customers\":[{\"id\":\"C-0001\",\"name\":\"Pelne Logistics\",\"country\":\"BR\"},{\"id\":\"C-0002\",\"name\":\"Ropel Labs\",\"country\":\"US\"},{\"id\":\"C-0003\",\"name\":\"Delist Health\",\"country\":\"BR\"},{\"id\":\"C-0004\",\"name\":\"Hamquiar Group\",\"country\":\"DE\"},{\"id\":\"C-0005\",\"name\":\"Zoar Group\",\"country\":\"US\"},{\"id\":\"C-0006\",\"name\":\"Quiro Foods\",\"country\":\"FR\"},{\"id\":\"C-0007\",\"name\":\"Tavqui Logistics\",\"country\":\"DE\"},{\"id\":\"C-0008\",\"name\":\"Tenzobri Freight\",\"country\":\"JP\"},{\"id\":\"C-0009\",\"name\":\"Nodelno Group\",\"country\":\"JP\"},{\"id\":\"C-0010\",\"name\":\"Pelhamist Systems\",\"country\":\"BR\"},{\"id\":\"C-0011\",\"name\":\"Neluol Health\",\"country\":\"US\"},{\"id\":\"C-0012\",\"name\":\"Hamqui Health\",\"country\":\"FR\"},{\"id\":\"C-0013\",\"name\":\"Delnolu Labs\",\"country\":\"JP\"},{\"id\":\"C-0014\",\"name\":\"Luar Studio\",\"country\":\"JP\"},{\"id\":\"C-0015\",\"name\":\"Delurten Labs\",\"country\":\"US\"},{\"id\":\"C-0016\",\"name\":\"Miqui Freight\",\"country\":\"GB\"},{\"id\":\"C-0017\",\"name\":\"Artav Group\",\"country\":\"JP\"},{\"id\":\"C-0018\",\"name\":\"Pelol Freight\",\"country\":\"DE\"},{\"id\":\"C-0019\",\"name\":\"Miham Systems\",\"country\":\"JP\"},{\"id\":\"C-0020\",\"name\":\"Shatendel Systems\",\"country\":\"GB\"},{\"id\":\"C-0021\",\"name\":\"Zomiist Health\",\"country\":\"JP\"},{\"id\":\"C-0022\",\"name\":\"Quibri Foods\",\"country\":\"US\"},{\"id\":\"C-0023\",\"name\":\"Olol Foods\",\"country\":\"BR\"},{\"id\":\"C-0024\",\"name\":\"Tenvo Media\",\"country\":\"BR\"},{\"id\":\"C-0025\",\"name\":\"Quisha Studio\",\"country\":\"FR\"}],\"nextCursor\":\"25\",\"total\":120}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS0AUKEAgUGAI4AUIIdGhpbmtpbmcSDH4kWEr5zdFl6KAbIRoMwsI6xRjKUh061nBAIjCAvXlh4qU18iNoMuIMzEQVOWYhPF0X3CyDD12HbbnuQZFGpeWva1NGpx9ChOgavRsq7QSP2YSGK+lN1w5hFi6a+k3CFumA4yelFl6Q7gAKPoiesu1j90GBCB1eBcySculzhpkpvEM91LlQAKYxC7yWgUvC+KJFyC2JgtUSHm5PfRlylVqePpDtWQtDs6bu/c7j9TU+PxXf339PZ0Cu5G1kMZkVBd50n4RIje7yz4nZDyqzVc21YrxGr/pCeWBN7nPmKDix932cbL/LHpC0ldwCA3OdA64BGmq0nOVUx093m0bACFZ27C40CoOddDh8puXnQrjBjVASgaVD4LC8bgJKlfiyphWHxOQ7C4MxfppKg+k2+5DBwdHLjob4ybpllyD5LuRN3GwRkA/kO/5nY/ZfXLmEPiV/8QVMEoSUarNwRNg+Z09xKYOobvuPAWt6He/5ef0QscS7frrH4Xs3+62YwMp+/ThZidIP3ZpHzV19ItlCtyJyDvhF29zgUa0eEw2iY6VboVBFZyrorOQYlSgqZ7YNBy7Wn1QETj/ENQjKzePL+0JnH2zuddZAL6zm58NiQdX+qCrHxxwT9NziKE55+kmLsOI56Ji9LFRSnxp7q6nWlBp0z4wg7GuQRMZTAr0+nHbtXdxM39XRAyDPjNDMKGzGIJaOKeIm6mxFB4DPxPD7zhGze3CtZjehElrUhetqEu8n9ZBIibdLj+ZLAKtJlOB7Ezq3KT7IJYNB2Hy1qswr+wD+6o+h7cDFHPv0a/9ajtFwCFL90BpitYSTl2HPZkWsqZipBywUqu73a1zNp7YvmWsDwLWqFBOV123owSVjK7Uy3pQ0Yc2Ub2Meof7/TUO5801khMdp+w7ahKqzxRD9jF5sbSX0edR1aMGXRekYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016auJErxtEGguVsf72aK5Fv",
+     "name": "list_customers",
+     "input": {
+      "cursor": "25"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017Wk8teTuFPFyuSPKCw576z",
+     "name": "list_customers",
+     "input": {
+      "cursor": "50"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01J9g65H8546cXzE4GX1yg4W",
+     "name": "list_customers",
+     "input": {
+      "cursor": "75"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011UYYHn1U1Ursfq2wmjMgE8",
+     "name": "list_customers",
+     "input": {
+      "cursor": "100"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016auJErxtEGguVsf72aK5Fv",
+     "content": "{\"customers\":[{\"id\":\"C-0026\",\"name\":\"Ollu Media\",\"country\":\"BR\"},{\"id\":\"C-0027\",\"name\":\"Quinodel Logistics\",\"country\":\"BR\"},{\"id\":\"C-0028\",\"name\":\"Hampelka Studio\",\"country\":\"DE\"},{\"id\":\"C-0029\",\"name\":\"Arro Logistics\",\"country\":\"JP\"},{\"id\":\"C-0030\",\"name\":\"Arlu Logistics\",\"country\":\"GB\"},{\"id\":\"C-0031\",\"name\":\"Nolu Studio\",\"country\":\"JP\"},{\"id\":\"C-0032\",\"name\":\"Nesha Studio\",\"country\":\"GB\"},{\"id\":\"C-0033\",\"name\":\"Zoarne Studio\",\"country\":\"DE\"},{\"id\":\"C-0034\",\"name\":\"Tavkano Health\",\"country\":\"DE\"},{\"id\":\"C-0035\",\"name\":\"Mitavka Logistics\",\"country\":\"US\"},{\"id\":\"C-0036\",\"name\":\"Noar Labs\",\"country\":\"FR\"},{\"id\":\"C-0037\",\"name\":\"Arbri Media\",\"country\":\"BR\"},{\"id\":\"C-0038\",\"name\":\"Istbridel Freight\",\"country\":\"FR\"},{\"id\":\"C-0039\",\"name\":\"Katav Health\",\"country\":\"GB\"},{\"id\":\"C-0040\",\"name\":\"Zoten Systems\",\"country\":\"US\"},{\"id\":\"C-0041\",\"name\":\"Briistne Works\",\"country\":\"JP\"},{\"id\":\"C-0042\",\"name\":\"Olur Media\",\"country\":\"US\"},{\"id\":\"C-0043\",\"name\":\"Miquiur Media\",\"country\":\"JP\"},{\"id\":\"C-0044\",\"name\":\"Olpel Foods\",\"country\":\"FR\"},{\"id\":\"C-0045\",\"name\":\"Miur Freight\",\"country\":\"GB\"},{\"id\":\"C-0046\",\"name\":\"Tavpel Works\",\"country\":\"GB\"},{\"id\":\"C-0047\",\"name\":\"Notenham Studio\",\"country\":\"GB\"},{\"id\":\"C-0048\",\"name\":\"Tenka Freight\",\"country\":\"DE\"},{\"id\":\"C-0049\",\"name\":\"Zoquidel Logistics\",\"country\":\"US\"},{\"id\":\"C-0050\",\"name\":\"Brimi Health\",\"country\":\"BR\"}],\"nextCursor\":\"50\",\"total\":120}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017Wk8teTuFPFyuSPKCw576z",
+     "content": "{\"customers\":[{\"id\":\"C-0051\",\"name\":\"Hamarzo Labs\",\"country\":\"FR\"},{\"id\":\"C-0052\",\"name\":\"Shami Health\",\"country\":\"US\"},{\"id\":\"C-0053\",\"name\":\"Urpeltav Logistics\",\"country\":\"JP\"},{\"id\":\"C-0054\",\"name\":\"Milu Freight\",\"country\":\"US\"},{\"id\":\"C-0055\",\"name\":\"Mimi Labs\",\"country\":\"GB\"},{\"id\":\"C-0056\",\"name\":\"Luurvo Freight\",\"country\":\"GB\"},{\"id\":\"C-0057\",\"name\":\"Arist Foods\",\"country\":\"GB\"},{\"id\":\"C-0058\",\"name\":\"Delbri Freight\",\"country\":\"JP\"},{\"id\":\"C-0059\",\"name\":\"Urzo Media\",\"country\":\"BR\"},{\"id\":\"C-0060\",\"name\":\"Briistsha Labs\",\"country\":\"FR\"},{\"id\":\"C-0061\",\"name\":\"Hamzour Logistics\",\"country\":\"US\"},{\"id\":\"C-0062\",\"name\":\"Roro Media\",\"country\":\"DE\"},{\"id\":\"C-0063\",\"name\":\"Bribrizo Studio\",\"country\":\"BR\"},{\"id\":\"C-0064\",\"name\":\"Neurqui Works\",\"country\":\"BR\"},{\"id\":\"C-0065\",\"name\":\"Kapel Studio\",\"country\":\"BR\"},{\"id\":\"C-0066\",\"name\":\"Istur Studio\",\"country\":\"GB\"},{\"id\":\"C-0067\",\"name\":\"Zono Foods\",\"country\":\"DE\"},{\"id\":\"C-0068\",\"name\":\"Arham Media\",\"country\":\"BR\"},{\"id\":\"C-0069\",\"name\":\"Nourzo Works\",\"country\":\"JP\"},{\"id\":\"C-0070\",\"name\":\"Delno Media\",\"country\":\"FR\"},{\"id\":\"C-0071\",\"name\":\"Miten Systems\",\"country\":\"JP\"},{\"id\":\"C-0072\",\"name\":\"Istno Works\",\"country\":\"DE\"},{\"id\":\"C-0073\",\"name\":\"Nevodel Works\",\"country\":\"DE\"},{\"id\":\"C-0074\",\"name\":\"Deltenvo Foods\",\"country\":\"FR\"},{\"id\":\"C-0075\",\"name\":\"Netav Works\",\"country\":\"DE\"}],\"nextCursor\":\"75\",\"total\":120}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01J9g65H8546cXzE4GX1yg4W",
+     "content": "{\"customers\":[{\"id\":\"C-0076\",\"name\":\"Nero Studio\",\"country\":\"BR\"},{\"id\":\"C-0077\",\"name\":\"Arur Labs\",\"country\":\"US\"},{\"id\":\"C-0078\",\"name\":\"Vozo Foods\",\"country\":\"DE\"},{\"id\":\"C-0079\",\"name\":\"Shapelne Logistics\",\"country\":\"GB\"},{\"id\":\"C-0080\",\"name\":\"Nomi Labs\",\"country\":\"GB\"},{\"id\":\"C-0081\",\"name\":\"Shaur Studio\",\"country\":\"DE\"},{\"id\":\"C-0082\",\"name\":\"Shadel Freight\",\"country\":\"BR\"},{\"id\":\"C-0083\",\"name\":\"Pelten Freight\",\"country\":\"JP\"},{\"id\":\"C-0084\",\"name\":\"Artavist Logistics\",\"country\":\"BR\"},{\"id\":\"C-0085\",\"name\":\"Hamzo Logistics\",\"country\":\"GB\"},{\"id\":\"C-0086\",\"name\":\"Noqui Logistics\",\"country\":\"US\"},{\"id\":\"C-0087\",\"name\":\"Kaolpel Freight\",\"country\":\"US\"},{\"id\":\"C-0088\",\"name\":\"Istshaol Studio\",\"country\":\"JP\"},{\"id\":\"C-0089\",\"name\":\"Miarham Foods\",\"country\":\"BR\"},{\"id\":\"C-0090\",\"name\":\"Zour Foods\",\"country\":\"DE\"},{\"id\":\"C-0091\",\"name\":\"Tavnone Systems\",\"country\":\"US\"},{\"id\":\"C-0092\",\"name\":\"Kaqui Health\",\"country\":\"DE\"},{\"id\":\"C-0093\",\"name\":\"Olol Systems\",\"country\":\"JP\"},{\"id\":\"C-0094\",\"name\":\"Briro Media\",\"country\":\"DE\"},{\"id\":\"C-0095\",\"name\":\"Shakaol Freight\",\"country\":\"JP\"},{\"id\":\"C-0096\",\"name\":\"Urar Works\",\"country\":\"DE\"},{\"id\":\"C-0097\",\"name\":\"Isttavar Media\",\"country\":\"BR\"},{\"id\":\"C-0098\",\"name\":\"Tavrodel Works\",\"country\":\"GB\"},{\"id\":\"C-0099\",\"name\":\"Tavquitav Health\",\"country\":\"BR\"},{\"id\":\"C-0100\",\"name\":\"Pelpel Systems\",\"country\":\"FR\"}],\"nextCursor\":\"100\",\"total\":120}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011UYYHn1U1Ursfq2wmjMgE8",
+     "content": "{\"customers\":[{\"id\":\"C-0101\",\"name\":\"Nour Studio\",\"country\":\"FR\"},{\"id\":\"C-0102\",\"name\":\"Quiarro Labs\",\"country\":\"BR\"},{\"id\":\"C-0103\",\"name\":\"Urlusha Foods\",\"country\":\"BR\"},{\"id\":\"C-0104\",\"name\":\"Hamistno Group\",\"country\":\"GB\"},{\"id\":\"C-0105\",\"name\":\"Arno Health\",\"country\":\"DE\"},{\"id\":\"C-0106\",\"name\":\"Arurol Foods\",\"country\":\"BR\"},{\"id\":\"C-0107\",\"name\":\"Nenone Foods\",\"country\":\"FR\"},{\"id\":\"C-0108\",\"name\":\"Olhammi Media\",\"country\":\"FR\"},{\"id\":\"C-0109\",\"name\":\"Olham Works\",\"country\":\"GB\"},{\"id\":\"C-0110\",\"name\":\"Arno Logistics\",\"country\":\"US\"},{\"id\":\"C-0111\",\"name\":\"Zolu Labs\",\"country\":\"FR\"},{\"id\":\"C-0112\",\"name\":\"Miurist Studio\",\"country\":\"DE\"},{\"id\":\"C-0113\",\"name\":\"Hamist Labs\",\"country\":\"JP\"},{\"id\":\"C-0114\",\"name\":\"Briqui Systems\",\"country\":\"JP\"},{\"id\":\"C-0115\",\"name\":\"Olist Media\",\"country\":\"JP\"},{\"id\":\"C-0116\",\"name\":\"Neroist Group\",\"country\":\"FR\"},{\"id\":\"C-0117\",\"name\":\"Kami Labs\",\"country\":\"GB\"},{\"id\":\"C-0118\",\"name\":\"Istbri Systems\",\"country\":\"US\"},{\"id\":\"C-0119\",\"name\":\"Roten Freight\",\"country\":\"BR\"},{\"id\":\"C-0120\",\"name\":\"Luro Freight\",\"country\":\"BR\"}],\"nextCursor\":null,\"total\":120}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Now fetching all 120 customers."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016kBHb1ozAJTcTFvwxi4ZCr",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0001"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01S1iAchwmChHrRp1suD6EhJ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0002"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01CqYg48uJbB78Xzy8gysQNm",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0003"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MpG8qwaq5wSXgTxNCr12rA",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0004"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01B4Z7EKUDvAdZgvncNW3zcF",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0005"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QKZ7t7sKSbEfZQxM3GE247",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0006"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KWm2aJrnrY2fJBXaADGaSW",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0007"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PaeZfSux62NYNisNcNKe4k",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0008"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XqvUAu1tveMerPhUKMXrov",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0009"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EGFfak7kkGWNRRnCPFZXKA",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0010"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MGxzAjpvMzwZ6Enm7xxX1B",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0011"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JtYAP26HuDC938cj7B3cKm",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0012"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017yvWgcPRK1uyd9QBydneYe",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0013"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01P1t8UzRpaisUmLmYx4hhUc",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0014"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018zp6Lq9p9srjx8rMmBk2X2",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0015"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Fhdd4dCVjhJkZ12U6Tuss1",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0016"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MJVFLwnGXvh9s7QXVNBHea",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0017"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QCbtoN8YJW1Vs9AtP2iPie",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0018"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01U72zyePKA8LkYNLPogfxo4",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0019"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NcgFbCjLPfvcxiT18aLJG7",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0020"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KdHRKkEnQHCXW1DsRaiWwX",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0021"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WR7gK16Rk7QizRwqV636XC",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0022"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01B1ig3hcyvvDvHPXvizStp8",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0023"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012VvEdLWadKtU3e2vPwJUR8",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0024"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01LAfmHQc7LGbYgEpp61QCNn",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0025"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01AqE59TFrZPXbXVzUFCQrrc",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0026"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019WFvfZXnKKJUGdMhMECSf3",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0027"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Bz8mW1ZxvEL1SquCJo7nNx",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0028"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HJF9Z8M628pBuEGJmwiiBq",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0029"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017ttjyRdZpbKuk1YkjuKm1d",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0030"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01C7tEzEJBvn4r3D2gFpZhy4",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0031"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01UFm2BHsz197qoUYmngrZ84",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0032"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WoqaLJ9JzBHW668XUrNuLj",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0033"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019X3afGw2tYXe5wLkKiskfS",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0034"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WXxKNpmpXwXH35VAf65Sre",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0035"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NBSAaV36e7RfaoQk9M5D5k",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0036"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WX8HoU2nTE1TfZ2dhsxfJn",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0037"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EBozR9oePQVPtAebhJ63yR",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0038"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PNpLJmn7P5zP1wUbLsZ5mi",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0039"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01AfsdfhtMYRDx28wwEa4LyX",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0040"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016kBHb1ozAJTcTFvwxi4ZCr",
+     "content": "{\"id\":\"C-0001\",\"name\":\"Pelne Logistics\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":775,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-02-11\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Uses the export feature weekly for a report that goes to their board. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01S1iAchwmChHrRp1suD6EhJ",
+     "content": "{\"id\":\"C-0002\",\"name\":\"Ropel Labs\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":604,\"owner\":\"Leila Haddad\",\"signupDate\":\"2022-10-05\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Asked twice about data residency and was sent the standard answer. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CqYg48uJbB78Xzy8gysQNm",
+     "content": "{\"id\":\"C-0003\",\"name\":\"Delist Health\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":316,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-02-05\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MpG8qwaq5wSXgTxNCr12rA",
+     "content": "{\"id\":\"C-0004\",\"name\":\"Hamquiar Group\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":1800,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-01-14\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01B4Z7EKUDvAdZgvncNW3zcF",
+     "content": "{\"id\":\"C-0005\",\"name\":\"Zoar Group\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":311,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2025-07-01\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Asked twice about data residency and was sent the standard answer. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QKZ7t7sKSbEfZQxM3GE247",
+     "content": "{\"id\":\"C-0006\",\"name\":\"Quiro Foods\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":434,\"owner\":\"Priya Nair\",\"signupDate\":\"2024-07-07\",\"notes\":\"Procurement requires a purchase order number on each document we send. Asked twice about data residency and was sent the standard answer. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KWm2aJrnrY2fJBXaADGaSW",
+     "content": "{\"id\":\"C-0007\",\"name\":\"Tavqui Logistics\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"growth\",\"mrr\":691,\"owner\":\"Priya Nair\",\"signupDate\":\"2026-03-28\",\"notes\":\"Procurement requires a purchase order number on each document we send. Uses the export feature weekly for a report that goes to their board. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PaeZfSux62NYNisNcNKe4k",
+     "content": "{\"id\":\"C-0008\",\"name\":\"Tenzobri Freight\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":3745,\"owner\":\"Ines Ortega\",\"signupDate\":\"2022-12-07\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Renewal was discussed at the last review; the champion moved teams since. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XqvUAu1tveMerPhUKMXrov",
+     "content": "{\"id\":\"C-0009\",\"name\":\"Nodelno Group\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":290,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-08-05\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EGFfak7kkGWNRRnCPFZXKA",
+     "content": "{\"id\":\"C-0010\",\"name\":\"Pelhamist Systems\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"scale\",\"mrr\":854,\"owner\":\"Caio Mendes\",\"signupDate\":\"2023-01-23\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Procurement requires a purchase order number on each document we send. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MGxzAjpvMzwZ6Enm7xxX1B",
+     "content": "{\"id\":\"C-0011\",\"name\":\"Neluol Health\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":665,\"owner\":\"Ines Ortega\",\"signupDate\":\"2025-08-29\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JtYAP26HuDC938cj7B3cKm",
+     "content": "{\"id\":\"C-0012\",\"name\":\"Hamqui Health\",\"segment\":\"enterprise\",\"country\":\"FR\",\"plan\":\"scale\",\"mrr\":15584,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-09-15\",\"notes\":\"Procurement requires a purchase order number on each document we send. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017yvWgcPRK1uyd9QBydneYe",
+     "content": "{\"id\":\"C-0013\",\"name\":\"Delnolu Labs\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":549,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-03-22\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01P1t8UzRpaisUmLmYx4hhUc",
+     "content": "{\"id\":\"C-0014\",\"name\":\"Luar Studio\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"growth\",\"mrr\":138,\"owner\":\"Leila Haddad\",\"signupDate\":\"2024-03-27\",\"notes\":\"Procurement requires a purchase order number on each document we send. Renewal was discussed at the last review; the champion moved teams since. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018zp6Lq9p9srjx8rMmBk2X2",
+     "content": "{\"id\":\"C-0015\",\"name\":\"Delurten Labs\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":3460,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2023-02-05\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Prefers contact by email and asks for a written summary after every call. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Fhdd4dCVjhJkZ12U6Tuss1",
+     "content": "{\"id\":\"C-0016\",\"name\":\"Miqui Freight\",\"segment\":\"enterprise\",\"country\":\"GB\",\"plan\":\"scale\",\"mrr\":6065,\"owner\":\"Priya Nair\",\"signupDate\":\"2026-08-22\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Finance contact changes at the start of each quarter. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MJVFLwnGXvh9s7QXVNBHea",
+     "content": "{\"id\":\"C-0017\",\"name\":\"Artav Group\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"growth\",\"mrr\":595,\"owner\":\"Elin Strand\",\"signupDate\":\"2023-12-24\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QCbtoN8YJW1Vs9AtP2iPie",
+     "content": "{\"id\":\"C-0018\",\"name\":\"Pelol Freight\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"growth\",\"mrr\":645,\"owner\":\"Caio Mendes\",\"signupDate\":\"2023-05-18\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01U72zyePKA8LkYNLPogfxo4",
+     "content": "{\"id\":\"C-0019\",\"name\":\"Miham Systems\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":314,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-12-20\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Runs a staging environment on a separate workspace that is not billed. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NcgFbCjLPfvcxiT18aLJG7",
+     "content": "{\"id\":\"C-0020\",\"name\":\"Shatendel Systems\",\"segment\":\"mid\",\"country\":\"GB\",\"plan\":\"growth\",\"mrr\":1525,\"owner\":\"Ines Ortega\",\"signupDate\":\"2024-11-12\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Finance contact changes at the start of each quarter. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KdHRKkEnQHCXW1DsRaiWwX",
+     "content": "{\"id\":\"C-0021\",\"name\":\"Zomiist Health\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":1570,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-02-14\",\"notes\":\"Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WR7gK16Rk7QizRwqV636XC",
+     "content": "{\"id\":\"C-0022\",\"name\":\"Quibri Foods\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":59,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-07-08\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Renewal was discussed at the last review; the champion moved teams since. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01B1ig3hcyvvDvHPXvizStp8",
+     "content": "{\"id\":\"C-0023\",\"name\":\"Olol Foods\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":1552,\"owner\":\"Caio Mendes\",\"signupDate\":\"2022-09-29\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012VvEdLWadKtU3e2vPwJUR8",
+     "content": "{\"id\":\"C-0024\",\"name\":\"Tenvo Media\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":3388,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2023-12-26\",\"notes\":\"Finance contact changes at the start of each quarter. Procurement requires a purchase order number on each document we send. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LAfmHQc7LGbYgEpp61QCNn",
+     "content": "{\"id\":\"C-0025\",\"name\":\"Quisha Studio\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":542,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-01-13\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Renewal was discussed at the last review; the champion moved teams since. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AqE59TFrZPXbXVzUFCQrrc",
+     "content": "{\"id\":\"C-0026\",\"name\":\"Ollu Media\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":1725,\"owner\":\"Caio Mendes\",\"signupDate\":\"2022-12-12\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Procurement requires a purchase order number on each document we send. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019WFvfZXnKKJUGdMhMECSf3",
+     "content": "{\"id\":\"C-0027\",\"name\":\"Quinodel Logistics\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":3957,\"owner\":\"Elin Strand\",\"signupDate\":\"2026-04-29\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Bz8mW1ZxvEL1SquCJo7nNx",
+     "content": "{\"id\":\"C-0028\",\"name\":\"Hampelka Studio\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":685,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-08-16\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Runs a staging environment on a separate workspace that is not billed. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HJF9Z8M628pBuEGJmwiiBq",
+     "content": "{\"id\":\"C-0029\",\"name\":\"Arro Logistics\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":531,\"owner\":\"Priya Nair\",\"signupDate\":\"2026-06-20\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Uses the export feature weekly for a report that goes to their board. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017ttjyRdZpbKuk1YkjuKm1d",
+     "content": "{\"id\":\"C-0030\",\"name\":\"Arlu Logistics\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":119,\"owner\":\"Aiko Mori\",\"signupDate\":\"2026-04-20\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Had an incident last spring and has been cautious about upgrades since. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01C7tEzEJBvn4r3D2gFpZhy4",
+     "content": "{\"id\":\"C-0031\",\"name\":\"Nolu Studio\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":485,\"owner\":\"Ines Ortega\",\"signupDate\":\"2025-11-18\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Asked twice about data residency and was sent the standard answer. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UFm2BHsz197qoUYmngrZ84",
+     "content": "{\"id\":\"C-0032\",\"name\":\"Nesha Studio\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"growth\",\"mrr\":424,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-06-15\",\"notes\":\"Procurement requires a purchase order number on each document we send. Runs a staging environment on a separate workspace that is not billed. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WoqaLJ9JzBHW668XUrNuLj",
+     "content": "{\"id\":\"C-0033\",\"name\":\"Zoarne Studio\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"growth\",\"mrr\":792,\"owner\":\"Caio Mendes\",\"signupDate\":\"2023-03-23\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Runs a staging environment on a separate workspace that is not billed. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019X3afGw2tYXe5wLkKiskfS",
+     "content": "{\"id\":\"C-0034\",\"name\":\"Tavkano Health\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":3962,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-10-05\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Renewal was discussed at the last review; the champion moved teams since. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WXxKNpmpXwXH35VAf65Sre",
+     "content": "{\"id\":\"C-0035\",\"name\":\"Mitavka Logistics\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":309,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2023-03-15\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Had an incident last spring and has been cautious about upgrades since. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NBSAaV36e7RfaoQk9M5D5k",
+     "content": "{\"id\":\"C-0036\",\"name\":\"Noar Labs\",\"segment\":\"enterprise\",\"country\":\"FR\",\"plan\":\"scale\",\"mrr\":10746,\"owner\":\"Ines Ortega\",\"signupDate\":\"2026-07-07\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Runs a staging environment on a separate workspace that is not billed. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WX8HoU2nTE1TfZ2dhsxfJn",
+     "content": "{\"id\":\"C-0037\",\"name\":\"Arbri Media\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":228,\"owner\":\"Ines Ortega\",\"signupDate\":\"2023-10-06\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Renewal was discussed at the last review; the champion moved teams since. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EBozR9oePQVPtAebhJ63yR",
+     "content": "{\"id\":\"C-0038\",\"name\":\"Istbridel Freight\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":610,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-09-25\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Uses the export feature weekly for a report that goes to their board. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PNpLJmn7P5zP1wUbLsZ5mi",
+     "content": "{\"id\":\"C-0039\",\"name\":\"Katav Health\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":206,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-03-03\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Renewal was discussed at the last review; the champion moved teams since. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AfsdfhtMYRDx28wwEa4LyX",
+     "content": "{\"id\":\"C-0040\",\"name\":\"Zoten Systems\",\"segment\":\"enterprise\",\"country\":\"US\",\"plan\":\"scale\",\"mrr\":13954,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2022-11-11\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Prefers contact by email and asks for a written summary after every call. Runs a staging environment on a separate workspace that is not billed.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_019zHF5HVvxj5himgX4uUMWh",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0041"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016nRTFXN84Y8sCGdeRH8Vgq",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0042"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01AQVa1CADTnx3zYvYYWWp59",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0043"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01V3SzV2Lcfc5WEAdp5UkDWr",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0044"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WX1qs4eh4r5Tn3gdYktQ3L",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0045"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018mxbdAhefZddkevSE1Z8z1",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0046"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01LCyecSr4x2JG8FGzKc8GzD",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0047"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0141Aoy9kaNVWUsQx4qSKrL5",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0048"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01UCuUSHXochGx1rnjf22NAj",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0049"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DtEfFV6N2TCft6azHHYkTH",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0050"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Mh6GXrRLLmiFjgna9JBX48",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0051"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011a51eYVUpVFSfpTeWSAvCZ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0052"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013kE1PGidY9coNtdvHQT745",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0053"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JMgepLSWCSBKWpbMMwGhtR",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0054"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01F6yDXSKjFPQs6PmjYgefkt",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0055"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PZ1ge3PyQn9cssQRx8LEJ1",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0056"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01W1UwwtYrTeixVxNCjJMzhj",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0057"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Nj2YPkSaNznYMXKyfUSq4G",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0058"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01BrBFNiJ6aeDRLAaCgGLfsG",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0059"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011P6eaR71kzhohA8oLEWTXJ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0060"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FZ1UuFGmkQ7xZ9dMNW1Jz5",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0061"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015H9TNur9KEVsZWF1mqZ1HP",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0062"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HhrrB2SB3CvZGT9GUMefsv",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0063"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01SNWpxSKaXtf6Wkp9x2gaXq",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0064"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Y3ERvTXg4btH9z5HRQM1Ry",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0065"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015vQhjmBRicBe2XKxuEWizW",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0066"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DQrNReLBNgvPnkrUvRACc1",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0067"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016eswSUJdPsQevN6zxXW6mZ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0068"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KqFxZUtc1VKWRaGNwEpmj4",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0069"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016Lo7ypip4fBLD16RqRNeWv",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0070"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01CDrSLQ4DancUgYHCWNonie",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0071"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019PY1CM6pNTCURsoCWHYhZj",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0072"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013YLzY6h5RL3tE3EDjmsrQe",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0073"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011yr9z55evF6XgeCT7nEXTv",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0074"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XzRynsWEUtLb4eHeQ7Cx37",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0075"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011ZT9LE4aNGnzi3k5pazHFa",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0076"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01V9W2eHnkG7beCJX12qeuBj",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0077"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KpDhBdYPFrUibd9YDosFQf",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0078"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01G7STHWDPVL2mcJXJw5112X",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0079"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01CawZvzgfd5qr8VmAS77yiE",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0080"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019zHF5HVvxj5himgX4uUMWh",
+     "content": "{\"id\":\"C-0041\",\"name\":\"Briistne Works\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":699,\"owner\":\"Ines Ortega\",\"signupDate\":\"2026-05-23\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Procurement requires a purchase order number on each document we send. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016nRTFXN84Y8sCGdeRH8Vgq",
+     "content": "{\"id\":\"C-0042\",\"name\":\"Olur Media\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":1775,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-12-16\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AQVa1CADTnx3zYvYYWWp59",
+     "content": "{\"id\":\"C-0043\",\"name\":\"Miquiur Media\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":691,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2023-08-17\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01V3SzV2Lcfc5WEAdp5UkDWr",
+     "content": "{\"id\":\"C-0044\",\"name\":\"Olpel Foods\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":445,\"owner\":\"Caio Mendes\",\"signupDate\":\"2026-02-20\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WX1qs4eh4r5Tn3gdYktQ3L",
+     "content": "{\"id\":\"C-0045\",\"name\":\"Miur Freight\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":462,\"owner\":\"Elin Strand\",\"signupDate\":\"2024-12-09\",\"notes\":\"Finance contact changes at the start of each quarter. Renewal was discussed at the last review; the champion moved teams since. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018mxbdAhefZddkevSE1Z8z1",
+     "content": "{\"id\":\"C-0046\",\"name\":\"Tavpel Works\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":265,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2024-12-29\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Finance contact changes at the start of each quarter. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LCyecSr4x2JG8FGzKc8GzD",
+     "content": "{\"id\":\"C-0047\",\"name\":\"Notenham Studio\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":202,\"owner\":\"Leila Haddad\",\"signupDate\":\"2023-11-26\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0141Aoy9kaNVWUsQx4qSKrL5",
+     "content": "{\"id\":\"C-0048\",\"name\":\"Tenka Freight\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":2769,\"owner\":\"Elin Strand\",\"signupDate\":\"2024-10-08\",\"notes\":\"Procurement requires a purchase order number on each document we send. Uses the export feature weekly for a report that goes to their board. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UCuUSHXochGx1rnjf22NAj",
+     "content": "{\"id\":\"C-0049\",\"name\":\"Zoquidel Logistics\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":3474,\"owner\":\"Aiko Mori\",\"signupDate\":\"2026-06-11\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Finance contact changes at the start of each quarter. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DtEfFV6N2TCft6azHHYkTH",
+     "content": "{\"id\":\"C-0050\",\"name\":\"Brimi Health\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"scale\",\"mrr\":2526,\"owner\":\"Caio Mendes\",\"signupDate\":\"2023-02-02\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Renewal was discussed at the last review; the champion moved teams since. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Mh6GXrRLLmiFjgna9JBX48",
+     "content": "{\"id\":\"C-0051\",\"name\":\"Hamarzo Labs\",\"segment\":\"mid\",\"country\":\"FR\",\"plan\":\"scale\",\"mrr\":2288,\"owner\":\"Priya Nair\",\"signupDate\":\"2025-03-21\",\"notes\":\"Procurement requires a purchase order number on each document we send. Asked twice about data residency and was sent the standard answer. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011a51eYVUpVFSfpTeWSAvCZ",
+     "content": "{\"id\":\"C-0052\",\"name\":\"Shami Health\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":199,\"owner\":\"Caio Mendes\",\"signupDate\":\"2024-10-31\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Procurement requires a purchase order number on each document we send. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013kE1PGidY9coNtdvHQT745",
+     "content": "{\"id\":\"C-0053\",\"name\":\"Urpeltav Logistics\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"growth\",\"mrr\":1404,\"owner\":\"Ines Ortega\",\"signupDate\":\"2022-10-15\",\"notes\":\"Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JMgepLSWCSBKWpbMMwGhtR",
+     "content": "{\"id\":\"C-0054\",\"name\":\"Milu Freight\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":1070,\"owner\":\"Caio Mendes\",\"signupDate\":\"2025-02-01\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01F6yDXSKjFPQs6PmjYgefkt",
+     "content": "{\"id\":\"C-0055\",\"name\":\"Mimi Labs\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":693,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-03-18\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Procurement requires a purchase order number on each document we send. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PZ1ge3PyQn9cssQRx8LEJ1",
+     "content": "{\"id\":\"C-0056\",\"name\":\"Luurvo Freight\",\"segment\":\"mid\",\"country\":\"GB\",\"plan\":\"growth\",\"mrr\":3191,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-09-19\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Runs a staging environment on a separate workspace that is not billed. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01W1UwwtYrTeixVxNCjJMzhj",
+     "content": "{\"id\":\"C-0057\",\"name\":\"Arist Foods\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":281,\"owner\":\"Priya Nair\",\"signupDate\":\"2026-08-08\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Runs a staging environment on a separate workspace that is not billed. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Nj2YPkSaNznYMXKyfUSq4G",
+     "content": "{\"id\":\"C-0058\",\"name\":\"Delbri Freight\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":1653,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-12-21\",\"notes\":\"Finance contact changes at the start of each quarter. Asked twice about data residency and was sent the standard answer. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BrBFNiJ6aeDRLAaCgGLfsG",
+     "content": "{\"id\":\"C-0059\",\"name\":\"Urzo Media\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":435,\"owner\":\"Elin Strand\",\"signupDate\":\"2026-07-25\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011P6eaR71kzhohA8oLEWTXJ",
+     "content": "{\"id\":\"C-0060\",\"name\":\"Briistsha Labs\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"growth\",\"mrr\":156,\"owner\":\"Priya Nair\",\"signupDate\":\"2024-08-18\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Runs a staging environment on a separate workspace that is not billed. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FZ1UuFGmkQ7xZ9dMNW1Jz5",
+     "content": "{\"id\":\"C-0061\",\"name\":\"Hamzour Logistics\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":185,\"owner\":\"Priya Nair\",\"signupDate\":\"2025-04-03\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Renewal was discussed at the last review; the champion moved teams since. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015H9TNur9KEVsZWF1mqZ1HP",
+     "content": "{\"id\":\"C-0062\",\"name\":\"Roro Media\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":477,\"owner\":\"Aiko Mori\",\"signupDate\":\"2026-02-16\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HhrrB2SB3CvZGT9GUMefsv",
+     "content": "{\"id\":\"C-0063\",\"name\":\"Bribrizo Studio\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":689,\"owner\":\"Caio Mendes\",\"signupDate\":\"2025-04-07\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Uses the export feature weekly for a report that goes to their board. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SNWpxSKaXtf6Wkp9x2gaXq",
+     "content": "{\"id\":\"C-0064\",\"name\":\"Neurqui Works\",\"segment\":\"enterprise\",\"country\":\"BR\",\"plan\":\"scale\",\"mrr\":10002,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2023-12-01\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Renewal was discussed at the last review; the champion moved teams since. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Y3ERvTXg4btH9z5HRQM1Ry",
+     "content": "{\"id\":\"C-0065\",\"name\":\"Kapel Studio\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":652,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2024-05-16\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Asked twice about data residency and was sent the standard answer. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015vQhjmBRicBe2XKxuEWizW",
+     "content": "{\"id\":\"C-0066\",\"name\":\"Istur Studio\",\"segment\":\"mid\",\"country\":\"GB\",\"plan\":\"scale\",\"mrr\":3850,\"owner\":\"Elin Strand\",\"signupDate\":\"2024-09-10\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Procurement requires a purchase order number on each document we send. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DQrNReLBNgvPnkrUvRACc1",
+     "content": "{\"id\":\"C-0067\",\"name\":\"Zono Foods\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":239,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-08-12\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Procurement requires a purchase order number on each document we send. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016eswSUJdPsQevN6zxXW6mZ",
+     "content": "{\"id\":\"C-0068\",\"name\":\"Arham Media\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":360,\"owner\":\"Priya Nair\",\"signupDate\":\"2023-07-23\",\"notes\":\"Procurement requires a purchase order number on each document we send. Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KqFxZUtc1VKWRaGNwEpmj4",
+     "content": "{\"id\":\"C-0069\",\"name\":\"Nourzo Works\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":517,\"owner\":\"Caio Mendes\",\"signupDate\":\"2023-06-05\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016Lo7ypip4fBLD16RqRNeWv",
+     "content": "{\"id\":\"C-0070\",\"name\":\"Delno Media\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":716,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-10-15\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Prefers contact by email and asks for a written summary after every call. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CDrSLQ4DancUgYHCWNonie",
+     "content": "{\"id\":\"C-0071\",\"name\":\"Miten Systems\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"scale\",\"mrr\":2140,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-09-10\",\"notes\":\"Finance contact changes at the start of each quarter. Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019PY1CM6pNTCURsoCWHYhZj",
+     "content": "{\"id\":\"C-0072\",\"name\":\"Istno Works\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":681,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2023-04-19\",\"notes\":\"Finance contact changes at the start of each quarter. Finance contact changes at the start of each quarter. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013YLzY6h5RL3tE3EDjmsrQe",
+     "content": "{\"id\":\"C-0073\",\"name\":\"Nevodel Works\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"growth\",\"mrr\":1300,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2023-07-31\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Finance contact changes at the start of each quarter. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011yr9z55evF6XgeCT7nEXTv",
+     "content": "{\"id\":\"C-0074\",\"name\":\"Deltenvo Foods\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":584,\"owner\":\"Aiko Mori\",\"signupDate\":\"2026-08-12\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Procurement requires a purchase order number on each document we send. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XzRynsWEUtLb4eHeQ7Cx37",
+     "content": "{\"id\":\"C-0075\",\"name\":\"Netav Works\",\"segment\":\"enterprise\",\"country\":\"DE\",\"plan\":\"scale\",\"mrr\":12551,\"owner\":\"Priya Nair\",\"signupDate\":\"2024-05-26\",\"notes\":\"Procurement requires a purchase order number on each document we send. Had an incident last spring and has been cautious about upgrades since. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011ZT9LE4aNGnzi3k5pazHFa",
+     "content": "{\"id\":\"C-0076\",\"name\":\"Nero Studio\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":3742,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-08-08\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Runs a staging environment on a separate workspace that is not billed. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01V9W2eHnkG7beCJX12qeuBj",
+     "content": "{\"id\":\"C-0077\",\"name\":\"Arur Labs\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":201,\"owner\":\"Elin Strand\",\"signupDate\":\"2023-07-10\",\"notes\":\"Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KpDhBdYPFrUibd9YDosFQf",
+     "content": "{\"id\":\"C-0078\",\"name\":\"Vozo Foods\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":698,\"owner\":\"Aiko Mori\",\"signupDate\":\"2022-12-01\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Runs a staging environment on a separate workspace that is not billed. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01G7STHWDPVL2mcJXJw5112X",
+     "content": "{\"id\":\"C-0079\",\"name\":\"Shapelne Logistics\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":449,\"owner\":\"Priya Nair\",\"signupDate\":\"2023-07-02\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Had an incident last spring and has been cautious about upgrades since. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CawZvzgfd5qr8VmAS77yiE",
+     "content": "{\"id\":\"C-0080\",\"name\":\"Nomi Labs\",\"segment\":\"enterprise\",\"country\":\"GB\",\"plan\":\"scale\",\"mrr\":11010,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-06-27\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Finance contact changes at the start of each quarter. Prefers contact by email and asks for a written summary after every call.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_013QkZgReRU9g46SD1aMzhsK",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0081"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DxQ8n9ycS1xNaSGSJkqcPs",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0082"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EAEyMWFYBTMK657MCGTmU8",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0083"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015nj19KFHdM6rYJxaqorV6X",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0084"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015JYoFS9xRMB76u5DN3MwpL",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0085"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VosVCQ8eCgEpGJwx4Zya9s",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0086"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01G5E9ShNLd5jhMfyhAgaraW",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0087"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01BP7im1QEpfhaGcrSZQEoTp",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0088"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01X7YtDu9Mh93vhYLa8yjs7R",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0089"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JNKJaTMzDX1jBjRts8noPV",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0090"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01AM5QfyVMiaHcnKAtoSwjXa",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0091"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Ux6m6SCXE6dwCxdaefoPNF",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0092"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Km5LSnvNyE4JsivT18hdCJ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0093"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01UhdhA8hSrCqvHeX6q4Pm3g",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0094"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DWcpy2zK9PBmhGwyG9XGco",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0095"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013Fqj44TDGixbpiEWUV46HZ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0096"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Uj3XZcK4RABAcWBLfx3i8i",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0097"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Mgfwns9LLwoxppu3SMoX29",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0098"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RHW3HJoG9aXDre2jmaML2m",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0099"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PUL6a55KZjijERbGuBqvnd",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0100"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QdEW4sNDkW9u37X4xQxG98",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0101"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GmaK8FCUvunsmsGgeXsDps",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0102"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Ajf7K9EWJPMFPBGyvgn5gU",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0103"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Nu4RnipQhySfUC3Nu8n2BL",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0104"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WwDx3dJ9NMwStgJG9KAfQi",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0105"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RQzAk2ke7zQL55fHSkgwAY",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0106"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01N5zDcFRijKMQNXaMvDvAWW",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0107"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HFwPLAAAYgrsqiyUKJT2YM",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0108"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VRqMTANXi5nGGh7b5Ewngs",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0109"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01TTt391Bfr36sCegikUa5iA",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0110"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Cgncf14didVk8LAjGyyUU4",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0111"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GJDk7m2R3EPEPDCj2cWHWW",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0112"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011QzXWA8eXiqrjUHorNxsfn",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0113"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013vjxyRwGUv3NkP72HziuEa",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0114"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QaddoUpqoUNJ4s9WbVfLcd",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0115"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VZCnEXnG6zEQcXdxTmUwLM",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0116"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Kaq6ZDuzGkZNJNBmpk8dn5",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0117"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01TJniACycU8ZEmkUba2Zqzb",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0118"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Jp2X4Mb9U1r7EUnper31iy",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0119"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NGYKww1L4UaeUN4PfCxQU2",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0120"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013QkZgReRU9g46SD1aMzhsK",
+     "content": "{\"id\":\"C-0081\",\"name\":\"Shaur Studio\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"growth\",\"mrr\":3783,\"owner\":\"Aiko Mori\",\"signupDate\":\"2023-11-25\",\"notes\":\"Procurement requires a purchase order number on each document we send. Had an incident last spring and has been cautious about upgrades since. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DxQ8n9ycS1xNaSGSJkqcPs",
+     "content": "{\"id\":\"C-0082\",\"name\":\"Shadel Freight\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":565,\"owner\":\"Ines Ortega\",\"signupDate\":\"2024-04-09\",\"notes\":\"Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EAEyMWFYBTMK657MCGTmU8",
+     "content": "{\"id\":\"C-0083\",\"name\":\"Pelten Freight\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":50,\"owner\":\"Caio Mendes\",\"signupDate\":\"2024-12-25\",\"notes\":\"Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015nj19KFHdM6rYJxaqorV6X",
+     "content": "{\"id\":\"C-0084\",\"name\":\"Artavist Logistics\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":516,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-01-14\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Procurement requires a purchase order number on each document we send. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015JYoFS9xRMB76u5DN3MwpL",
+     "content": "{\"id\":\"C-0085\",\"name\":\"Hamzo Logistics\",\"segment\":\"mid\",\"country\":\"GB\",\"plan\":\"scale\",\"mrr\":1221,\"owner\":\"Leila Haddad\",\"signupDate\":\"2025-03-16\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VosVCQ8eCgEpGJwx4Zya9s",
+     "content": "{\"id\":\"C-0086\",\"name\":\"Noqui Logistics\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":698,\"owner\":\"Elin Strand\",\"signupDate\":\"2022-11-10\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Prefers contact by email and asks for a written summary after every call. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01G5E9ShNLd5jhMfyhAgaraW",
+     "content": "{\"id\":\"C-0087\",\"name\":\"Kaolpel Freight\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":468,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2023-12-16\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Asked twice about data residency and was sent the standard answer. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BP7im1QEpfhaGcrSZQEoTp",
+     "content": "{\"id\":\"C-0088\",\"name\":\"Istshaol Studio\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":580,\"owner\":\"Elin Strand\",\"signupDate\":\"2026-06-14\",\"notes\":\"Procurement requires a purchase order number on each document we send. Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01X7YtDu9Mh93vhYLa8yjs7R",
+     "content": "{\"id\":\"C-0089\",\"name\":\"Miarham Foods\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":741,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2023-06-25\",\"notes\":\"Procurement requires a purchase order number on each document we send. Procurement requires a purchase order number on each document we send. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JNKJaTMzDX1jBjRts8noPV",
+     "content": "{\"id\":\"C-0090\",\"name\":\"Zour Foods\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":2279,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2023-11-18\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AM5QfyVMiaHcnKAtoSwjXa",
+     "content": "{\"id\":\"C-0091\",\"name\":\"Tavnone Systems\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":3561,\"owner\":\"Caio Mendes\",\"signupDate\":\"2026-03-27\",\"notes\":\"Finance contact changes at the start of each quarter. Prefers contact by email and asks for a written summary after every call. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Ux6m6SCXE6dwCxdaefoPNF",
+     "content": "{\"id\":\"C-0092\",\"name\":\"Kaqui Health\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":490,\"owner\":\"Aiko Mori\",\"signupDate\":\"2023-03-09\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Uses the export feature weekly for a report that goes to their board. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Km5LSnvNyE4JsivT18hdCJ",
+     "content": "{\"id\":\"C-0093\",\"name\":\"Olol Systems\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"growth\",\"mrr\":1212,\"owner\":\"Aiko Mori\",\"signupDate\":\"2023-03-17\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Uses the export feature weekly for a report that goes to their board. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UhdhA8hSrCqvHeX6q4Pm3g",
+     "content": "{\"id\":\"C-0094\",\"name\":\"Briro Media\",\"segment\":\"enterprise\",\"country\":\"DE\",\"plan\":\"scale\",\"mrr\":10025,\"owner\":\"Elin Strand\",\"signupDate\":\"2022-12-27\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DWcpy2zK9PBmhGwyG9XGco",
+     "content": "{\"id\":\"C-0095\",\"name\":\"Shakaol Freight\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":646,\"owner\":\"Caio Mendes\",\"signupDate\":\"2025-09-23\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Procurement requires a purchase order number on each document we send. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013Fqj44TDGixbpiEWUV46HZ",
+     "content": "{\"id\":\"C-0096\",\"name\":\"Urar Works\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":697,\"owner\":\"Elin Strand\",\"signupDate\":\"2024-02-14\",\"notes\":\"Finance contact changes at the start of each quarter. Prefers contact by email and asks for a written summary after every call. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Uj3XZcK4RABAcWBLfx3i8i",
+     "content": "{\"id\":\"C-0097\",\"name\":\"Isttavar Media\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":772,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-03-09\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Uses the export feature weekly for a report that goes to their board. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Mgfwns9LLwoxppu3SMoX29",
+     "content": "{\"id\":\"C-0098\",\"name\":\"Tavrodel Works\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"starter\",\"mrr\":400,\"owner\":\"Elin Strand\",\"signupDate\":\"2026-06-11\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Uses the export feature weekly for a report that goes to their board. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RHW3HJoG9aXDre2jmaML2m",
+     "content": "{\"id\":\"C-0099\",\"name\":\"Tavquitav Health\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":3399,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-03-11\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Runs a staging environment on a separate workspace that is not billed. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PUL6a55KZjijERbGuBqvnd",
+     "content": "{\"id\":\"C-0100\",\"name\":\"Pelpel Systems\",\"segment\":\"mid\",\"country\":\"FR\",\"plan\":\"growth\",\"mrr\":2705,\"owner\":\"Caio Mendes\",\"signupDate\":\"2023-06-12\",\"notes\":\"Finance contact changes at the start of each quarter. Finance contact changes at the start of each quarter. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QdEW4sNDkW9u37X4xQxG98",
+     "content": "{\"id\":\"C-0101\",\"name\":\"Nour Studio\",\"segment\":\"mid\",\"country\":\"FR\",\"plan\":\"growth\",\"mrr\":3126,\"owner\":\"Priya Nair\",\"signupDate\":\"2025-06-03\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Finance contact changes at the start of each quarter. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GmaK8FCUvunsmsGgeXsDps",
+     "content": "{\"id\":\"C-0102\",\"name\":\"Quiarro Labs\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":707,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-08-30\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Runs a staging environment on a separate workspace that is not billed. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Ajf7K9EWJPMFPBGyvgn5gU",
+     "content": "{\"id\":\"C-0103\",\"name\":\"Urlusha Foods\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":447,\"owner\":\"Priya Nair\",\"signupDate\":\"2026-03-03\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Runs a staging environment on a separate workspace that is not billed. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Nu4RnipQhySfUC3Nu8n2BL",
+     "content": "{\"id\":\"C-0104\",\"name\":\"Hamistno Group\",\"segment\":\"enterprise\",\"country\":\"GB\",\"plan\":\"scale\",\"mrr\":9242,\"owner\":\"Ines Ortega\",\"signupDate\":\"2026-07-06\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WwDx3dJ9NMwStgJG9KAfQi",
+     "content": "{\"id\":\"C-0105\",\"name\":\"Arno Health\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":337,\"owner\":\"Elin Strand\",\"signupDate\":\"2024-05-18\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Finance contact changes at the start of each quarter. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RQzAk2ke7zQL55fHSkgwAY",
+     "content": "{\"id\":\"C-0106\",\"name\":\"Arurol Foods\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":481,\"owner\":\"Priya Nair\",\"signupDate\":\"2025-09-29\",\"notes\":\"Procurement requires a purchase order number on each document we send. Finance contact changes at the start of each quarter. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01N5zDcFRijKMQNXaMvDvAWW",
+     "content": "{\"id\":\"C-0107\",\"name\":\"Nenone Foods\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"growth\",\"mrr\":467,\"owner\":\"Aiko Mori\",\"signupDate\":\"2026-05-13\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Procurement requires a purchase order number on each document we send. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HFwPLAAAYgrsqiyUKJT2YM",
+     "content": "{\"id\":\"C-0108\",\"name\":\"Olhammi Media\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":655,\"owner\":\"Aiko Mori\",\"signupDate\":\"2023-02-08\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Asked twice about data residency and was sent the standard answer. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VRqMTANXi5nGGh7b5Ewngs",
+     "content": "{\"id\":\"C-0109\",\"name\":\"Olham Works\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"growth\",\"mrr\":306,\"owner\":\"Priya Nair\",\"signupDate\":\"2025-10-06\",\"notes\":\"Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TTt391Bfr36sCegikUa5iA",
+     "content": "{\"id\":\"C-0110\",\"name\":\"Arno Logistics\",\"segment\":\"enterprise\",\"country\":\"US\",\"plan\":\"scale\",\"mrr\":5171,\"owner\":\"Leila Haddad\",\"signupDate\":\"2024-03-25\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Asked twice about data residency and was sent the standard answer. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Cgncf14didVk8LAjGyyUU4",
+     "content": "{\"id\":\"C-0111\",\"name\":\"Zolu Labs\",\"segment\":\"mid\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":2804,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-09-06\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GJDk7m2R3EPEPDCj2cWHWW",
+     "content": "{\"id\":\"C-0112\",\"name\":\"Miurist Studio\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"growth\",\"mrr\":516,\"owner\":\"Priya Nair\",\"signupDate\":\"2025-04-02\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Uses the export feature weekly for a report that goes to their board. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011QzXWA8eXiqrjUHorNxsfn",
+     "content": "{\"id\":\"C-0113\",\"name\":\"Hamist Labs\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"growth\",\"mrr\":2071,\"owner\":\"Ines Ortega\",\"signupDate\":\"2024-07-24\",\"notes\":\"Finance contact changes at the start of each quarter. Renewal was discussed at the last review; the champion moved teams since. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013vjxyRwGUv3NkP72HziuEa",
+     "content": "{\"id\":\"C-0114\",\"name\":\"Briqui Systems\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":737,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2025-09-26\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QaddoUpqoUNJ4s9WbVfLcd",
+     "content": "{\"id\":\"C-0115\",\"name\":\"Olist Media\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":2541,\"owner\":\"Ines Ortega\",\"signupDate\":\"2026-02-15\",\"notes\":\"Procurement requires a purchase order number on each document we send. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VZCnEXnG6zEQcXdxTmUwLM",
+     "content": "{\"id\":\"C-0116\",\"name\":\"Neroist Group\",\"segment\":\"mid\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":1614,\"owner\":\"Ines Ortega\",\"signupDate\":\"2023-12-08\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Kaq6ZDuzGkZNJNBmpk8dn5",
+     "content": "{\"id\":\"C-0117\",\"name\":\"Kami Labs\",\"segment\":\"smb\",\"country\":\"GB\",\"plan\":\"growth\",\"mrr\":611,\"owner\":\"Aiko Mori\",\"signupDate\":\"2023-12-31\",\"notes\":\"Finance contact changes at the start of each quarter. Had an incident last spring and has been cautious about upgrades since. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TJniACycU8ZEmkUba2Zqzb",
+     "content": "{\"id\":\"C-0118\",\"name\":\"Istbri Systems\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":218,\"owner\":\"Priya Nair\",\"signupDate\":\"2025-12-26\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Jp2X4Mb9U1r7EUnper31iy",
+     "content": "{\"id\":\"C-0119\",\"name\":\"Roten Freight\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":570,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-02-15\",\"notes\":\"Finance contact changes at the start of each quarter. Procurement requires a purchase order number on each document we send. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NGYKww1L4UaeUN4PfCxQU2",
+     "content": "{\"id\":\"C-0120\",\"name\":\"Luro Freight\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"scale\",\"mrr\":1152,\"owner\":\"Leila Haddad\",\"signupDate\":\"2023-12-21\",\"notes\":\"Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call. Runs a staging environment on a separate workspace that is not billed.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    },
+    {
+     "type": "text",
+     "text": "I added up the monthly recurring revenue (MRR) for all 120 customers by segment:\n\n- **SMB:** 73 customers, $34,968 a month\n- **Mid:** 37 customers, $90,188 a month\n- **Enterprise:** 10 customers, $104,350 a month\n\nAltogether that comes to $229,506 a month.\n\n```json\n{\"smb\": 34968, \"mid\": 90188, \"enterprise\": 104350}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1572,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1827,
+    "cache_read_input_tokens": 778,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1827,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 88,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 2177,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 749,
+    "cache_read_input_tokens": 1827,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 749,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 242,
+    "output_tokens_details": {
+     "thinking_tokens": 50
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 12929,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3076,
+    "cache_read_input_tokens": 2576,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 3076,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1936,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 12590,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8497,
+    "cache_read_input_tokens": 5652,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 8497,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1923,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 12683,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8416,
+    "cache_read_input_tokens": 14149,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 8416,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1923,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 13003,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8421,
+    "cache_read_input_tokens": 22565,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 8421,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1859,
+    "output_tokens_details": {
+     "thinking_tokens": 1713
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "smb": 34968,
+  "mid": 90188,
+  "enterprise": 104350
+ },
+ "prompt": "What is the total MRR of each customer segment? Answer with keys \"smb\", \"mid\" and \"enterprise\" (whole USD)."
+}

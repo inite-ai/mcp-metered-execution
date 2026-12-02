@@ -1,0 +1,124 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t03_open_tickets",
+  "kind": "lookup",
+  "rep": 0,
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4013,
+  "inputTokens": 6,
+  "cacheReadTokens": 4009,
+  "cacheWriteTokens": 4306,
+  "outputTokens": 188,
+  "costUsd": 0.026115799999999998,
+  "modelMs": 2428,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 1,
+  "searches": 0,
+  "toolResultChars": 413
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "How many open support tickets does customer C-0001 have? Answer with key \"count\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01KuipiyocBvSrQWTPyW2ijy",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({tools})=>{const r=await tools.call('list_tickets',{customerId:'C-0001',status:'open'});return r.structuredContent;}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KuipiyocBvSrQWTPyW2ijy",
+     "content": "{\"status\":\"completed\",\"output\":{\"tickets\":[{\"id\":\"T-0002\",\"customerId\":\"C-0001\",\"subject\":\"Something we noticed\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-10-02\"},{\"id\":\"T-0004\",\"customerId\":\"C-0001\",\"subject\":\"Need help with this\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-09-15\"}],\"nextCursor\":null,\"total\":2},\"usage\":{\"wallTimeMs\":1,\"toolCalls\":1,\"outputBytes\":304,\"memoryBytes\":93396}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0001 has 2 open support tickets: T-0002 (\"Something we noticed\", opened 2026-10-02) and T-0004 (\"Need help with this\", opened 2026-09-15). Both are normal priority.\n\n```json\n{\"count\": 2}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1186,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 4009,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 4009,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 99,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({tools})=>{const r=await tools.call('list_tickets',{customerId:'C-0001',status:'open'});return r.structuredContent;}",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 1,
+    "toolCalls": 1,
+    "outputBytes": 304,
+    "memoryBytes": 93396
+   }
+  },
+  {
+   "ms": 1242,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 297,
+    "cache_read_input_tokens": 4009,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 297,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 89,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "count": 2
+ },
+ "prompt": "How many open support tickets does customer C-0001 have? Answer with key \"count\"."
+}

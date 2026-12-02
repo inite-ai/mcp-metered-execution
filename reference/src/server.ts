@@ -5,7 +5,8 @@
  */
 import { McpServer, MissingRequiredClientCapabilityError, ProtocolError, type ServerContext, type ToolAnnotations } from '@modelcontextprotocol/server'
 import { z } from 'zod'
-import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type ExecutorSettings, type HostTool, type ToolResult } from './engine.ts'
+import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type ToolResult } from './engine.ts'
+import { IsolatedExecutor } from './isolated.ts'
 
 const INVALID_PARAMS = -32602
 
@@ -50,7 +51,7 @@ interface Registered {
  */
 export class MeteredExecution {
   readonly id = EXTENSION_ID
-  readonly executor: MeteredExecutor
+  readonly executor: Executor
   readonly #tools = new Map<string, HostTool>()
   readonly #registered = new Map<string, Registered>()
 
@@ -58,8 +59,11 @@ export class MeteredExecution {
     settings: ExecutorSettings,
     /** Who is asking. Executions are kept per caller. */
     readonly callerOf: (ctx: ServerContext) => string = (ctx) => ctx.http?.authInfo?.clientId ?? 'anonymous',
+    /** `isolated` runs each program on its own thread (see isolated.ts). A server that serves anything else wants it. */
+    options: { isolated?: boolean } = {},
   ) {
-    this.executor = new MeteredExecutor(settings, (name) => this.#tools.get(name))
+    const resolve = (name: string) => this.#tools.get(name)
+    this.executor = options.isolated ? new IsolatedExecutor(settings, resolve) : new MeteredExecutor(settings, resolve)
   }
 
   /** Declares the capability and registers `execution/run`, `execution/get` and every tool on `mcp`. */

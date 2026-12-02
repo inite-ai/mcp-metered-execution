@@ -133,6 +133,16 @@ test('a busy loop is stopped at the wall-time limit', async () => {
   assert.ok(r.receipt.usage.wallTimeMs >= 150 && r.receipt.usage.wallTimeMs < 1500, String(r.receipt.usage.wallTimeMs))
 })
 
+test('a program that returns after its deadline has still run out of time', async () => {
+  const { executor } = billingServer()
+  // Too few jumps for the interpreter to poll for interruption, each one a slow native call.
+  const late = `export default async () => { const s = 'a'.repeat(1.5e7); let n = 0; for (let i = 0; i < 40; i++) n += s.lastIndexOf('b'); return n }`
+  const r = await executor.run(params(late, { grant: { tools: {} }, budget: { wallTimeMs: 50 } }), who)
+  assert.equal(r.status, 'budget_exhausted')
+  assert.equal(r.error!.dimension, 'wallTimeMs')
+  assert.equal(r.output, undefined)
+})
+
 test('a call still in flight at the limit is reported as unknown', async () => {
   const { executor } = billingServer()
   const r = await executor.run(

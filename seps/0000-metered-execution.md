@@ -641,8 +641,11 @@ revision `2026-07-28` through `createMcpHandler`:
 - `src/server.ts`: the capability, `execution/run`, `execution/get`, and one
   way to define a tool so that `tools/call` and programs run the same handler
   under the class its annotations state.
+- `src/isolated.ts`: the same executor with each program on its own thread,
+  ended from outside when the interpreter does not give control back.
 - `src/client.ts`: the two calls a host makes.
-- `test/`: 28 tests, one per rule a reader is likely to doubt (a budget cannot
+- `test/`: 32 tests, the engine's 24 run both in-process and on threads, one
+  per rule a reader is likely to doubt (a budget cannot
   be caught, cost is never overshot, a call in flight at the limit is
   `unknown`, an execution never runs twice).
 
@@ -654,6 +657,13 @@ Two things the implementation taught that the text now reflects:
 - **A runtime's own memory limit is not a budget.** QuickJS reports its limit
   as an exception the program can catch and loop on. The budget has to be
   enforced from outside the program, with the runtime's limit set above it.
+- **A limit enforced inside the interpreter is not a hard limit.** QuickJS
+  asks whether to stop once per several thousand jumps. A loop of 400 native
+  string searches ran for 6.2 s under a 300 ms wall-time budget and returned
+  normally. A server needs a second enforcer outside the interpreter, a
+  program that returns after its deadline has to be treated as out of time,
+  and a receipt written by the outside enforcer describes the last state it
+  observed.
 - **An extension method cannot pause for input today.** The SDK accepts
   `input_required` from `tools/call`, `prompts/get` and `resources/read` only,
   which is why approval travels in the grant.
@@ -661,21 +671,37 @@ Two things the implementation taught that the text now reflects:
 Not yet built: the experimental deployment on INITE Atlas, whose hub indexes
 roughly 16,800 public MCP servers. It will grant `read` only.
 
-## Evaluation Plan
+## Evaluation
 
-Maintainers have asked that proposals in this area come with evals. Not yet
-run. The plan is to compare three arms on the same tasks and tool catalog:
+Maintainers have asked that proposals in this area come with evals, measured
+against tool search and not only against loading every definition. `bench/`
+holds the harness, the tasks, and every episode of the run below.
 
-| Arm                       | What the model sees                                           |
-| ------------------------- | ------------------------------------------------------------- |
-| A. Direct                 | All tool definitions; one `tools/call` per step.              |
-| B. Search, then call      | A search tool; definitions on demand; one `tools/call` per step. |
-| C. Metered execution      | A search tool; one `execution/run` per task.                  |
+Twelve tasks over six read-only tools placed among forty unrelated ones, three
+repetitions, four arms: every definition in context (`direct`); Anthropic's
+tool search, then direct calls (`search`); one tool that runs a program
+through the reference executor (`program`); search, direct calls and the
+program tool together (`hybrid`). Mean per task, Claude Opus 5.5:
 
-Measured per task: tokens in the initial context, total tokens, model round
-trips, end-to-end latency, task success, cost. Arm B is the baseline that
-matters; beating arm A is expected and proves little. The tasks, catalog and
-harness will be published with the results.
+| Arm     | Correct | Model round trips | Tokens processed | Cost, USD | Model time, s |
+| ------- | ------: | ----------------: | ---------------: | --------: | ------------: |
+| direct  |   35/36 |               3.9 |           58,014 |    0.0893 |          16.6 |
+| search  |   34/36 |               3.8 |           27,808 |    0.0789 |          18.1 |
+| program |   36/36 |               2.0 |            8,869 |    0.0157 |           4.1 |
+| hybrid  |   36/36 |               2.3 |            8,343 |    0.0207 |           6.6 |
+
+On the eight tasks that need between 5 and 125 calls, a program cost about a
+sixth of the search arm and took about a fifth of the model time. On the three
+single lookups it was no better. In the hybrid arm the model ran a program in
+27 of 36 episodes and never for a lookup. Claude Haiku 5.5 gave the same
+ordering.
+
+What this does not show: tools answered locally, so no tool latency is in the
+numbers; prompt caching was on in every arm, which favors the direct arms;
+every tool was read-only, so the grant and the effects part of the receipt
+were not exercised; twelve tasks and two models from one vendor is a small
+sample, and the difference in accuracy is not significant at this size.
+`bench/README.md` lists the rest.
 
 ## Open Questions
 

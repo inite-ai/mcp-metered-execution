@@ -1,0 +1,141 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t10_jp_two_overdue",
+  "kind": "fanout",
+  "rep": 2,
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4028,
+  "inputTokens": 6,
+  "cacheReadTokens": 8048,
+  "cacheWriteTokens": 427,
+  "outputTokens": 499,
+  "costUsd": 0.0137486,
+  "modelMs": 4756,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 23,
+  "searches": 0,
+  "toolResultChars": 270
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which customers in Japan (JP) have two or more overdue invoices? Answer with key \"customers\": their ids, in any order."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01QMJEgCikEizCv1oX7QdFYp",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({tools})=>{\nlet ids=[];let cursor;\ndo{const r=await tools.call('list_customers',{country:'JP',cursor});const s=r.structuredContent;ids.push(...s.customers.map(c=>c.id));cursor=s.nextCursor;}while(cursor);\nconst res=await Promise.all(ids.map(async id=>{const r=await tools.call('list_invoices',{customerId:id,status:'overdue'});return [id,r.structuredContent.invoices.filter(i=>i.status==='overdue').length];}));\nreturn {n:ids.length,res:res.filter(x=>x[1]>=2)};\n}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QMJEgCikEizCv1oX7QdFYp",
+     "content": "{\"status\":\"completed\",\"output\":{\"n\":22,\"res\":[[\"C-0008\",2],[\"C-0009\",2],[\"C-0013\",2],[\"C-0019\",2],[\"C-0021\",2],[\"C-0029\",2],[\"C-0053\",3],[\"C-0069\",5],[\"C-0071\",2],[\"C-0114\",4],[\"C-0115\",2]]},\"usage\":{\"wallTimeMs\":2,\"toolCalls\":23,\"outputBytes\":159,\"memoryBytes\":120379}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSlQUKEAgUGAI4AUIIdGhpbmtpbmcSDPVNGvcEoXxPF1u/uhoMGDd/qiKzdtbEJHlEIjDDFrQ1cO9CqK7AumvJdIk6/8CxIRmTFIRJwh4c4pvGC4s9w4bGZ1K0yrd197gUIUkqsgQdd6ETRjrcCQ4wApvnTvkH2RxfcuhU4fC/CvxiaCcfro6cM01slsZanQci1umuIynREarKk1ySikrvTqWeUdkqu5Wlq5anNkOTlfc2vy9YWxJ0D6iGEHm9IgBYamgdoeO5XIYK1Nsa7v2OC/5PZ2BRHx856ZSaeWvw9AbdGWeiZXI8jQCjg37r1CmXFDX1rcvujSSeCd0Wi+FY2Sws3g0v9PW+QU6EqxVFKXnQDC4Xphy/XVZZmF391t0e7mgF4QEejbO7R+TQZtcPwPmvK62QEeCUD9japE3EiuTyh5siF559aXWXBH1C9p7edhtFqBgwW21N7LK2V4DC2xLhWXUv9/Xr2XUC0vOtl+EI6oDCr+FJr7dHRUG3sUsSaedYK1mWNGtPhRhj1w6n7yqclEsoZZYljwHG8HSStzcKJGaCMUEySHuY8ZpdbZqGoSpP4+1dJVEc/7M3lfv16oqv84Y0GvT80CqM0YasksE/AVOJs/C5ykPKst9/rcoq5qq9m/MDjY6NuPzgsrsYPEaitx1RNAUawRTr/lKc6YWAUF0fs53ANQL9uxQcFlmrLelMmr9ud2crJFGSV3RZjq215EDYjh/ghhdrO+KiW+j7SKSu6j5NOSUuCbCkjMi2a8KDGDsgalm7iNsNd9fSw7krnola5RXGvVcWRDYuMtIGguD7Y7xq/QfEH8hiulpJ/UJU5WaZIu7SkmoN50iMjTDhks27PtuOgILe2fmCwMkcjuSPUZVUGAE="
+    },
+    {
+     "type": "text",
+     "text": "I checked all 22 customers in Japan, and 11 of them have two or more overdue invoices.\n\n- **C-0069** has the most, with 5.\n- **C-0114** has 4.\n- **C-0053** has 3.\n- The other eight have exactly 2 each: C-0008, C-0009, C-0013, C-0019, C-0021, C-0029, C-0071 and C-0115.\n\n```json\n{\"customers\": [\"C-0008\", \"C-0009\", \"C-0013\", \"C-0019\", \"C-0021\", \"C-0029\", \"C-0053\", \"C-0069\", \"C-0071\", \"C-0114\", \"C-0115\"]}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2282,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4024,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 264,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({tools})=>{\nlet ids=[];let cursor;\ndo{const r=await tools.call('list_customers',{country:'JP',cursor});const s=r.structuredContent;ids.push(...s.customers.map(c=>c.id));cursor=s.nextCursor;}while(cursor);\nconst res=await Promise.all(ids.map(async id=>{const r=await tools.call('list_invoices',{customerId:id,status:'overdue'});return [id,r.structuredContent.invoices.filter(i=>i.status==='overdue').length];}));\nreturn {n:ids.length,res:res.filter(x=>x[1]>=2)};\n}",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 23,
+    "outputBytes": 159,
+    "memoryBytes": 120379
+   }
+  },
+  {
+   "ms": 2474,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 427,
+    "cache_read_input_tokens": 4024,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 427,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 235,
+    "output_tokens_details": {
+     "thinking_tokens": 26
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "customers": [
+   "C-0008",
+   "C-0009",
+   "C-0013",
+   "C-0019",
+   "C-0021",
+   "C-0029",
+   "C-0053",
+   "C-0069",
+   "C-0071",
+   "C-0114",
+   "C-0115"
+  ]
+ },
+ "prompt": "Which customers in Japan (JP) have two or more overdue invoices? Answer with key \"customers\": their ids, in any order."
+}

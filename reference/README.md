@@ -7,7 +7,7 @@ Prepared with AI assistance. Experimental; not for production.
 
 ```sh
 npm install
-npm test          # 28 tests
+npm test          # 32 tests, the engine suite in-process and on worker threads
 npm run typecheck
 ```
 
@@ -17,6 +17,7 @@ npm run typecheck
 | `src/server.ts` | `MeteredExecution`: capability, `execution/run`, `execution/get`, tools.   |
 | `src/client.ts` | `runProgram`, `getExecution`.                                              |
 | `test/`         | `engine.test.ts` for the rules, `protocol.test.ts` for the wire.           |
+| `src/isolated.ts`, `src/worker.ts` | The same executor with each program on its own thread.    |
 | `src/gateway.ts` | An executor whose tools live on another MCP server.                       |
 | `examples/atlas-demo.ts` | One task on the live INITE Atlas MCP server, direct and as a program. |
 
@@ -27,6 +28,14 @@ const metered = new MeteredExecution(settings)          // once per process
 metered.tool('list_invoices', { inputSchema, annotations: { readOnlyHint: true } }, handler)
 const handler = createMcpHandler(() => metered.attach(new McpServer(info)))
 ```
+
+A server that does anything besides running programs passes
+`new MeteredExecution(settings, callerOf, { isolated: true })`. Each program
+then runs on its own worker thread: a program that computes without calling a
+tool does not hold the thread that serves requests, and one the interpreter
+cannot interrupt is ended from outside one second after its wall time, with a
+receipt built from the last state the thread reported. Tools still run on the
+main thread. The engine's tests run in both modes.
 
 A tool's effect class comes from its annotations: `readOnlyHint: true` is
 `read`; `destructiveHint: false` is `write`; anything else, including no
@@ -64,4 +73,8 @@ is printed but is not comparable: the second pass hits a warm server.
 - `memoryBytes` usage is sampled, not exact, and can pass the limit by up to a
   quarter before the program is stopped.
 - No `computeUnits` dimension, no progress notifications.
+- In isolated mode every execution starts a thread and loads the interpreter
+  again, about 40 ms; there is no pool. An execution whose thread had to be
+  ended reports as `unknown` any call that finished after the thread's last
+  report.
 - A tool's price is one fixed maximum per call.

@@ -15,13 +15,19 @@ which side effects were applied before the program ended, however it ended.
   `2026-07-28`.
 - [`reference/`](reference/): server and client on the official TypeScript
   SDK, with tests.
+- [`bench/`](bench/): an evaluation against direct calls and against tool
+  search, with every episode of the run.
 
 ## Status
 
 Pre-draft, revision 0.1.0. This is an unofficial, vendor-prefixed extension
 under SEP-2133. It has not been submitted to the MCP project, has no sponsor,
-and is not endorsed by anyone. No benchmark has been run yet; the evaluation
-plan is in the draft.
+and is not endorsed by anyone.
+
+On tasks that need many tool calls, a program cost about a sixth of what tool
+search followed by direct calls cost, and took about a fifth of the model
+time; on single lookups it was no better. [`bench/README.md`](bench/README.md)
+has the tables and what they do not show.
 
 The draft and the reference implementation were prepared with AI assistance.
 

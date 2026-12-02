@@ -180,7 +180,14 @@ interface Entry {
   expiresAt?: number
 }
 
-export class MeteredExecutor {
+/** What a server needs from an executor, wherever the sandbox runs. */
+export interface Executor {
+  capability(): Record<string, unknown>
+  get(executionId: string, caller: string): ExecutionResult
+  run(params: RunParams, who: { caller: string; signal?: AbortSignal }): Promise<ExecutionResult>
+}
+
+export class MeteredExecutor implements Executor {
   readonly #store = new Map<string, Entry>()
 
   constructor(
@@ -501,7 +508,10 @@ export class MeteredExecutor {
           const text = vm.getString(state.value)
           state.value.dispose()
           const done = JSON.parse(text) as { ok?: unknown; err?: { message: string; code?: string } }
-          if (done.err) {
+          // The interpreter polls for interruption every few thousand jumps, so a loop of slow native
+          // calls can return long after the deadline. Finishing late is still running out of time.
+          if (Date.now() > deadline) exhausted('wallTimeMs')
+          else if (done.err) {
             const code = done.err.code
             fail(code === 'permission_denied' || code === 'approval_required' ? code : 'program_error', done.err.message)
           } else {

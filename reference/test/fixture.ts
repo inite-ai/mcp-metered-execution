@@ -18,7 +18,8 @@ export const SETTINGS: ExecutorSettings = {
 
 /** A small billing server: two reads, a priced write, a destructive tool behind approval. */
 export function billingServer(settings: ExecutorSettings = SETTINGS) {
-  const metered = new MeteredExecution(settings)
+  // The whole suite runs twice: in-process, and with METERED_ISOLATED=1 on worker threads.
+  const metered = new MeteredExecution(settings, undefined, { isolated: process.env.METERED_ISOLATED === '1' })
   const newServer = () => metered.attach(new McpServer({ name: 'billing', version: '0.1.0' }))
   const sent: string[] = []
   const deleted: string[] = []

@@ -1,0 +1,125 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t04_overdue_de",
+  "kind": "fanout",
+  "rep": 2,
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4046,
+  "inputTokens": 6,
+  "cacheReadTokens": 8084,
+  "cacheWriteTokens": 356,
+  "outputTokens": 338,
+  "costUsd": 0.010180799999999999,
+  "modelMs": 3948,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 21,
+  "searches": 0,
+  "toolResultChars": 148
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "What is the total amount of overdue invoices across all customers in Germany (DE), and how many overdue invoices is that? Answer with keys \"total\" (whole USD) and \"invoices\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_013ZRiYcEUQEfrhTJbT1jikt",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({tools}) => {\nlet custs=[];let cursor;\ndo{const r=await tools.call('list_customers',{country:'DE',...(cursor?{cursor}:{})});const s=r.structuredContent;custs.push(...s.customers);cursor=s.nextCursor;}while(cursor);\nlet total=0,n=0;\nconst res=await Promise.all(custs.map(c=>tools.call('list_invoices',{customerId:c.id,status:'overdue'})));\nfor(const r of res){for(const i of r.structuredContent.invoices){if(i.status==='overdue'){total+=i.amount;n++;}}}\nreturn {customers:custs.length,total,n};\n}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013ZRiYcEUQEfrhTJbT1jikt",
+     "content": "{\"status\":\"completed\",\"output\":{\"customers\":20,\"total\":216571,\"n\":30},\"usage\":{\"wallTimeMs\":2,\"toolCalls\":21,\"outputBytes\":38,\"memoryBytes\":111587}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I found 20 customers in Germany (DE). Between them they have 30 overdue invoices, which add up to $216,571.\n\n```json\n{\"total\": 216571, \"invoices\": 30}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2675,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4042,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 275,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({tools}) => {\nlet custs=[];let cursor;\ndo{const r=await tools.call('list_customers',{country:'DE',...(cursor?{cursor}:{})});const s=r.structuredContent;custs.push(...s.customers);cursor=s.nextCursor;}while(cursor);\nlet total=0,n=0;\nconst res=await Promise.all(custs.map(c=>tools.call('list_invoices',{customerId:c.id,status:'overdue'})));\nfor(const r of res){for(const i of r.structuredContent.invoices){if(i.status==='overdue'){total+=i.amount;n++;}}}\nreturn {customers:custs.length,total,n};\n}",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 21,
+    "outputBytes": 38,
+    "memoryBytes": 111587
+   }
+  },
+  {
+   "ms": 1273,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 356,
+    "cache_read_input_tokens": 4042,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 356,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 63,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "total": 216571,
+  "invoices": 30
+ },
+ "prompt": "What is the total amount of overdue invoices across all customers in Germany (DE), and how many overdue invoices is that? Answer with keys \"total\" (whole USD) and \"invoices\"."
+}

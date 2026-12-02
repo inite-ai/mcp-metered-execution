@@ -1,0 +1,135 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t09_days_to_pay_fr",
+  "kind": "fanout",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4078,
+  "inputTokens": 6,
+  "cacheReadTokens": 8148,
+  "cacheWriteTokens": 1120,
+  "outputTokens": 939,
+  "costUsd": 0.00069158,
+  "modelMs": 4723,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 6,
+  "searches": 0,
+  "toolResultChars": 697
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "For the paid invoices of mid-segment customers in France (FR): on average, how many days after the due date were they paid? Count an invoice paid early as a negative number of days. Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQStggKEAgUGAI4AUIIdGhpbmtpbmcSDMYb1JqOYdrJkwbiSxoMlBPx3XZkaYooDZg1IjCfkz63uC6kRv3k+01mOc2G51nqoT/ywsp2YJCIYZXoOAWWFDLUDkjUeUkMbYQePpMq0wexsxTagylbmd5Ko3vblfBenRfH9XWl7U2jj09ipOe1ZnuEyo8Ujv/dhJjjCF/lPBppSMoirTB2IXKoMIEZGe7VWpK0xN7/3CYJxgWqrpVWa8xssJMCp+PRwTSOvlsKQHezIo7QaEPZW9OlDDeQiXUGMVVyMfAqtZlgJB580hyT//QYLoMsG2buKfhzMlMVKkUOZg9Gawv3+N2CP2pgA+qRQ7aA9DgjcFiO9zMcYT0+Jb958DVLR3Ye+88ODw9DmYP29MG5HFhHxWjQxONAC8oh0HnStHMmH2zgmKKQacvRf/bfAOXF0RTEFgEWPD/2UAwAQwXoGAhZ7+yBicMmqWlg8ibw+Ul4kQ91yPjcRnAxdhsdPwRldCpuFBOMw2G+SNGPL/eLI1N5VV+8G2XJhkyBc7pTQn6K0+WEwDGhs12aCde/lsfyZB5xYNcPTZnhnMJaXbVSZWUFy11vkKsiFI6eAVXQ87USICEo/CO8dQhVOOTjhNKnSByUetpNIK+vti1DCpFtbRiBBQCj8b4jv9S9SQ11oCclNtp5MyNGA3KGHp6vuUIWj+n0bq1TFBAKiYp28zVCcYqUalVKFpAy2ENt9tVWWcBzSUlkO/JB7r1zOxR61KNxd0if11qQuNtaKaF46EyopsM9HHfb/bLnrHNWkp5cbPNg6frnmJMFjnW2DxHVzdtOEB2uaV3QFFhhyTnWt+zYu7AswSAVYpDkXnbfGGdRk1Ei6o2E/cZcbnIFrD3wl3d5nUIDrMlYuWle20AP0f6gJENUEV5Ei6R1grlo5jpiDmTIqyq0fEni1nfp3ngGjT3bdy2Onl/80bAuM9Fx5loIoIiUgLQBIwr2mEl5Bv/bUySpptBjdN3Yf7fr3dIBKecG+lbtNgfF/Fo8FkC7aDnJ30zcfMISXHaoSgVhvaQRuv8K1eCe99UoRR2amEuZnfQtwmIfIujaJF8c+UNp5hXbWA70+q7CU1NJIw/fatvHAgnSwiRc5En8higQkgJaz94MsJcQPdZ4ZgeWP/WTQK+QfzoQwunezd2GBpphtRbq3MuMdn/u42N/8SwHwMiOGPekPXDsdvCgosYquDjV+zR/6TlLb4I4crTUUTKEVE0BXZoUSuP+W2vbWGgsXdxd6ZUNE/msA293oDFJj0sMyse9SiCt+PIzUTe+oYdQ/nO7njItnxkcnjmrXonerh3vnyXGKNOLTFquyRI8DyBitsuuNMi4Ms0v+CaplTd7+QO/+GK6ep48kHOP7FN6DiirPzabQj+E3g/0pgtbcseRjlCb85kS5nXBtux50NkOpj9VGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01945p3ZD2T3iuKQ9XCoUrXd",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  do {\n    const args = { segment: 'mid', country: 'FR' };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call('list_customers', args);\n    if (r.isError) return { error: r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = await Promise.all(customers.map(c => tools.call('list_invoices', { customerId: c.id, status: 'paid' })));\n  const invoices = [];\n  results.forEach((r, i) => {\n    if (r.isError) throw new Error('fail ' + customers[i].id);\n    for (const inv of r.structuredContent.invoices) invoices.push({ c: customers[i].id, ...inv });\n  });\n  const days = invoices.filter(i => i.paidDate && i.dueDate).map(i => {\n    const d = (Date.parse(i.paidDate) - Date.parse(i.dueDate)) / 86400000;\n    return d;\n  });\n  const avg = days.reduce((a, b) => a + b, 0) / days.length;\n  return { customers: customers.length, customerList: customers.map(c => [c.id, c.country, c.name]), invoices: invoices.length, withDates: days.length, avgDays: Math.round(avg * 10) / 10, statuses: [...new Set(invoices.map(i => i.status))] , sample: invoices.slice(0,3)};\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01945p3ZD2T3iuKQ9XCoUrXd",
+     "content": "{\"status\":\"completed\",\"output\":{\"customers\":5,\"customerList\":[[\"C-0051\",\"FR\",\"Hamarzo Labs\"],[\"C-0100\",\"FR\",\"Pelpel Systems\"],[\"C-0101\",\"FR\",\"Nour Studio\"],[\"C-0111\",\"FR\",\"Zolu Labs\"],[\"C-0116\",\"FR\",\"Neroist Group\"]],\"invoices\":19,\"withDates\":19,\"avgDays\":1.9,\"statuses\":[\"paid\"],\"sample\":[{\"c\":\"C-0051\",\"id\":\"INV-00252\",\"amount\":4420,\"status\":\"paid\",\"dueDate\":\"2026-06-07\",\"paidDate\":\"2026-06-02\"},{\"c\":\"C-0051\",\"id\":\"INV-00253\",\"amount\":13111,\"status\":\"paid\",\"dueDate\":\"2026-10-27\",\"paidDate\":\"2026-11-01\"},{\"c\":\"C-0051\",\"id\":\"INV-00254\",\"amount\":121,\"status\":\"paid\",\"dueDate\":\"2026-01-15\",\"paidDate\":\"2026-01-09\"}]},\"usage\":{\"wallTimeMs\":6,\"toolCalls\":6,\"outputBytes\":587,\"memoryBytes\":104510}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSmQgKEAgUGAI4AUIIdGhpbmtpbmcSDDRkbZFxUTR9kZ2/fxoMrD+d8hKSLA3Cfe3hIjBafut1DRN1gvltYcFtjwQn+b0uTNqs/FsreeeYcu84Ip4bslaw+rhgICoph6zhZR8qtgc3ISiQDCgglQxuK/TIeMrvVhifSMQlcZjs1z5f5s+9idppDQx12rIuOfncB1ulwejQhXYXTY9GSo5VVe/qX2gl9guQPbtx4SG7/4zj3+/A5ryFWE28vZOtKSAxdL+j19N5fj7Dqaq3RkFreynYS1QcGKOrLk3vGmJKWCdVs6R/tR2qhsrGDrHvd5vlQls7QqOktRCn1J6ErI3mBmbzR5GPaleVgSRTAT6vYSnEDhHFNTPauH9fnJyY7/yrtCcrKe5J4lbm/vFKHy0xXzKHfaPc2hZYJS0v45BtQ3T+zg482slz1RvmY8q/5oMYhGKjwgiXavECse4lhZ1VZSO3QeMKONE3KEFySqSR5idsITn6nesmGax6YX9eQ6oSSi1cXbhycup1HYu5NqjlGpRz7vjawT0GY8JX7+PTKrhZxE88VLiJS9Z8LNd1R/6PHIEcdgqGUvgz5qvh6cJY5Gfuuec7qmGHL2TlGgkVjXRckjSbdVy85bbvBGU/WICQzXssCyxTLdMHqNb8V3V6RE/DMDnt0YN/8L5ENl3yvVzK2cPtrR62HLAzU787tk+rUIYum734/ZsVv3+AuyM6ZjHnP1jcQ7voBEjOLw4T1qwJqlUdDR0Trc5NxKnAWzglQGRt6nqSfb5am1YVZ1ToZQPSwIenSWhDBsWZiHx8M9E6t9nUuw9/iRG6SNzGt11ba4YabgBIYy8Ms77gjccpiCY40+nYvpHQ0SBCcVcmQxO9weJqAA2c/uQOirMc/9KZxtfbC8O2KgsLKSUQVdG3D7egJVyzQMrmJ8+qKLQU4VaMzY9Pp34B/FyGuMOwa8XypOcgPEmUhnyRo9tbkzPXrC/KZbu4lDdhX6SZfld0GziziNzvq1MV5Y9EJgxSyRDfoD8kQJfuEkcAgNV0y8ygp+33CnjAU0cQ6segC/WyXX0Wc0G0YHdR178StX1Xw+C5RuuirbpBl8KpEleoxBffMnRmKHSR6/Xvr0XfKzOI4AA77idlt8ihS2BpXEJLgilT9rJti1KUwAn9oqJQWmRwRaseOJRIUJP1b++/+lu8puVCtmBhij4aP8D0Zwv+TNOPMEuctxCIf1YBD5nCVl1HQq0RMpns1eyVM9pAUnF8j4nOq0tiisdKS+B57Jd+v2GXTmVFpm+pbQJApXIUSxrUjIAEM2xTS+RoSlZmDfrc14lG/os0SkaiMmYot3xtHZrGPxx8yeyjWiWq4QTqsgdU/6ba4z4isTAOlrAn3sjHoWAEJAxsUi8/M9CzixgB"
+    },
+    {
+     "type": "text",
+     "text": "Across the 5 mid-segment French customers, there are 19 paid invoices. On average they were paid 1.9 days after the due date.\n\n```json\n{\"invoices\": 19, \"avgDays\": 1.9}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 3290,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4074,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 735,
+    "output_tokens_details": {
+     "thinking_tokens": 164
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  do {\n    const args = { segment: 'mid', country: 'FR' };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call('list_customers', args);\n    if (r.isError) return { error: r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = await Promise.all(customers.map(c => tools.call('list_invoices', { customerId: c.id, status: 'paid' })));\n  const invoices = [];\n  results.forEach((r, i) => {\n    if (r.isError) throw new Error('fail ' + customers[i].id);\n    for (const inv of r.structuredContent.invoices) invoices.push({ c: customers[i].id, ...inv });\n  });\n  const days = invoices.filter(i => i.paidDate && i.dueDate).map(i => {\n    const d = (Date.parse(i.paidDate) - Date.parse(i.dueDate)) / 86400000;\n    return d;\n  });\n  const avg = days.reduce((a, b) => a + b, 0) / days.length;\n  return { customers: customers.length, customerList: customers.map(c => [c.id, c.country, c.name]), invoices: invoices.length, withDates: days.length, avgDays: Math.round(avg * 10) / 10, statuses: [...new Set(invoices.map(i => i.status))] , sample: invoices.slice(0,3)};\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 6,
+    "toolCalls": 6,
+    "outputBytes": 587,
+    "memoryBytes": 104510
+   }
+  },
+  {
+   "ms": 1433,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1120,
+    "cache_read_input_tokens": 4074,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1120,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 204,
+    "output_tokens_details": {
+     "thinking_tokens": 133
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "invoices": 19,
+  "avgDays": 1.9
+ },
+ "prompt": "For the paid invoices of mid-segment customers in France (FR): on average, how many days after the due date were they paid? Count an invoice paid early as a negative number of days. Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+}

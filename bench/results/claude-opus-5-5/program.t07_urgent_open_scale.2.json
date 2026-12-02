@@ -1,0 +1,135 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t07_urgent_open_scale",
+  "kind": "fanout",
+  "rep": 2,
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4033,
+  "inputTokens": 6,
+  "cacheReadTokens": 8058,
+  "cacheWriteTokens": 450,
+  "outputTokens": 515,
+  "costUsd": 0.0141856,
+  "modelMs": 5549,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 35,
+  "searches": 0,
+  "toolResultChars": 208
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which open tickets with urgent priority belong to customers on the scale plan? Answer with key \"tickets\": the ticket ids, in any order."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01G1LHEReE3nb3fHdr2abYKN",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({tools})=>{\nlet tickets=[];let cursor;\ndo{const r=await tools.call('list_tickets',{status:'open',priority:'urgent',cursor});const s=r.structuredContent;tickets.push(...s.tickets);cursor=s.nextCursor;}while(cursor);\nconst ids=[...new Set(tickets.map(t=>t.customerId))];\nconst cs=await Promise.all(ids.map(id=>tools.call('get_customer',{id}).then(r=>r.structuredContent)));\nconst plan={};cs.forEach(c=>plan[c.id]=c.plan);\nreturn {n:tickets.length,plans:[...new Set(cs.map(c=>c.plan))],res:tickets.filter(t=>String(plan[t.customerId]).toLowerCase()==='scale').map(t=>t.id)};\n}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01G1LHEReE3nb3fHdr2abYKN",
+     "content": "{\"status\":\"completed\",\"output\":{\"n\":37,\"plans\":[\"starter\",\"scale\",\"growth\"],\"res\":[\"T-0045\",\"T-0191\",\"T-0199\",\"T-0269\",\"T-0286\"]},\"usage\":{\"wallTimeMs\":2,\"toolCalls\":35,\"outputBytes\":98,\"memoryBytes\":135725}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS9gQKEAgUGAI4AUIIdGhpbmtpbmcSDOpQC20guuXcVeni1RoMLFluq008v7NK/vuSIjBvSmHA1o+EcfhKgJqHMsxUoIdhRuM760EKTGH+0vsDeLtvXPijEZFFHoa60tm7WJUqkwQun9mfjooZZSO524r7eOdkHv7CMrHQo3bAhyKJj5R0oLNOzMOqC+XidAjhun/K60GvN/YRucHGAuUDeyyFSyN/2366XQrDySFjfrxP3yaPa7Dvba6d/ilIeRxULyOKI3GcXvhiaM3B76hzlUxMQCeuDGPshvVl7IJenkQaaCzsXoXxMSUHL9jfgD0kksT+VLWwsMWgW39koHqx5ehpCFFloImvX3FSC9R6xT1TGLzC2XojVL8hrSC7T7u64KSgmK6DvGhNbZEd5ESYwvVleN9VZK8oUopuuvTA+NNKLePKwcl7sVZsFl5hW9HP4BK2XdQj1YIOWVbaDLw4+CyOfOVulH+o89ICxg2ykZfgfWaNpOc/UyLBBWrOcgON0jcQ5PA96Fv/dP/rks6LKI9yYC61J9uAr2yTgqcL2BG7h2Ei7IFp8uXVD6bNhWvhGNai5kN9f+IzarEn2DJf1TeZOVB9IMKUzWVlk/vMOUeL6wX9gF9d4ii/NosD+6UfNQp78RcE1zLzK/HjkNexDWs9TtmMi5nt0eb6FgUwb6n2LPxP4c8u8WTLuCUtp+XzZ3Qwt5yMXZiEZZPk+G8JJtfW0vqtgQDWDEH/3ZTQAVx2650VzUnpraPl3DydLikuoFEcsaLDGttlVHg4NVH+eThZ7060P+9HUZUO4vu5epyBKGl5n40O+gzJVs5Jc9IZ9GqAYwzIyt0YAQ=="
+    },
+    {
+     "type": "text",
+     "text": "Five tickets match: T-0045, T-0191, T-0199, T-0269 and T-0286.\n\nTo find them, I pulled every ticket that is both open and marked urgent (37 in all). Then I looked up the plan of each customer behind those tickets. Customers were on one of three plans: starter, growth or scale. Only the five tickets above belong to scale customers.\n\n```json\n{\"tickets\": [\"T-0045\", \"T-0191\", \"T-0199\", \"T-0269\", \"T-0286\"]}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2964,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4029,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 335,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({tools})=>{\nlet tickets=[];let cursor;\ndo{const r=await tools.call('list_tickets',{status:'open',priority:'urgent',cursor});const s=r.structuredContent;tickets.push(...s.tickets);cursor=s.nextCursor;}while(cursor);\nconst ids=[...new Set(tickets.map(t=>t.customerId))];\nconst cs=await Promise.all(ids.map(id=>tools.call('get_customer',{id}).then(r=>r.structuredContent)));\nconst plan={};cs.forEach(c=>plan[c.id]=c.plan);\nreturn {n:tickets.length,plans:[...new Set(cs.map(c=>c.plan))],res:tickets.filter(t=>String(plan[t.customerId]).toLowerCase()==='scale').map(t=>t.id)};\n}",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 35,
+    "outputBytes": 98,
+    "memoryBytes": 135725
+   }
+  },
+  {
+   "ms": 2585,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 450,
+    "cache_read_input_tokens": 4029,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 450,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 180,
+    "output_tokens_details": {
+     "thinking_tokens": 15
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "tickets": [
+   "T-0045",
+   "T-0191",
+   "T-0199",
+   "T-0269",
+   "T-0286"
+  ]
+ },
+ "prompt": "Which open tickets with urgent priority belong to customers on the scale plan? Answer with key \"tickets\": the ticket ids, in any order."
+}

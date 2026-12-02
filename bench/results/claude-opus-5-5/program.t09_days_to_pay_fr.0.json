@@ -1,0 +1,125 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t09_days_to_pay_fr",
+  "kind": "fanout",
+  "rep": 0,
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4078,
+  "inputTokens": 6,
+  "cacheReadTokens": 8148,
+  "cacheWriteTokens": 717,
+  "outputTokens": 463,
+  "costUsd": 0.0144986,
+  "modelMs": 4812,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 6,
+  "searches": 0,
+  "toolResultChars": 664
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "For the paid invoices of mid-segment customers in France (FR): on average, how many days after the due date were they paid? Count an invoice paid early as a negative number of days. Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_016Nm7CMuf1M7KiXB2czQcJB",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({tools})=>{\nlet custs=[];let cursor;\ndo{const r=await tools.call('list_customers',{segment:'mid',country:'FR',cursor});const s=r.structuredContent;custs.push(...s.customers);cursor=s.nextCursor;}while(cursor);\nlet n=0,sum=0;const per=[];\nawait Promise.all(custs.map(async c=>{const r=await tools.call('list_invoices',{customerId:c.id,status:'paid'});for(const i of r.structuredContent.invoices){if(i.status!=='paid'||!i.paidDate)continue;const d=(Date.parse(i.paidDate)-Date.parse(i.dueDate))/86400000;n++;sum+=d;per.push([c.id,i.id,d]);}}));\nreturn {custs:custs.length,n,sum,avg:sum/n,per};\n}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016Nm7CMuf1M7KiXB2czQcJB",
+     "content": "{\"status\":\"completed\",\"output\":{\"custs\":5,\"n\":19,\"sum\":37,\"avg\":1.9473684210526316,\"per\":[[\"C-0051\",\"INV-00252\",-5],[\"C-0051\",\"INV-00253\",5],[\"C-0051\",\"INV-00254\",-6],[\"C-0051\",\"INV-00255\",14],[\"C-0051\",\"INV-00256\",-9],[\"C-0051\",\"INV-00257\",16],[\"C-0100\",\"INV-00492\",24],[\"C-0100\",\"INV-00493\",-20],[\"C-0100\",\"INV-00495\",10],[\"C-0101\",\"INV-00499\",-6],[\"C-0111\",\"INV-00555\",-10],[\"C-0111\",\"INV-00557\",8],[\"C-0111\",\"INV-00558\",0],[\"C-0111\",\"INV-00560\",-7],[\"C-0116\",\"INV-00583\",-6],[\"C-0116\",\"INV-00585\",-6],[\"C-0116\",\"INV-00586\",21],[\"C-0116\",\"INV-00588\",-6],[\"C-0116\",\"INV-00589\",20]]},\"usage\":{\"wallTimeMs\":16,\"toolCalls\":6,\"outputBytes\":553,\"memoryBytes\":101804}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "There are 5 mid-segment customers in France, and together they have 19 paid invoices. On average, these invoices were paid 1.9 days after their due date (37 days in total ÷ 19). Early payments are counted as negative days.\n\nThe individual invoices range from 20 days early to 24 days late.\n\n```json\n{\"invoices\": 19, \"avgDays\": 1.9}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 3205,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4074,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 341,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({tools})=>{\nlet custs=[];let cursor;\ndo{const r=await tools.call('list_customers',{segment:'mid',country:'FR',cursor});const s=r.structuredContent;custs.push(...s.customers);cursor=s.nextCursor;}while(cursor);\nlet n=0,sum=0;const per=[];\nawait Promise.all(custs.map(async c=>{const r=await tools.call('list_invoices',{customerId:c.id,status:'paid'});for(const i of r.structuredContent.invoices){if(i.status!=='paid'||!i.paidDate)continue;const d=(Date.parse(i.paidDate)-Date.parse(i.dueDate))/86400000;n++;sum+=d;per.push([c.id,i.id,d]);}}));\nreturn {custs:custs.length,n,sum,avg:sum/n,per};\n}",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 16,
+    "toolCalls": 6,
+    "outputBytes": 553,
+    "memoryBytes": 101804
+   }
+  },
+  {
+   "ms": 1607,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 717,
+    "cache_read_input_tokens": 4074,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 717,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 122,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "invoices": 19,
+  "avgDays": 1.9
+ },
+ "prompt": "For the paid invoices of mid-segment customers in France (FR): on average, how many days after the due date were they paid? Count an invoice paid early as a negative number of days. Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+}
