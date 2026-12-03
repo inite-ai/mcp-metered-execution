@@ -76,9 +76,9 @@ A server declares the extension in `capabilities.extensions`:
 
 | Field     | Meaning                                                                                   |
 | --------- | ----------------------------------------------------------------------------------------- |
-| `units`   | Units the server prices in: ISO 4217 codes, or a unit of its own under a reverse-DNS name. |
-| `methods` | Payment methods the server accepts.                                                       |
-| `keyLifetime` | Optional. Seconds for which a charged `idempotencyKey` answers for its call (see Authorization). |
+| `units`   | Units the server prices in: an ISO 4217 code, an asset as a CAIP-19 identifier, or a unit of its own under a reverse-DNS name. |
+| `methods` | Payment methods the server accepts, in the server's order of preference.                  |
+| `keyLifetime` | Optional. The least time, in seconds, for which the server remembers a charged `idempotencyKey` (see Authorizing a spend). Absent: it does not forget. |
 
 A client declares it with the methods it can use:
 
@@ -86,15 +86,23 @@ A client declares it with the methods it can use:
 "ai.inite/paid-calls": { "methods": ["prepaid"] }
 ```
 
+Each side declares it where its protocol revision declares capabilities: at
+`initialize`, or in `server/discover` and with each request where there is no
+session.
+
 Toward a client that did not declare the extension, a server behaves as it
 would without it: nothing below is sent, and a call that is not paid for is
-refused in whatever way the server used before.
+refused in whatever way the server used before. That may be plain x402; this
+document does not govern it.
 
 ### Amounts
 
 An amount is `{ "amount": "<decimal string>", "unit": "<unit>" }`. Decimal
-strings, never numbers: `"0.004"`. A unit that is not a currency (a credit)
-is a unit like any other; this extension does not convert between units.
+strings, never numbers: `"0.004"`. Digits with at most one decimal point; no
+sign, no exponent. A unit that is not a currency (a credit) is a unit like
+any other; this extension does not convert between units. Where a unit has a
+smallest part and a ceiling names less than one, a server reads the ceiling
+rounded down and never up.
 
 ### Prices
 
@@ -117,9 +125,17 @@ A priced tool carries its price in the tool definition's `_meta`:
 | `fixed`   | Every chargeable call costs exactly `price`.                               |
 | `max`     | A call costs at most `price`; the actual charge depends on the arguments or the result. |
 
+`chargesErrors` (boolean, default `false`) in the same entry says whether a
+result with `isError: true` is charged.
+
 A tool with no such entry is free. A price in `tools/list` is information for
 planning. The terms that bind are the ones in force when the call is made; if
-they differ, the refusal says so (see Refusal).
+they differ, the refusal says so (see Refusal). A tool has one listed price;
+a server that also takes another unit states that price in the refusal.
+
+A server MAY price a request that is not a tool call (`resources/read`,
+`prompts/get`). The authorization, the refusal and the statement are the same
+for it; this draft gives such a price no place in a listing.
 
 ### Authorizing a spend
 
@@ -138,8 +154,8 @@ A client authorizes a spend on the request, in `params._meta`:
 | Field            | Required | Meaning                                                                 |
 | ---------------- | -------- | ----------------------------------------------------------------------- |
 | `max`            | yes      | The most the caller agrees to be charged for this request.              |
-| `idempotencyKey` | yes      | Chosen by the client, unique per intended call. A UUID is RECOMMENDED.  |
-| `method`         | no       | One of the methods both sides declared. Default: the first in common.   |
+| `idempotencyKey` | yes      | Chosen by the client, unique per intended call: 1 to 128 printable ASCII characters. A UUID is RECOMMENDED. |
+| `method`         | no       | One of the methods both sides declared. Default: the first of the server's `methods` that the client declared. |
 | `payload`        | no       | Whatever the method's profile needs. `x402` needs none: its payment travels in x402's own entry. |
 
 Rules:
@@ -149,15 +165,26 @@ Rules:
 - A server MUST NOT charge a priced call that carries no authorization. It
   refuses it (see Refusal). The host writes the authorization; a model's
   arguments never carry it.
-- A request repeated with the same `idempotencyKey` by the same caller MUST
-  NOT be charged again. The server answers with the same charge statement,
-  marked `replayed`.
-- A key stands for one call, with every method. A server MUST refuse, with
-  `invalid_payment` and before it does any work, a key that returns with
-  another tool or other arguments: otherwise one charge buys every later
-  call sent under its key. A server MAY stop honouring a key after a time it
-  states as `keyLifetime`; after that it MUST refuse the key, and MUST NOT
-  run the call again uncharged.
+- A key pays for one call, once, with every method. A server MUST NOT charge
+  twice under one key of one caller.
+- A key that already carries a charge opens nothing. A server MUST answer it,
+  before it does any work, in one of two ways: with the result of the call
+  the key paid for and that call's statement marked `replayed`, if it kept
+  that result and the request is the same call; or with `key_used` (see
+  Errors). It MUST NOT run the call again for the one charge: a repeat that
+  runs is the tool used a second time for nothing, as often as the caller
+  cares to repeat. The same call means the same method and the same
+  parameters; `_meta` is not part of it.
+- A `key_used` answer to the same call carries what the key was charged, so a
+  client that lost the first answer knows it paid once. To a different call
+  it says only that the key is used.
+- A request that was not charged (refused, or ended in an error) leaves its
+  key unused.
+- Of two requests under one key that arrive together, at most one is answered
+  with a result.
+- A server MUST remember a charged key for at least `keyLifetime` if it
+  states one, and otherwise for as long as it can be asked. A key it has
+  forgotten is a new key.
 - A server MUST settle the caller's ability to pay before it does work it
   would charge for: check and reserve first, then run the tool.
 - A request that ends in a JSON-RPC error MUST NOT be charged. Whether a
@@ -189,7 +216,7 @@ JSON-RPC error, code `-32402`:
 | `payment_required`   | The request carried no authorization.                                 |
 | `over_max`           | The price exceeds the request's `max`.                                |
 | `insufficient_funds` | The method cannot cover the price.                                    |
-| `needs_approval`     | The payer's own limits require a person's approval. `approveUrl` MAY be given. |
+| `needs_approval`     | The method will not pay for this caller until a person approves it. The method's `accepts` entry MAY carry `approveUrl`. |
 | `unsupported_method` | No method in common, or `method` is not accepted.                     |
 | `unit_mismatch`      | `max` is in a unit the tool is not priced in.                         |
 
@@ -216,6 +243,9 @@ A result of a priced call carries, in the result's `_meta`:
   }
 }
 ```
+
+`replayed` is `true` only on a kept result returned again for a key that
+already paid (see Authorizing a spend).
 
 `charged` MAY be zero. `chargeId` identifies the charge in the server's own
 records, for a dispute or a reconciliation. A server MUST send the statement
@@ -247,15 +277,29 @@ profile changes none of it and adds what it leaves to each implementer.
 | Payment          | `params._meta["x402/payment"]`: the `PaymentPayload`.                                     |
 | Settlement       | `result._meta["x402/payment-response"]`: the `SettlementResponse`.                        |
 
-A server that offers `x402` answers an unpaid call in that form, so that a
-client written for x402 alone still works. The `-32402` refusal of this
-extension is for methods that have no carrier of their own (see Open
-Question 1).
+Which refusal a call gets follows from what the request chose. A request
+with no authorization, or with a method other than `x402`, is refused with
+`-32402`, and the x402 terms are an entry in `accepts`. A request whose
+authorization says `method: "x402"` and that carries no payment, or one that
+does not pay the call, is answered in x402's form above, so that x402 client
+code handles it as it is (see Open Question 1).
 
 **What this profile adds.** The request carries both entries: x402's payment,
 and this extension's authorization with `method: "x402"`, `max` and
 `idempotencyKey`. `max.unit` is the asset as a CAIP-19 identifier, and
 `max.amount` is in the asset's smallest unit, as x402 writes amounts.
+
+```json
+"_meta": {
+  "ai.inite/paid-calls": {
+    "max": { "amount": "20000", "unit": "eip155:8453/erc20:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913" },
+    "idempotencyKey": "call_0123456789abcdef",
+    "method": "x402"
+  },
+  "x402/payment": { "x402Version": 2, "accepted": { "scheme": "exact", "…": "…" }, "payload": { "…": "…" },
+    "extensions": { "payment-identifier": { "info": { "id": "call_0123456789abcdef" } } } }
+}
+```
 
 1. **The ceiling binds both sides.** A client MUST NOT sign a payment whose
    amount (scheme `exact`) or maximum (scheme `upto`) exceeds `max`. A server
@@ -264,7 +308,10 @@ and this extension's authorization with `method: "x402"`, `max` and
    scheme that settles less than was authorized: `upto`. A server that
    offers only `exact` prices its tools `fixed`.
 3. **One key, not two.** `idempotencyKey` is the `id` of x402's
-   `payment-identifier` extension, and so 16 to 128 characters long here.
+   `payment-identifier` extension, and so here 16 to 128 characters of
+   letters, digits, hyphens and underscores. A client SHOULD send the
+   extension with that `id`; a server MUST refuse a payment whose `id`
+   differs from the key.
 4. **The payment is bound to the call.** x402's signatures do not cover what
    is being bought: an EIP-3009 authorization signs payer, payee, amount,
    validity and a random nonce, and `payment-identifier` only advises servers
@@ -278,14 +325,26 @@ and this extension's authorization with `method: "x402"`, `max` and
      "idempotencyKey": "<key>" }
    ```
 
-   A server MUST compute it for every paid call and MUST refuse, with
-   `invalid_payment`, a key it has seen with another fingerprint. A server
-   MUST NOT settle a payment for any call but the one whose fingerprint it
-   was presented with.
+   `server` is the endpoint URL as the server advertises it, `payTo` is
+   lower-case hex, and absent arguments are `{}`. The fingerprint does not
+   cross the wire: a client can compute it to know what its payment will be
+   held to. A server MUST compute it for every paid call and MUST refuse,
+   with `invalid_payment`, a key it has seen with another fingerprint or with
+   another payment. A server MUST NOT settle a payment for any call but the
+   one whose fingerprint it was presented with. Because the terms are in the
+   fingerprint, a retry after the price or the payee changed takes a new key.
 5. **Verify, run, settle.** The server verifies the payment (signature,
-   unused, funded) before it runs the tool and settles after. A call that
-   ends in a JSON-RPC error MUST NOT be settled, then or later. Whether a
-   result with `isError: true` is settled follows `chargesErrors`.
+   unused, funded) before it runs the tool and settles after. It SHOULD also
+   run the settlement as a simulation before the tool, and refuse a call
+   whose payment could not be settled now: what only the chain knows (a
+   blocked account, a paused token) is otherwise learnt after the work. A
+   call that ends in a JSON-RPC error MUST NOT be settled, then or later.
+   Whether a result with `isError: true` is settled follows `chargesErrors`.
+   If the settlement fails after the tool ran, the server withholds the
+   result and answers in x402's refusal form, as x402's transport has it.
+   **A signed payment goes no further than the party that settles it.** A
+   server that passes the call on (a gateway, a proxy) MUST remove
+   `x402/payment` from what it forwards.
 6. **An authorization that was not used is still out there.** Until its
    `validBefore`, a signed authorization the server did not settle can be
    settled by whoever holds it. A payer MUST count it against its limits
@@ -294,7 +353,15 @@ and this extension's authorization with `method: "x402"`, `max` and
 7. **The statement names the settlement.** `charged` is the amount settled.
    `settlement` repeats `transaction`, `network` and `payer` from the
    `SettlementResponse`. If the server answered before the transaction was
-   confirmed, `settlement.status` is `confirming`.
+   confirmed, `settlement.status` is `confirming`; otherwise it is absent.
+
+   ```json
+   "ai.inite/paid-calls": {
+     "charged": { "amount": "20000", "unit": "eip155:8453/erc20:0x8335…2913" },
+     "chargeId": "…", "method": "x402", "replayed": false,
+     "settlement": { "transaction": "0x…", "network": "eip155:8453", "payer": "0x…" }
+   }
+   ```
 
 **A stronger binding, proposed and not required.** For `exact` on EIP-3009
 the nonce is the payer's to choose. If it is the call fingerprint, the chain
@@ -308,7 +375,12 @@ the amount is within `max`, within its limit per payment and within what is
 left of its limits per day and per month, counting unexpired authorizations;
 and the payee is one it allows. An allow-list of origins is not enough: the
 origin says who asked and `payTo` says who is paid, so the list SHOULD hold
-both.
+both. Whose limits these are depends on whose money it is: a person's, set
+where the model cannot reach, for an agent spending a person's money; the
+agent's own for an agent that owns its wallet. One request paid under two
+schemes is two payments: a payer that derives its nonce from the request
+MUST include the scheme, since each scheme has its own ledger of spent
+nonces.
 
 ### Agents that pay, agents that are paid
 
@@ -367,7 +439,8 @@ program digest, the calls and their prices from the server's own statement.
 | Code     | `data.reason`     | When                                                        |
 | -------- | ----------------- | ----------------------------------------------------------- |
 | `-32402` | see Refusal       | The call was not run for want of payment.                   |
-| `-32602` | `invalid_payment` | The authorization is malformed (a number where a decimal string belongs, an empty key). |
+| `-32602` | `invalid_payment` | The authorization is malformed (a number where a decimal string belongs, an empty key), or, with `x402`, its key was seen with another call or another payment. |
+| `-32602` | `key_used`        | The key already carries a charge. `data.sameCall` says whether it was for this call; if so `data.charged` and `data.chargedAt` say what and when. The fix is a new key, not a payment. |
 
 ## Rationale
 
@@ -402,6 +475,41 @@ ordinary tools.
   the listed price.
 - **Replay.** The idempotency key is scoped to the caller. A server MUST NOT
   let one caller's key reveal or reuse another's charge.
+- **A repeat that runs is free use.** A server that answers a charged key by
+  running the tool again sells every later identical call for nothing: a day
+  of polling a live source for one price, and every side effect repeated.
+  Hence the rule: the kept result, or a refusal.
+- **A signed payment is a bearer instrument.** Whoever reads an `exact`
+  payment can put it on chain; whoever is named in an `upto` one can. It
+  travels in `_meta`, through every gateway and into every log on the way. It
+  is stripped before forwarding (rule 5), kept out of logs, and signed for
+  the shortest validity that covers the call.
+- **Work is done before it is paid for.** With verify, run, settle, a payer
+  can move the money while the tool runs. The result is withheld, the work
+  and its side effects are not undone. Simulation before the call narrows
+  this and does not close it. A server for which that matters takes payment
+  first (`prepaid`).
+- **Under `upto` the seller says what was used.** The payer's protection is
+  the ceiling and the statement, not a proof. A payer that needs more needs a
+  receipt it can check, which is what metered execution's receipt is for.
+- **Unused authorizations are a way to exhaust a payer.** Rule 6 makes a
+  payer count what it signed until it expires. A seller that collects
+  signatures and settles none uses up the payer's limits for that long. Short
+  validity bounds it; an allow-list of payees keeps strangers from trying.
+- **A DID document is fetched from the payee's side of the network.** A
+  `did:web` identifier rests on the same DNS and TLS as the agent's own URL,
+  so the check adds nothing against whoever controls that origin; it helps
+  when the payment terms come from somewhere else. The payer fetches URLs
+  another party chose: public addresses only, a few of them, under one
+  deadline.
+- **`confirming` is not `paid`.** A statement sent before the transaction is
+  confirmed can be followed by a revert, and this draft has no message that
+  says so later. A payer that needs finality reads the chain.
+- **Payments on a public chain link calls to a wallet**, and a refusal that
+  carries `balance` tells whoever holds the caller's token what it holds.
+- **A wallet offered to a model as a tool** is a payer like any other: its
+  limits are a person's, enforced outside the model. What the model passes
+  (a maximum, a key) can narrow a payment and never widen it.
 - **URLs in refusals** come from the server and are shown to a person as
   such. They are not instructions to the model.
 - **A charge statement is not a receipt of value.** It says what the server
@@ -414,44 +522,46 @@ What exists there, and how far it is from the text above:
 
 | Part                         | State                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------------ |
-| Capability, price in `tools/list`, `max`, `idempotencyKey`, `-32402`, charge statement, `prepaid` | Built on the MCP gateway behind a switch that is off by default, with tests. |
+| Capability, price in `tools/list`, `max`, `idempotencyKey`, `-32402`, charge statement, `prepaid` | Built on the MCP gateway behind a switch that is off by default, with tests. Declared at `initialize` and in `server/discover`. The upstream's answer is read whether it is one JSON message or an event stream. Not built: `needs_approval` (the gateway has no approval step), and reading the client's `methods` (a request names its method or gets `prepaid`). |
 | Reserve before the call      | Built, behind a second switch: credits are held behind the balance's lock before the upstream is called, given back if it fails, and a sweep returns holds whose process died. Tested with twenty concurrent calls on a balance for two. |
-| Price per tool               | Built: a price per named tool, the server's price for the rest.                             |
+| Price per tool               | Built: a price per named tool, the server's price for the rest. Requests that are not tool calls are charged the server's price and have no listing. |
 | x402 as a payee              | Built for checkout (402 terms in protocol versions 1 and 2, scheme `exact`, USDC on Base, its own relayer, one settlement per `(payer, nonce)`), and offered from a refused tool call as a way to buy balance. For one tool call: built, behind a third switch. The payment is verified and claimed, the operator's server is called, and only then is it settled; a failed call sends nothing to the chain, and an answer whose settlement failed is withheld. These payments go to an address of their own, because the invoice rail matches a transfer into a receiving wallet to an open invoice by its amount. |
-| x402 as a payer              | Built: a wallet that pays an x402 seller for an agent, with limits per payment, per day and per month, an allow-list, and agents with wallets and keys of their own. |
-| Rules 3 and 4 (key, binding) | On the payer's side, built: with a key the wallet's nonce is a digest of the request and the terms, so a repeat signs the same nonce and is counted once. On the payee's side, built: the fingerprint is stored with the claim, a key that returns with another call or another payment is refused, and a repeat of the same call is answered again only until its payment's validity ends. |
+| x402 as a payer              | Built: a wallet that pays an x402 seller over HTTP for an agent, with limits per payment, per day and per month and an allow-list for an agent spending a person's money, and agents with wallets and keys of their own, which set their own limits. Not built: paying an MCP tool call. The wallet speaks x402's HTTP transport and does not yet put a payment in `_meta`, so it cannot pay this same gateway's tools by x402. |
+| Rules 3 and 4 (key, binding) | On the payer's side, built: with a key the wallet's nonce is a digest of the request, the terms and the scheme, so a repeat signs the same nonce and is counted once. It does not send `payment-identifier`. On the payee's side, built: the fingerprint is stored with the claim, and a key that returns with another call or another payment is refused. |
 | Rule 6 (outstanding authorizations) | Built in the wallet: an authorization the seller did not use counts against the limits until it expires. |
 | Allow-list by `payTo`        | Built: a list of payees beside the list of origins, enforced by the signing key's own policy as well. |
 | `basis: max`                 | Built: a server's prices can be ceilings, and the operator's server states in its result what a call used. That is charged, from a hold of the ceiling when reserving is on. What the operator's server says can lower a charge and never raise it. |
-| Scheme `upto`                | Built on both sides, each behind its own switch. Payee: a call priced `max` is paid with a Permit2 authorization for the ceiling and settled for what it used; a call that used nothing sends no transaction. Payer: an INITE wallet signs the ceiling to a seller that names who settles, and counts the whole ceiling against its limits. A payer with no Permit2 approval and no gas signs the approval too (x402's `eip2612GasSponsoring`), for exactly the ceiling, and the payee's relayer carries it in the settlement transaction. Verified with real signatures against a faked chain, and the payer's output against the payee's own checks; not yet against Base. Not built: one payment for a whole program (the gateway does not run programs). |
-| A key stands for one call    | Built: with `prepaid` the gateway records a digest of the call with the charge and refuses the key for another call, or after `keyLifetime` (a day). With `x402` the fingerprint already did this. Found by building: without it a key charged once for the cheapest tool let every later call through uncharged. |
-| An agent as payee            | Built: an agent publishes its wallet's address under its DID, by its own choice; its DID document points to the list; a payer that names the agent it means to pay is refused unless the address in the terms is on it. An unreadable DID is a refusal, not a yes. |
+| Scheme `upto`                | Built on both sides, each behind its own switch. Payee: a call priced `max` is paid with a Permit2 authorization for the ceiling and settled for what it used; a call that used nothing sends no transaction. Payer: an INITE wallet signs the ceiling to a seller that names who settles, and counts the whole ceiling against its limits. A payer with no Permit2 approval and no gas signs the approval too (x402's `eip2612GasSponsoring`), for exactly the ceiling, and the payee's relayer carries it in the settlement transaction. What the wallet signs and what the relayer sends were run by `eth_call` against the Permit2, proxy and USDC contracts on Base: both settlement calls execute, and a settlement by another address, above the ceiling, to another payee or for zero is refused by the contracts. No transaction has been sent. The signing policies that hold the keys to this have not been run at the key custodian. Not built: one payment for a whole program (the gateway does not run programs). |
+| A key pays for one call, once | Built: the gateway records a digest of the request with the charge, and a key that carries a charge is refused before any work with `key_used`, with what it was charged when the call is the same. The gateway keeps no results, so it never answers `replayed`. Found by building, twice: first that a key charged once for the cheapest tool let every later call through uncharged, then that honouring a repeat by running the tool again sold the same call for nothing for as long as the key lived. |
+| An agent as payee            | Built: an agent publishes its wallet's address under its DID, by its own choice; its DID document points to the list; a payer that names the agent it means to pay is refused unless the address in the terms is on it. An unreadable DID is a refusal, not a yes. The payer checks only when it is told which agent it means to pay. |
+| Rule 5 (verify, run, settle) | Built: signature, unused nonce, funds and a simulation of the settlement before the call; fees and the relayer's budget for the day checked before the call; the payment removed from what is forwarded; a settlement left unfinished brought to what the chain says by a sweep. |
 
-Two things the implementation needed that the text above does not say. A tool
-priced in one unit and paid in another (credits, and USDC through x402) has
-one `price` in `tools/list`; the gateway states the price in the payer's unit
-only in the refusal. And for a repeated call the gateway keeps no stored
-answer: it calls the tool again without charging, which is why a repeat is
-honoured only for a stated time (`keyLifetime` with `prepaid`, the payment's
-validity with `x402`).
+The gateway's part of the last four rows is in two pull requests under review
+(331, 332) at the time of writing.
+
+One thing the implementation needed that the text did not say until it was
+built: a tool priced in one unit and paid in another (credits, and USDC
+through x402) has one `price` in `tools/list`, and the gateway states the
+price in the payer's unit only in the refusal. The text above now says so.
 
 The cost budget and per-call cost of `ai.inite/metered-execution` are
 implemented in both of its reference implementations and run on two servers;
 neither server charges through this extension yet.
 
-Rules 4, 5 and 6 and the payer's checks are written from that code: three of
-them are what it does, and three are what it was found not to do.
+Rules 4, 5 and 6, the rule that a key pays once and the payer's checks are
+written from that code, and several of them from what it was found not to
+do: the Security Implications list is in large part a list of what a review
+of it turned up.
 
 ## Open Questions
 
 1. **Three carriers for a refusal.** x402's MCP transport and INITE's
    gateway answer with a tool result (`isError: true`); SEP-2007 used an
    error, `-32402`, which the core has not reserved; a comment on SEP-2007
-   proposes a multi round-trip request. This draft now has two of them (a
-   result for `x402`, an error for `prepaid`), which is one too many. A comment on SEP-2007 (2026-11-20) proposes
-   carrying the payment request through a multi round-trip request
-   (SEP-2322) instead, which needs no new code and leaves each rail's objects
-   unchanged. That fits `tools/call`. It does not replace the ceiling sent
+   (2026-11-20) proposes a multi round-trip request (SEP-2322), which needs
+   no new code and leaves each rail's objects unchanged. This draft now has
+   two of them (a result for `x402`, an error for the rest), which is one too
+   many. The round trip fits `tools/call`. It does not replace the ceiling sent
    with the first request, which saves the round trip when the host already
    knows the price, and it does not reach a method outside the three the
    mechanism is defined for, such as `execution/run`. Both may be right: the
