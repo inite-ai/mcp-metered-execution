@@ -165,6 +165,12 @@ A client declares the extension per request with an empty settings object in
 server MUST reject `execution/run` and `execution/get` from a client that did
 not declare it, with `-32021` (`MISSING_REQUIRED_CLIENT_CAPABILITY`).
 
+On a protocol revision that negotiates once per session (`2025-11-25` and
+earlier), the same two objects travel in `initialize`: the server's settings
+in the result's `capabilities.extensions`, the client's empty object in the
+request's. A server that keeps no session MAY answer `-32601` to such a
+client instead.
+
 ### Effect classes
 
 The server assigns every tool exactly one effect class:
@@ -669,8 +675,43 @@ Two things the implementation taught that the text now reflects:
   `input_required` from `tools/call`, `prompts/get` and `resources/read` only,
   which is why approval travels in the grant.
 
-Not yet built: the experimental deployment on INITE Atlas, whose hub indexes
-roughly 16,800 public MCP servers. It will grant `read` only.
+Deployed on INITE Atlas (`https://inite.ai/api/mcp/atlas`) since 2026-12-02,
+on a server that does not use the SDK: `read` only, five tools, 20 calls and
+10 s a program. `reference/examples/atlas-live.ts` runs one task there both
+ways with no model in the loop. One run of three repetitions on 2026-12-02,
+11 reads:
+
+|         | round trips | chars into context | wall time, median |
+| ------- | ----------- | ------------------ | ----------------- |
+| direct  | 11          | 10,054             | 31.0 s            |
+| program | 1           | 1,851              | 1.5 s             |
+
+The program spent 0.2 to 1.0 s inside the server; 37,046 bytes of tool
+results never left it. The direct figure is this client making one HTTP
+request per call from one address and includes whatever the door does to
+pace a caller; it is not a measure of the tools.
+
+A second server runs it on its development host since 2026-12-02: Evoru
+(`evoru.ai`, commercial property listings with a computed verdict), on SDK
+1.32.1 and revision `2025-11-25`, with signed-in callers and roles, an audit
+row per call, priced tools, and confirmations bound to one request. Programs
+get its read tools only; each nested call passes the caller's rights, the
+cost guard and the audit row as a direct call does. `examples/evoru-live.ts`,
+same shape of task (a list of 10 lots, then each lot's card), three
+repetitions:
+
+|         | round trips | chars into context | wall time, median |
+| ------- | ----------- | ------------------ | ----------------- |
+| direct  | 11          | 34,424             | 5.2 s             |
+| program | 1           | 2,645              | 1.7 s             |
+
+186,011 bytes of tool results stayed on the server; the receipt reports
+11 calls and a cost of 0 USD. What this server showed about the text is in
+Open Questions 1, 12 and 13 and in the note on earlier revisions under
+Capability negotiation.
+
+Both tables count what crosses the wire with no model in the loop. Whether a
+model writes such programs correctly is the Evaluation below.
 
 ## Evaluation
 
@@ -712,6 +753,11 @@ sample, and the difference in accuracy is not significant at this size.
    is given up front in the grant. Pausing also needs a rule against
    dispatching a call twice on resume (a journal of call results, or a
    suspended sandbox).
+   A grant-level `approved` is also not enough for every server. One that
+   binds a confirmation to a single prepared request (a nonce shown to the
+   user with the action's summary and consumed with it) cannot accept a flag
+   that covers a tool for a whole program, and has to keep such tools out of
+   programs until pausing exists.
 2. **Durable executions.** Should a long execution be a task? That needs Tasks
    to cover methods other than `tools/call`, or the tool facade.
 3. **Method names.** `execution/run` and `execution/get` are unprefixed, as in
@@ -735,6 +781,14 @@ sample, and the difference in accuracy is not significant at this size.
     separate document?
 11. **Routing headers.** Whether `execution/get` should set `Mcp-Name` to the
     `executionId`, as Tasks does for `taskId`.
-12. **Which group.** The Progressive Disclosure WG's charter names code mode;
+12. **A price that depends on the arguments.** A tool's maximum price is one
+    figure here. Where the price is a function of the arguments, the server
+    has to price the call before dispatch, which the sandbox's side of the
+    reference cannot do without a round trip to the host.
+13. **Money a tool spends that is not its price.** A read may buy something
+    upstream under the server's own limits (a listing fetched from its
+    source). The `cost` dimension does not see it. A server MUST keep such a
+    call out of programs or count it; should the text say so?
+14. **Which group.** The Progressive Disclosure WG's charter names code mode;
     receipts and budgets are being discussed in the Agents IG and the
     Financial Services IG. No single group owns both halves.
