@@ -323,8 +323,11 @@ extension does not:
 
 When the payee is an agent, the payer needs one more fact: that `payTo` is
 that agent's. An agent identified by a DID SHOULD list its payment addresses
-in its DID document, and a payer SHOULD refuse a `payTo` that is not there.
-Without that, anyone who can answer for the agent's URL can name any address.
+in its DID document, in the document itself or through a service entry that
+resolves to them, and a payer SHOULD refuse a `payTo` that is not there. A
+list reached through a service entry MUST name the DID it is for, so that an
+endpoint cannot vouch for another agent. Without that, anyone who can answer
+for the agent's URL can name any address.
 
 ### With metered execution
 
@@ -406,13 +409,21 @@ What exists there, and how far it is from the text above:
 | Capability, price in `tools/list`, `max`, `idempotencyKey`, `-32402`, charge statement, `prepaid` | Built on the MCP gateway behind a switch that is off by default, with tests. |
 | Reserve before the call      | Built, behind a second switch: credits are held behind the balance's lock before the upstream is called, given back if it fails, and a sweep returns holds whose process died. Tested with twenty concurrent calls on a balance for two. |
 | Price per tool               | Built: a price per named tool, the server's price for the rest.                             |
-| x402 as a payee              | Built for checkout, and offered from a refused tool call as a way to buy balance (the refusal names the x402 address of the top-up). Not built for settling one tool call: 402 terms in protocol versions 1 and 2, scheme `exact`, USDC on Base, its own relayer, one settlement per `(payer, nonce)`. It settles before it answers, because there the payment is the thing sold. |
+| x402 as a payee              | Built for checkout (402 terms in protocol versions 1 and 2, scheme `exact`, USDC on Base, its own relayer, one settlement per `(payer, nonce)`), and offered from a refused tool call as a way to buy balance. For one tool call: built, in review, behind a third switch. The payment is verified and claimed, the operator's server is called, and only then is it settled; a failed call sends nothing to the chain, and an answer whose settlement failed is withheld. These payments go to an address of their own, because the invoice rail matches a transfer into a receiving wallet to an open invoice by its amount. |
 | x402 as a payer              | Built: a wallet that pays an x402 seller for an agent, with limits per payment, per day and per month, an allow-list, and agents with wallets and keys of their own. |
-| Rules 3 and 4 (key, binding) | On the payer's side, built: with a key the wallet's nonce is a digest of the request and the terms, so a repeat signs the same nonce and is counted once. On the payee's side not built: the gateway does not take x402 for a tool call. |
+| Rules 3 and 4 (key, binding) | On the payer's side, built: with a key the wallet's nonce is a digest of the request and the terms, so a repeat signs the same nonce and is counted once. On the payee's side, built, in review: the fingerprint is stored with the claim, a key that returns with another call or another payment is refused, and a repeat of the same call is answered again only until its payment's validity ends. |
 | Rule 6 (outstanding authorizations) | Built in the wallet: an authorization the seller did not use counts against the limits until it expires. |
 | Allow-list by `payTo`        | Built: a list of payees beside the list of origins, enforced by the signing key's own policy as well. |
-| Scheme `upto`, one payment for a program | Not built.                                                                     |
-| An agent as payee            | Not built: nothing registers an agent's payment address.                                   |
+| `basis: max`                 | Built, in review: a server's prices can be ceilings, and the operator's server states in its result what a call used. That is charged, from a hold of the ceiling when reserving is on. What the operator's server says can lower a charge and never raise it. |
+| Scheme `upto`                | Built on the payee's side, in review, behind a fourth switch: a call priced `max` is paid with a Permit2 authorization for the ceiling and settled for what it used; a call that used nothing sends no transaction. Verified with real signatures against a faked chain, not yet against Base. Not built: the payer's side, sponsoring the payer's Permit2 approval, and one payment for a whole program (the gateway does not run programs). |
+| An agent as payee            | Built, in review: an agent publishes its wallet's address under its DID, by its own choice; its DID document points to the list; a payer that names the agent it means to pay is refused unless the address in the terms is on it. An unreadable DID is a refusal, not a yes. |
+
+Two things the implementation needed that the text above does not say. A tool
+priced in one unit and paid in another (credits, and USDC through x402) has
+one `price` in `tools/list`; the gateway states the price in the payer's unit
+only in the refusal. And for a repeated call the gateway keeps no stored
+answer: it calls the tool again without charging, which is why a repeat is
+honoured only while the payment behind the key is still valid.
 
 The cost budget and per-call cost of `ai.inite/metered-execution` are
 implemented in both of its reference implementations and run on two servers;
