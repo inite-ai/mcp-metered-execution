@@ -312,8 +312,15 @@ neither server charges through this extension yet.
 
 ## Open Questions
 
-1. **The error code.** `-32402` echoes HTTP 402 and SEP-2007. The core has
-   not reserved it.
+1. **Error or multi round-trip.** `-32402` echoes HTTP 402 and SEP-2007; the
+   core has not reserved it. A comment on SEP-2007 (2026-11-20) proposes
+   carrying the payment request through a multi round-trip request
+   (SEP-2322) instead, which needs no new code and leaves each rail's objects
+   unchanged. That fits `tools/call`. It does not replace the ceiling sent
+   with the first request, which saves the round trip when the host already
+   knows the price, and it does not reach a method outside the three the
+   mechanism is defined for, such as `execution/run`. Both may be right: the
+   ceiling up front, the round trip when it is missing or too low.
 2. **Refusal as error or as result.** INITE's gateway has answered with a
    tool result since it shipped, on the argument that a model can read it and tell
    its user. This draft moves it to an error for clients that declared the
