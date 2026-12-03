@@ -538,8 +538,8 @@ What exists there, and how far it is from the text above:
 
 The last round of this (a key that pays once, the payment kept from the
 operator, event streams, simulation, separate signing policies, the wallet
-signing for a tool call) is in three pull requests under review (331, 332,
-333) at the time of writing.
+signing for a tool call) came from a review of the first: pull requests 331,
+332 and 333 there.
 
 One thing the implementation needed that the text did not say until it was
 built: a tool priced in one unit and paid in another (credits, and USDC
