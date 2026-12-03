@@ -11,7 +11,7 @@
 | Sponsor     | None yet                                                           |
 | Extension   | `ai.inite/paid-calls` (unofficial, vendor-prefixed)                |
 | Revision    | 0.1.0, written against protocol revision `2026-07-28`              |
-| Related     | SEP-2007 (dormant), `ai.inite/metered-execution`                   |
+| Related     | SEP-2007 (dormant), x402 v2 MCP transport, `ai.inite/metered-execution` |
 
 > **Disclosure.** This draft was prepared with AI assistance. It describes a
 > contract; the implementation it is being tried on is named under Reference
@@ -27,8 +27,10 @@ paid for; and the statement of what was charged, carried on the result.
 
 It does not define a payment rail. How value moves (a prepaid balance, x402,
 a card on file, an invoice) is a **method**, named in the capability and
-described in its own profile. This revision defines one method, `prepaid`,
-and says how x402 fits as another.
+described in its own profile. This revision defines two: `prepaid`, and
+`x402`, which keeps x402's own MCP transport as it is and adds the ceiling,
+the binding of a payment to one call, and the order of verifying, running
+and settling.
 
 ## Motivation
 
@@ -136,7 +138,7 @@ A client authorizes a spend on the request, in `params._meta`:
 | `max`            | yes      | The most the caller agrees to be charged for this request.              |
 | `idempotencyKey` | yes      | Chosen by the client, unique per intended call. A UUID is RECOMMENDED.  |
 | `method`         | no       | One of the methods both sides declared. Default: the first in common.   |
-| `payload`        | no       | Whatever the method's profile needs (an x402 payment payload, for one). |
+| `payload`        | no       | Whatever the method's profile needs. `x402` needs none: its payment travels in x402's own entry. |
 
 Rules:
 
@@ -223,19 +225,112 @@ uses. The authorization needs no `payload`. The server debits the balance
 for the charge. A refusal's `accepts` entry MAY carry `balance` and
 `topUpUrl`.
 
-### Method profile: `x402` (informative in this revision)
+### Method profile: `x402`
 
-`accepts[].requirements` carries the x402 payment requirements; the
-authorization's `payload` carries the x402 payment payload; the charge
-statement adds `settlement` with the network and the transaction reference.
-`max` bounds the amount the payload authorizes. The server verifies before
-it runs the tool and settles after, as the x402 flow has it. Normative text
-waits for an implementation tried against a second party.
+x402 (protocol version 2, x402 Foundation) already says how a payment rides
+an MCP tool call: `specs/transports-v2/mcp.md` in its repository. This
+profile changes none of it and adds what it leaves to each implementer.
+
+**What x402's transport defines, used as it is:**
+
+| Step             | Carrier                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| Payment required | A tool result with `isError: true`; the `PaymentRequired` object in `structuredContent` and, as JSON text, in `content[0].text`. |
+| Payment          | `params._meta["x402/payment"]`: the `PaymentPayload`.                                     |
+| Settlement       | `result._meta["x402/payment-response"]`: the `SettlementResponse`.                        |
+
+A server that offers `x402` answers an unpaid call in that form, so that a
+client written for x402 alone still works. The `-32402` refusal of this
+extension is for methods that have no carrier of their own (see Open
+Question 1).
+
+**What this profile adds.** The request carries both entries: x402's payment,
+and this extension's authorization with `method: "x402"`, `max` and
+`idempotencyKey`. `max.unit` is the asset as a CAIP-19 identifier, and
+`max.amount` is in the asset's smallest unit, as x402 writes amounts.
+
+1. **The ceiling binds both sides.** A client MUST NOT sign a payment whose
+   amount (scheme `exact`) or maximum (scheme `upto`) exceeds `max`. A server
+   MUST refuse a payment above `max` even if the signature is valid.
+2. **`basis` chooses the scheme.** `fixed` is paid with `exact`. `max` needs a
+   scheme that settles less than was authorized: `upto`. A server that
+   offers only `exact` prices its tools `fixed`.
+3. **One key, not two.** `idempotencyKey` is the `id` of x402's
+   `payment-identifier` extension, and so 16 to 128 characters long here.
+4. **The payment is bound to the call.** x402's signatures do not cover what
+   is being bought: an EIP-3009 authorization signs payer, payee, amount,
+   validity and a random nonce, and `payment-identifier` only advises servers
+   to bind the id to the request. Here it is a rule. The **call fingerprint**
+   is the SHA-256 of the RFC 8785 serialization of:
+
+   ```json
+   { "server": "<the MCP endpoint URL>", "tool": "<name>",
+     "arguments": "sha256:<digest of the arguments, RFC 8785>",
+     "payTo": "<address>", "asset": "<CAIP-19>", "max": "<amount>",
+     "idempotencyKey": "<key>" }
+   ```
+
+   A server MUST compute it for every paid call and MUST refuse, with
+   `invalid_payment`, a key it has seen with another fingerprint. A server
+   MUST NOT settle a payment for any call but the one whose fingerprint it
+   was presented with.
+5. **Verify, run, settle.** The server verifies the payment (signature,
+   unused, funded) before it runs the tool and settles after. A call that
+   ends in a JSON-RPC error MUST NOT be settled, then or later. Whether a
+   result with `isError: true` is settled follows `chargesErrors`.
+6. **An authorization that was not used is still out there.** Until its
+   `validBefore`, a signed authorization the server did not settle can be
+   settled by whoever holds it. A payer MUST count it against its limits
+   until it expires or is seen used. A server SHOULD ask for the shortest
+   validity that covers the call (`maxTimeoutSeconds`).
+7. **The statement names the settlement.** `charged` is the amount settled.
+   `settlement` repeats `transaction`, `network` and `payer` from the
+   `SettlementResponse`. If the server answered before the transaction was
+   confirmed, `settlement.status` is `confirming`.
+
+**A stronger binding, proposed and not required.** For `exact` on EIP-3009
+the nonce is the payer's to choose. If it is the call fingerprint, the chain
+itself refuses a second settlement of the same call, and anyone holding the
+request can check that a transfer paid for it. No x402 scheme derives the
+nonce today; this would have to be agreed there, not here.
+
+**What a payer checks before it signs** (the host or the wallet acting for
+it, never the model): the terms are a scheme, network and asset it supports;
+the amount is within `max`, within its limit per payment and within what is
+left of its limits per day and per month, counting unexpired authorizations;
+and the payee is one it allows. An allow-list of origins is not enough: the
+origin says who asked and `payTo` says who is paid, so the list SHOULD hold
+both.
+
+### Agents that pay, agents that are paid
+
+Nothing on the wire differs when the payer is an agent with a wallet of its
+own. It is a host that holds a key, and rules 1 to 7 and the payer's checks
+apply to it unchanged. Two neighbouring efforts answer the questions this
+extension does not:
+
+- **Who allowed the agent to spend.** AP2 (v0.2) defines Checkout and Payment
+  Mandates: credentials that prove an agent may make a purchase, each in an
+  open form (constraints) and a closed form (bound to one action). A mandate
+  is evidence for an authorization, not a replacement for it. Where it would
+  travel is not defined here (Open Question 7).
+- **Payment between agents over A2A.** The `a2a-x402` extension (v0.2)
+  carries the same x402 objects in A2A message metadata
+  (`x402.payment.required`, `x402.payment.payload`, `x402.payment.receipts`).
+  An agent reached over MCP and one reached over A2A can be paid with the
+  same signed authorization; the fingerprint's `server` and `tool` become
+  the agent's URL and the task.
+
+When the payee is an agent, the payer needs one more fact: that `payTo` is
+that agent's. An agent identified by a DID SHOULD list its payment addresses
+in its DID document, and a payer SHOULD refuse a `payTo` that is not there.
+Without that, anyone who can answer for the agent's URL can name any address.
 
 ### With metered execution
 
 A program run under `ai.inite/metered-execution` makes many calls for one
-request. The two extensions meet in three places and need nothing more:
+request, and nobody who can sign is in the loop while it runs. The two
+extensions meet in three places:
 
 - `budget.cost` in `execution/run` is the authorization for every nested
   call. Nested calls carry none of their own.
@@ -243,6 +338,18 @@ request. The two extensions meet in three places and need nothing more:
 - The receipt's `usage.cost` and each call's `cost` are the charge
   statements. A server that implements both MUST charge what the receipt
   states and nothing else.
+
+How that is paid depends on the method:
+
+| Method            | How a program is paid for                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `prepaid`         | Nested calls draw on the balance, never past `budget.cost`.                               |
+| `x402`, `upto`    | One payment with the request: maximum `budget.cost`. The fingerprint's `tool` is `execution/run` and its `arguments` digest covers the program digest, the grant and the budget, so the payment is for this program with these permissions. The server settles once, after the execution ends, for `usage.cost`. An execution whose disposition is `not_executed` is not settled. |
+| `x402`, `exact`   | Not directly: the total is not known when the payment is signed. The payer buys balance with an `exact` payment first and the program runs as `prepaid`. |
+
+The receipt is what makes one settlement for many calls acceptable: it lists
+every call the amount is made of. A payer that disputes the amount has the
+program digest, the calls and their prices from the server's own statement.
 
 ### Errors
 
@@ -291,29 +398,36 @@ ordinary tools.
 
 ## Reference Implementation
 
-Being tried on the MCP gateway of INITE Billing (`inite-ai/inite-billing-service`,
-open source), which sells access to an operator's MCP server for credits.
+Being tried on INITE Billing (`inite-ai/inite-billing-service`, open source).
+What exists there, and how far it is from the text above:
 
-- Built, behind a switch that is off by default: the capability, the price in
-  `tools/list`, the authorization with `max` and `idempotencyKey`, the
-  `-32402` refusal with a top-up URL, the charge statement, the `prepaid`
-  method.
-- Not built: reserving before the upstream call. The gateway checks the
-  balance first and charges after the upstream answers, so concurrent calls
-  can leave one unpaid. Changing that touches the ledger and is proposed
-  separately.
-- Not built: a price per tool (the gateway prices a whole server), `x402` as
-  a method of this extension (the service has x402 for checkout, not for
-  tool calls).
+| Part                         | State                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| Capability, price in `tools/list`, `max`, `idempotencyKey`, `-32402`, charge statement, `prepaid` | Built on the MCP gateway behind a switch that is off by default, with tests. |
+| Reserve before the call      | Not built. The gateway checks the balance, calls the upstream, then charges; concurrent calls can leave one unpaid. Designed separately. |
+| Price per tool               | Not built: the gateway prices a whole server.                                              |
+| x402 as a payee              | Built for checkout, not for tool calls: 402 terms in protocol versions 1 and 2, scheme `exact`, USDC on Base, its own relayer, one settlement per `(payer, nonce)`. It settles before it answers, because there the payment is the thing sold. |
+| x402 as a payer              | Built: a wallet that pays an x402 seller for an agent, with limits per payment, per day and per month, an allow-list, and agents with wallets and keys of their own. |
+| Rules 3 and 4 (key, binding) | Not built. The wallet signs a random nonce, so a repeated payment request pays twice, and nothing ties a signature to what was bought. |
+| Rule 6 (outstanding authorizations) | Built in the wallet: an authorization the seller did not use counts against the limits until it expires. |
+| Allow-list by `payTo`        | Not built: the list holds origins only.                                                    |
+| Scheme `upto`, one payment for a program | Not built.                                                                     |
+| An agent as payee            | Not built: nothing registers an agent's payment address.                                   |
 
 The cost budget and per-call cost of `ai.inite/metered-execution` are
 implemented in both of its reference implementations and run on two servers;
 neither server charges through this extension yet.
 
+Rules 4, 5 and 6 and the payer's checks are written from that code: three of
+them are what it does, and three are what it was found not to do.
+
 ## Open Questions
 
-1. **Error or multi round-trip.** `-32402` echoes HTTP 402 and SEP-2007; the
-   core has not reserved it. A comment on SEP-2007 (2026-11-20) proposes
+1. **Three carriers for a refusal.** x402's MCP transport and INITE's
+   gateway answer with a tool result (`isError: true`); SEP-2007 used an
+   error, `-32402`, which the core has not reserved; a comment on SEP-2007
+   proposes a multi round-trip request. This draft now has two of them (a
+   result for `x402`, an error for `prepaid`), which is one too many. A comment on SEP-2007 (2026-11-20) proposes
    carrying the payment request through a multi round-trip request
    (SEP-2322) instead, which needs no new code and leaves each rail's objects
    unchanged. That fits `tools/call`. It does not replace the ceiling sent
@@ -332,6 +446,14 @@ neither server charges through this extension yet.
    that works. A quote step (`price/quote` with the arguments) may be needed.
 5. **Who pays.** A person, an organization, an agent with its own wallet:
    the draft says "the caller" and leaves identity to authorization.
-6. **Which group.** SEP-2007 had none. The Financial Services IG cannot
+6. **Binding in the signature.** The fingerprint as the EIP-3009 nonce is a
+   change to how x402 payers choose nonces. It belongs in an x402 extension
+   or scheme, and is raised there or not at all.
+7. **Mandates.** Whether an AP2 mandate travels with the authorization, and
+   what a server does with one it cannot verify.
+8. **Many small calls outside a program.** x402 specifies a
+   `batch-settlement` scheme. Its fit with a charge statement per call was
+   not examined.
+9. **Which group.** SEP-2007 had none. The Financial Services IG cannot
    sponsor and its charter excludes pricing discussions. A working group for
    payments does not exist.
