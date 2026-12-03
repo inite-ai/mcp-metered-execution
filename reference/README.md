@@ -24,6 +24,7 @@ npm run typecheck
 | `src/gateway.ts` | An executor whose tools live on another MCP server.                       |
 | `examples/atlas-demo.ts` | One task on the live INITE Atlas MCP server, direct and as a program. |
 | `examples/atlas-live.ts` | The same task with the program run by the Atlas itself (`execution/run` on the live door). |
+| `examples/interop-python.ts` | This client against the Python implementation's server (`../python`). |
 | `examples/evoru-live.ts` | The same shape of task on Evoru's server, which needs a signed-in caller (token read from a file). |
 
 ## Server

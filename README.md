@@ -13,8 +13,13 @@ which side effects were applied before the program ended, however it ended.
 - [`seps/0000-metered-execution.md`](seps/0000-metered-execution.md): the
   draft, in SEP format (Extensions Track), written against protocol revision
   `2026-07-28`.
+- [`seps/0000-paid-calls.md`](seps/0000-paid-calls.md): a second draft,
+  `ai.inite/paid-calls`: how a server charges for a call and how a client
+  caps what a call may cost. Where the two meet is in its text.
 - [`reference/`](reference/): server and client on the official TypeScript
   SDK, with tests.
+- [`python/`](python/): the same on the official Python SDK, a second
+  implementation written from the draft and checked against the first.
 - [`bench/`](bench/): an evaluation against direct calls and against tool
   search, with every episode of the run.
 

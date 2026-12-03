@@ -13,8 +13,8 @@
 | Revision    | 0.1.0, written against protocol revision `2026-07-28`              |
 
 > **Disclosure.** This draft and its reference implementation were prepared
-> with AI assistance. No benchmark has been run yet; the section that depends
-> on one says so.
+> with AI assistance. The Evaluation section says what was measured and what
+> was not.
 
 ## Abstract
 
@@ -638,6 +638,13 @@ does not make it true.
 
 ## Reference Implementation
 
+Two implementations, in TypeScript and in Python, checked against each other
+in both directions (each one's client against the other's server; equal
+`argumentsDigest` for the same arguments). The Python one is `python/`, on the
+official Python SDK (`mcp` 2.3.0) as an SDK `Extension`, with each program in
+a process of its own; `python/README.md` lists what writing the draft a
+second time showed, which is in Open Questions 14 and 15.
+
 `reference/` in this repository, on the official TypeScript SDK
 (`@modelcontextprotocol/server` and `/client` 2.4.0), served for protocol
 revision `2026-07-28` through `createMcpHandler`:
@@ -789,6 +796,16 @@ sample, and the difference in accuracy is not significant at this size.
     upstream under the server's own limits (a listing fetched from its
     source). The `cost` dimension does not see it. A server MUST keep such a
     call out of programs or count it; should the text say so?
-14. **Which group.** The Progressive Disclosure WG's charter names code mode;
+14. **What the byte counts measure.** `outputBytes` and `resultBytes` are
+   sizes of JSON text, and two languages write the same value differently
+   (`1.0` and `1`). The Python implementation writes numbers as ECMAScript
+   does to agree with the TypeScript one. The text should name the
+   serialization, or say the counts are the server's own and not comparable
+   across servers.
+15. **The language level.** "At least ES2023" excludes a server whose
+   language has only an older embeddable interpreter: the QuickJS with a
+   maintained Python binding is ES2021. A server could advertise its level
+   beside `runtimes`, or the floor could be lower.
+16. **Which group.** The Progressive Disclosure WG's charter names code mode;
     receipts and budgets are being discussed in the Agents IG and the
     Financial Services IG. No single group owns both halves.
