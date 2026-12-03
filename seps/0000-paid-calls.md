@@ -69,7 +69,8 @@ A server declares the extension in `capabilities.extensions`:
 ```json
 "ai.inite/paid-calls": {
   "units": ["USD", "ai.inite/credit"],
-  "methods": ["prepaid", "x402"]
+  "methods": ["prepaid", "x402"],
+  "keyLifetime": 86400
 }
 ```
 
@@ -77,6 +78,7 @@ A server declares the extension in `capabilities.extensions`:
 | --------- | ----------------------------------------------------------------------------------------- |
 | `units`   | Units the server prices in: ISO 4217 codes, or a unit of its own under a reverse-DNS name. |
 | `methods` | Payment methods the server accepts.                                                       |
+| `keyLifetime` | Optional. Seconds for which a charged `idempotencyKey` answers for its call (see Authorization). |
 
 A client declares it with the methods it can use:
 
@@ -150,6 +152,12 @@ Rules:
 - A request repeated with the same `idempotencyKey` by the same caller MUST
   NOT be charged again. The server answers with the same charge statement,
   marked `replayed`.
+- A key stands for one call, with every method. A server MUST refuse, with
+  `invalid_payment` and before it does any work, a key that returns with
+  another tool or other arguments: otherwise one charge buys every later
+  call sent under its key. A server MAY stop honouring a key after a time it
+  states as `keyLifetime`; after that it MUST refuse the key, and MUST NOT
+  run the call again uncharged.
 - A server MUST settle the caller's ability to pay before it does work it
   would charge for: check and reserve first, then run the tool.
 - A request that ends in a JSON-RPC error MUST NOT be charged. Whether a
@@ -415,7 +423,8 @@ What exists there, and how far it is from the text above:
 | Rule 6 (outstanding authorizations) | Built in the wallet: an authorization the seller did not use counts against the limits until it expires. |
 | Allow-list by `payTo`        | Built: a list of payees beside the list of origins, enforced by the signing key's own policy as well. |
 | `basis: max`                 | Built, in review: a server's prices can be ceilings, and the operator's server states in its result what a call used. That is charged, from a hold of the ceiling when reserving is on. What the operator's server says can lower a charge and never raise it. |
-| Scheme `upto`                | Built on the payee's side, in review, behind a fourth switch: a call priced `max` is paid with a Permit2 authorization for the ceiling and settled for what it used; a call that used nothing sends no transaction. Verified with real signatures against a faked chain, not yet against Base. Not built: the payer's side, sponsoring the payer's Permit2 approval, and one payment for a whole program (the gateway does not run programs). |
+| Scheme `upto`                | Built on both sides, in review, each behind its own switch. Payee: a call priced `max` is paid with a Permit2 authorization for the ceiling and settled for what it used; a call that used nothing sends no transaction. Payer: an INITE wallet signs the ceiling to a seller that names who settles, and counts the whole ceiling against its limits. A payer with no Permit2 approval and no gas signs the approval too (x402's `eip2612GasSponsoring`), for exactly the ceiling, and the payee's relayer carries it in the settlement transaction. Verified with real signatures against a faked chain, and the payer's output against the payee's own checks; not yet against Base. Not built: one payment for a whole program (the gateway does not run programs). |
+| A key stands for one call    | Built, in review: with `prepaid` the gateway records a digest of the call with the charge and refuses the key for another call, or after `keyLifetime` (a day). With `x402` the fingerprint already did this. Found by building: without it a key charged once for the cheapest tool let every later call through uncharged. |
 | An agent as payee            | Built, in review: an agent publishes its wallet's address under its DID, by its own choice; its DID document points to the list; a payer that names the agent it means to pay is refused unless the address in the terms is on it. An unreadable DID is a refusal, not a yes. |
 
 Two things the implementation needed that the text above does not say. A tool
@@ -423,7 +432,8 @@ priced in one unit and paid in another (credits, and USDC through x402) has
 one `price` in `tools/list`; the gateway states the price in the payer's unit
 only in the refusal. And for a repeated call the gateway keeps no stored
 answer: it calls the tool again without charging, which is why a repeat is
-honoured only while the payment behind the key is still valid.
+honoured only for a stated time (`keyLifetime` with `prepaid`, the payment's
+validity with `x402`).
 
 The cost budget and per-call cost of `ai.inite/metered-execution` are
 implemented in both of its reference implementations and run on two servers;
