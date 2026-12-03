@@ -408,9 +408,9 @@ What exists there, and how far it is from the text above:
 | Price per tool               | Not built: the gateway prices a whole server.                                              |
 | x402 as a payee              | Built for checkout, not for tool calls: 402 terms in protocol versions 1 and 2, scheme `exact`, USDC on Base, its own relayer, one settlement per `(payer, nonce)`. It settles before it answers, because there the payment is the thing sold. |
 | x402 as a payer              | Built: a wallet that pays an x402 seller for an agent, with limits per payment, per day and per month, an allow-list, and agents with wallets and keys of their own. |
-| Rules 3 and 4 (key, binding) | Not built. The wallet signs a random nonce, so a repeated payment request pays twice, and nothing ties a signature to what was bought. |
+| Rules 3 and 4 (key, binding) | On the payer's side, in review: with a key the wallet's nonce is a digest of the request and the terms, so a repeat signs the same nonce and is counted once. On the payee's side not built: the gateway does not take x402 for a tool call. |
 | Rule 6 (outstanding authorizations) | Built in the wallet: an authorization the seller did not use counts against the limits until it expires. |
-| Allow-list by `payTo`        | Not built: the list holds origins only.                                                    |
+| Allow-list by `payTo`        | In review: a list of payees beside the list of origins, enforced by the signing key's own policy as well. |
 | Scheme `upto`, one payment for a program | Not built.                                                                     |
 | An agent as payee            | Not built: nothing registers an agent's payment address.                                   |
 
