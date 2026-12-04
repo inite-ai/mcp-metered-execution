@@ -219,11 +219,64 @@ JSON-RPC error, code `-32402`:
 | `needs_approval`     | The method will not pay for this caller until a person approves it. The method's `accepts` entry MAY carry `approveUrl`. |
 | `unsupported_method` | No method in common, or `method` is not accepted.                     |
 | `unit_mismatch`      | `max` is in a unit the tool is not priced in.                         |
+| `terms_changed`      | The request named terms by `termsHash`, and they are not the terms in force. |
 
 `price` and `basis` are the terms in force. `accepts` lists what the server
 will take, one entry per method, each with what that method's profile says a
 payer needs. A URL in a refusal is for a person; a host MUST NOT open it
 without one.
+
+#### Terms with a hash
+
+`max` says how much the payer will pay at most. It does not say for what: if
+the price changes between a refusal and the retry and the ceiling still covers
+it, the payer is charged a price it did not read. So a refusal SHOULD also
+state the terms as objects a payer can name, in `data.terms`, one for each
+entry of `accepts`:
+
+```json
+"terms": [
+  {
+    "method": "prepaid",
+    "terms": {
+      "tool": "forecast",
+      "argumentsHash": "sha256:0ee04e56…",
+      "amount": "2",
+      "currency": "ai.inite/credit",
+      "payee": "https://billing.example/mcp/s/weather",
+      "termsId": "t-0aec9d53c74893b3"
+    },
+    "termsHashAlg": "sha-256-jcs",
+    "termsHash": "a2a1bca7…"
+  }
+]
+```
+
+`termsHash` is SHA-256 over the UTF-8 bytes of the JCS (RFC 8785)
+serialization of `terms`, in lowercase hexadecimal. Every member of `terms` is
+a string. `argumentsHash` is `sha256:` and the SHA-256 of the JCS text of the
+call's `arguments` (an absent `arguments` is `{}`). `terms` has `"basis":
+"max"` when the amount is a ceiling. For a priced request that is not a tool
+call, `tool` is the method and `argumentsHash` covers `params` without
+`_meta`.
+
+A payer MAY send `termsHash` in the authorization, beside `max`. When it
+does, the server MUST run and charge the call under exactly those terms, or
+refuse it with `terms_changed` and the terms in force, before any work. The
+statement of a call names the terms it was charged under, as `termsId` and
+`termsHash`. A payer SHOULD check stated terms before it pays: that the hash
+is the terms' own, that the tool and the arguments are its call's, and that
+the amount and the payee are the ones the method's own objects ask for.
+
+In the `x402` profile's refusal, which is x402's own `PaymentRequired`, the
+same entry is in `extensions["ai.inite/paid-calls"].info`.
+
+The object, the hash and their four test vectors are those of a proposal in
+the MCP Financial Services interest group (its issue 22), which is under
+discussion; this section follows it and will change with it. Two differences
+today: these terms carry no expiry, and the server need not keep them. They
+hold no time and nothing random, so a server can state them again from the
+call and its prices, and a changed price is another hash.
 
 An error and not a tool result, because the one who can act on it is the
 host: it holds the limits and the means of payment, and it retries with an
@@ -530,6 +583,7 @@ What exists there, and how far it is from the text above:
 | Rules 3 and 4 (key, binding) | On the payer's side, built: with a key the wallet's nonce is a digest of the request (for a tool call: the server, the tool and the arguments), the terms and the scheme, so a repeat signs the same nonce and is counted once; for a tool call it sends the key as `payment-identifier`. On the payee's side, built: the fingerprint is stored with the claim, and a key that returns with another call or another payment is refused. |
 | Rule 6 (outstanding authorizations) | Built in the wallet: an authorization the seller did not use counts against the limits until it expires. |
 | Allow-list by `payTo`        | Built: a list of payees beside the list of origins, enforced by the signing key's own policy as well. |
+| Terms with a hash           | Built on the gateway and in the wallet: stated in both refusal forms, checked when a caller names them, named on the statement; the wallet checks them before it signs and returns the hash. The four vectors of the interest group's proposal are a test. Without expiry, and stateless. In pull request 334 there, under review at the time of writing. |
 | `basis: max`                 | Built: a server's prices can be ceilings, and the operator's server states in its result what a call used. That is charged, from a hold of the ceiling when reserving is on. What the operator's server says can lower a charge and never raise it. |
 | Scheme `upto`                | Built on both sides, each behind its own switch. Payee: a call priced `max` is paid with a Permit2 authorization for the ceiling and settled for what it used; a call that used nothing sends no transaction. Payer: an INITE wallet signs the ceiling to a seller that names who settles, and counts the whole ceiling against its limits. A payer with no Permit2 approval and no gas signs the approval too (x402's `eip2612GasSponsoring`), for exactly the ceiling, and the payee's relayer carries it in the settlement transaction. What the wallet signs and what the relayer sends were run by `eth_call` against the Permit2, proxy and USDC contracts on Base: both settlement calls execute, and a settlement by another address, above the ceiling, to another payee or for zero is refused by the contracts. No transaction has been sent. The signing policies that hold the keys to this have not been run at the key custodian. Not built: one payment for a whole program (the gateway does not run programs). |
 | A key pays for one call, once | Built: the gateway records a digest of the request with the charge, and a key that carries a charge is refused before any work with `key_used`, with what it was charged when the call is the same. The gateway keeps no results, so it never answers `replayed`. Found by building, twice: first that a key charged once for the cheapest tool let every later call through uncharged, then that honouring a repeat by running the tool again sold the same call for nothing for as long as the key lived. |
