@@ -9,6 +9,7 @@
 import type { QuickJSContext, QuickJSDeferredPromise, QuickJSHandle, QuickJSRuntime, QuickJSWASMModule } from 'quickjs-emscripten'
 import {
   canonicalJson,
+  listHash,
   decimal,
   micros,
   own,
@@ -23,6 +24,7 @@ import {
   type Money,
   type Outcome,
   type PreparedCall,
+  type Simulated,
   type RunParams,
   type Status,
 } from './model.ts'
@@ -39,7 +41,8 @@ globalThis.__run = async (main, inputJson) => {
       return o.ok
     },
     prepare: async (name, args) => {
-      const o = JSON.parse(prepareHost(String(name), JSON.stringify(args === undefined ? {} : args)))
+      const r = prepareHost(String(name), JSON.stringify(args === undefined ? {} : args))
+      const o = JSON.parse(typeof r === 'string' ? r : await r)
       if (o.err) { const e = new Error(o.err.message); e.code = o.err.code; throw e }
       return o.ok
     },
@@ -56,11 +59,13 @@ globalThis.__run = async (main, inputJson) => {
 `
 
 type Failure = ExecutionResult['error']
+const textOf = (r: { content?: unknown[] }) => ((r.content ?? []) as { text?: string }[]).map((c) => c.text ?? '').join(' ').trim()
 const ZERO = BigInt(0)
 
 export class Execution {
   private readonly calls: CallRecord[] = []
   private readonly prepared: PreparedCall[] = []
+  private readonly scratch = new Map<string, unknown>()
   private readonly perTool = new Map<string, number>()
   private readonly inflight = new Set<number>()
   private dispatched = 0
@@ -144,7 +149,7 @@ export class Execution {
         effects,
         trace,
         ...(trace === 'none' ? {} : { calls: calls.map((c) => ({ ...c })) }),
-        ...(this.prepared.length ? { prepared: this.prepared.map((p) => ({ ...p })) } : {}),
+        ...(this.prepared.length ? { prepared: this.prepared.map((p) => ({ ...p })), preparedHash: listHash(this.prepared) } : {}),
       },
     }
   }
@@ -259,23 +264,51 @@ export class Execution {
     if (this.prepared.length >= this.admitted.limit.toolCalls) return refuse('permission_denied', `No more than ${this.admitted.limit.toolCalls} calls may be prepared in this execution.`)
     this.perTool.set(name, used + 1)
     const costDim = this.settings.dimensions.cost
-    const terms: PreparedCall['terms'] = {
-      tool: name,
-      argumentsHash: sha256(canonicalJson(args)),
-      executionId: this.params.executionId,
-      ...(costDim && tool.price ? { amount: tool.price, currency: costDim.currency } : {}),
+    const record = (sim?: Simulated): string => {
+      const terms: PreparedCall['terms'] = {
+        tool: name,
+        argumentsHash: sha256(canonicalJson(args)),
+        executionId: this.params.executionId,
+        ...(costDim && tool.price ? { amount: tool.price, currency: costDim.currency } : {}),
+        ...(sim?.basis !== undefined ? { basis: sim.basis } : {}),
+      }
+      const call: PreparedCall = {
+        id: `p${this.prepared.length + 1}`,
+        tool: name,
+        effect: tool.effect,
+        arguments: args,
+        terms,
+        ...(sim ? { simulated: sim.result } : {}),
+        hashAlg: 'sha-256-jcs',
+        hash: sha256(canonicalJson(terms)).slice('sha256:'.length),
+      }
+      this.prepared.push(call)
+      return JSON.stringify({ ok: { prepared: call.id, hash: call.hash, ...(sim ? { result: sim.result } : {}) } })
     }
-    const call: PreparedCall = {
-      id: `p${this.prepared.length + 1}`,
-      tool: name,
-      effect: tool.effect,
-      arguments: args,
-      terms,
-      hashAlg: 'sha-256-jcs',
-      hash: sha256(canonicalJson(terms)).slice('sha256:'.length),
+    if (!tool.simulate) return vm.newString(record())
+
+    // The soft run: the call without its effect. One that would fail is answered to the program and not recorded.
+    const d = vm.newPromise()
+    this.deferreds.push(d)
+    const settle = (json: string) => {
+      if (this.over() || !this.alive) return
+      const s = vm.newString(json)
+      d.resolve(s)
+      s.dispose()
+      this.wake()
     }
-    this.prepared.push(call)
-    return vm.newString(JSON.stringify({ ok: { prepared: call.id, hash: call.hash } }))
+    const refused = (code: string, message: string) => (this.perTool.set(name, (this.perTool.get(name) ?? 1) - 1), settle(JSON.stringify({ err: { code, message } })))
+    Promise.resolve()
+      .then(() => tool.simulate!(args, this.abort.signal, this.scratch))
+      .then(
+        (sim) => {
+          if (this.over() || !this.alive) return
+          if (sim.result.isError) return refused('would_fail', textOf(sim.result) || `"${name}" would fail.`)
+          settle(record(sim))
+        },
+        (e: unknown) => refused('protocol_error', e instanceof Error ? e.message : String(e)),
+      )
+    return d.handle
   }
 
   /** `tools.call` from the program: refused with a reason, stopped by the budget, or dispatched and recorded. */

@@ -54,7 +54,41 @@ export function billingServer(settings: ExecutorSettings = SETTINGS) {
     await new Promise((r) => setTimeout(r, ms))
     return { content: text('done') }
   })
-  return { newServer, metered, executor: metered.executor, sent, deleted }
+  // A tool that can be simulated: a charge against a balance. A simulated charge sees the simulated charges
+  // before it in the same execution (scratch), and its basis is the version of the real balance.
+  const balances: Record<string, { amount: number; version: number }> = { c1: { amount: 100, version: 1 }, c2: { amount: 50, version: 1 }, c3: { amount: 0, version: 1 } }
+  const charge = { inputSchema: z.object({ customerId: z.string(), amount: z.number().positive() }), annotations: { readOnlyHint: false, destructiveHint: false }, atomic: true }
+  const refuse = (s: string) => ({ isError: true, content: text(s) })
+  metered.tool(
+    'charge',
+    {
+      ...charge,
+      simulate: ({ customerId, amount }, { scratch }) => {
+        const b = balances[customerId]
+        if (!b) return { result: refuse(`No customer ${customerId}.`) }
+        const before = (scratch.get(customerId) as number | undefined) ?? b.amount
+        const basis = `${customerId}@${b.version}`
+        if (before < amount) return { result: refuse(`Balance ${before} is less than ${amount}.`), basis }
+        scratch.set(customerId, before - amount)
+        return { result: { content: text(String(before - amount)), structuredContent: { balance: before - amount } }, basis }
+      },
+    },
+    ({ customerId, amount }) => {
+      const b = balances[customerId]
+      if (!b) return refuse(`No customer ${customerId}.`)
+      if (b.amount < amount) return refuse(`Balance ${b.amount} is less than ${amount}.`)
+      b.amount -= amount
+      b.version++
+      return { content: text(String(b.amount)), structuredContent: { balance: b.amount } }
+    },
+  )
+  const archived: string[] = []
+  metered.tool('archive', { inputSchema: z.object({ id: z.string() }), annotations: { readOnlyHint: false, destructiveHint: false }, atomic: true }, ({ id }) => {
+    if (id === 'bad') return refuse('Cannot archive bad.')
+    archived.push(id)
+    return { content: text('archived') }
+  })
+  return { newServer, metered, executor: metered.executor, sent, deleted, balances, archived }
 }
 
 let n = 0

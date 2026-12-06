@@ -37,6 +37,14 @@ export function executorFor(world: World, unconnected: ToolDef[] = [], latencyMs
         sent.push(invoice.id)
         return { content: [{ type: 'text', text: JSON.stringify({ sent: invoice.id }) }], structuredContent: { sent: invoice.id } }
       },
+      // The soft run: a program learns when it prepares a reminder that the invoice is not overdue.
+      simulate: async (args) => {
+        const invoice = world.invoices.find((i) => i.id === args.invoiceId)
+        const fail = (text: string) => ({ isError: true, content: [{ type: 'text', text }] })
+        if (!invoice) return { result: fail(`No invoice ${String(args.invoiceId)}.`) }
+        if (invoice.status !== 'overdue') return { result: fail(`Invoice ${invoice.id} is ${invoice.status}, not overdue.`), basis: invoice.status }
+        return { result: { content: [{ type: 'text', text: JSON.stringify({ sent: invoice.id }) }], structuredContent: { sent: invoice.id } }, basis: invoice.status }
+      },
     })
   }
   for (const d of unconnected)

@@ -515,12 +515,48 @@ A grant MAY name a tool for preparing only:
 - The result carries `outcome`, `applied`, `committedAt` and the tool's
   `result`.
 
-What this does not do: the program cannot read the result of a write and act
-on it, so a task that branches on what a write returned needs a second
-program. And the description a person is shown is still the host's rendering
-of `tool` and `arguments`; a server-authored summary inside `terms` is the
-next step, and is what would close the gap between what is approved and what
-runs.
+#### Soft run, then commit
+
+A program that composes writes is making an operation the server never
+defined, and the server's invariants hold inside one call, not across a list
+of them. So a prepared call is not only written down. Where the tool allows
+it, it is run without its effect first, the way a transaction is simulated
+before it is signed.
+
+- A server MAY be able to simulate a tool: run it without applying anything
+  and answer what it would return, with `basis`, an opaque string that
+  identifies the state the answer rests on (a version, an ETag).
+- `tools.prepare` of such a tool simulates the call. It resolves to
+  `{ prepared, hash, result }`, where `result` is what the call would return,
+  so the program can go on from the result of a write it has not made. Later
+  simulated calls of the same execution MAY see the earlier ones.
+- A call that would fail is rejected to the program with `would_fail` and is
+  not recorded.
+- The prepared call carries `simulated` (the result) and `terms.basis`. The
+  hash therefore covers the state the call was simulated on: what is approved
+  is this call on that state.
+- On commit the server MUST refuse, with reason `stale` and the ids in
+  `data.prepared`, a call whose basis is no longer current or that would now
+  fail. Nothing is applied.
+- `execution/commit` without `prepared`, with `hash` equal to the receipt's
+  `preparedHash` (SHA-256 over the calls' hashes, in order, joined by a line
+  feed), commits the list. The server MUST check every call that is still to
+  be made before applying any, and refuse the whole list as `stale` if one
+  fails the check. It then makes the calls in order and stops at the first
+  that does not succeed; the result lists `committed` and `notCommitted`.
+- Calls that depend on each other (two charges of one balance) are current
+  only as a list: committing the first by itself makes the second stale.
+
+The check and the calls are not one transaction. A server with transactions
+SHOULD run the list in one and report it as all-or-nothing; this revision
+does not define how it says so. Between the check and a call the state can
+still change, and then the tool's own refusal is the last line.
+
+What this does not do: a tool that cannot be simulated is prepared blind, as
+before, and its result is not known to the program. The description a person
+is shown is still the host's rendering of `tool`, `arguments` and
+`simulated`; a server-authored summary inside `terms` would put what is
+approved fully under the hash.
 
 This revision does not pause an execution to ask. The multi round-trip
 mechanism is defined for `tools/call`, `prompts/get` and `resources/read`
@@ -730,8 +766,9 @@ revision `2026-07-28` through `createMcpHandler`:
 - `src/prepared.ts`: `execution/commit`, over any executor: the stored
   receipt, the caller's own tool, one call per prepared call.
 - `src/client.ts`: the calls a host makes.
-- `test/`: 44 tests (8 for prepared calls, 4 for the tool facade with a
-  client that declares nothing), the engine's 24 run both in-process and on threads, one
+- `test/`: 51 tests (8 for prepared calls, 7 for the soft run and the
+  commit of a list, 4 for the tool facade with a client that declares
+  nothing), 39 of them also on threads, the engine's 24 run both in-process and on threads, one
   per rule a reader is likely to doubt (a budget cannot
   be caught, cost is never overshot, a call in flight at the limit is
   `unknown`, an execution never runs twice).

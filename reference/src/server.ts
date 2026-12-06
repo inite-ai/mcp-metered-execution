@@ -6,7 +6,7 @@
 import { McpServer, MissingRequiredClientCapabilityError, ProtocolError, type ServerContext, type ToolAnnotations } from '@modelcontextprotocol/server'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type RunParams, type ToolResult } from './engine.ts'
+import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type RunParams, type Simulated, type ToolResult } from './engine.ts'
 import { IsolatedExecutor } from './isolated.ts'
 import { PreparedCalls } from './prepared.ts'
 import { loadQuickJS } from './quickjs.ts'
@@ -27,7 +27,7 @@ export const RunParamsSchema = z.object({
   trace: z.enum(['none', 'digest', 'full']).optional(),
 })
 export const GetParamsSchema = z.object({ executionId: z.string().min(1).max(128) })
-export const CommitParamsSchema = z.object({ executionId: z.string().min(1).max(128), prepared: z.string().min(1).max(32), hash: z.string().regex(/^[0-9a-f]{64}$/) })
+export const CommitParamsSchema = z.object({ executionId: z.string().min(1).max(128), prepared: z.string().min(1).max(32).optional(), hash: z.string().regex(/^[0-9a-f]{64}$/) })
 
 /** The class a server enforces agrees with the annotations it publishes; no annotations means destructive. */
 export function effectOf(a: ToolAnnotations | undefined): Effect {
@@ -42,6 +42,8 @@ export interface MeteredToolConfig<S extends z.ZodType<Record<string, unknown>>>
   requiresApproval?: boolean
   price?: string
   atomic?: boolean
+  /** The call without its effect: what it would return, and a version of the state that rests on. See HostTool.simulate. */
+  simulate?: (args: z.infer<S>, extra: { signal: AbortSignal; scratch: Map<string, unknown> }) => Simulated | Promise<Simulated>
 }
 
 /** The facade's own tool names: a program cannot reach them. */
@@ -107,7 +109,7 @@ export class MeteredExecution {
       guarded(ctx, () => ({ resultType: 'complete', ...this.executor.get(params.executionId, this.callerOf(ctx)) })),
     )
     mcp.server.setRequestHandler('execution/commit', { params: CommitParamsSchema }, (params, ctx) =>
-      guarded(ctx, async () => ({ resultType: 'complete', ...(await this.prepared.commit(params, { caller: this.callerOf(ctx), signal: ctx.mcpReq.signal })) })),
+      guarded(ctx, async () => ({ resultType: 'complete', ...(await this.#commit(params, { caller: this.callerOf(ctx), signal: ctx.mcpReq.signal })) })),
     )
     if (options.facade) this.#facade(mcp)
     for (const [name, { config, handler }] of this.#registered)
@@ -117,6 +119,11 @@ export class MeteredExecution {
         (async (args: never, ctx: ServerContext) => handler(args, { signal: ctx.mcpReq.signal })) as never,
       )
     return mcp
+  }
+
+  /** One prepared call when `prepared` names it; without it, the whole list under `receipt.preparedHash`. */
+  #commit(params: z.infer<typeof CommitParamsSchema>, who: { caller: string; signal?: AbortSignal }) {
+    return params.prepared === undefined ? this.prepared.commitAll(params, who) : this.prepared.commit({ ...params, prepared: params.prepared }, who)
   }
 
   #facade(mcp: McpServer): void {
@@ -159,12 +166,12 @@ export class MeteredExecution {
       'commit_prepared',
       {
         description:
-          'Makes one call that a program prepared, exactly as it is in the receipt (`receipt.prepared`: tool, arguments, hash), once. ' +
+          'Makes calls that a program prepared, exactly as they are in the receipt, once. With `prepared` and that call\'s `hash`: one call. Without `prepared`, with `receipt.preparedHash`: the whole list, checked first and refused whole (`stale`) if what it was prepared on has changed. ' +
           'Repeating it changes nothing and answers what the first call did (`replayed: true`).',
         inputSchema: CommitParamsSchema as never,
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
       },
-      (async (params: z.infer<typeof CommitParamsSchema>, ctx: ServerContext) => answer(() => this.prepared.commit(params, who(ctx)))) as never,
+      (async (params: z.infer<typeof CommitParamsSchema>, ctx: ServerContext) => answer(() => this.#commit(params, who(ctx)))) as never,
     )
   }
 
@@ -180,6 +187,15 @@ export class MeteredExecution {
       requiresApproval: config.requiresApproval,
       price: config.price,
       atomic: config.atomic,
+      ...(config.simulate
+        ? {
+            simulate: async (args: Record<string, unknown>, signal: AbortSignal, scratch: Map<string, unknown>) => {
+              const parsed = config.inputSchema.safeParse(args)
+              if (!parsed.success) return { result: { isError: true, content: [{ type: 'text', text: `Invalid arguments for ${name}: ${parsed.error.message}` }] } }
+              return config.simulate!(parsed.data, { signal, scratch })
+            },
+          }
+        : {}),
       // Bad arguments are a tool execution error, as for tools/call: the program can read it and try again.
       call: async (args, signal) => {
         const parsed = config.inputSchema.safeParse(args)

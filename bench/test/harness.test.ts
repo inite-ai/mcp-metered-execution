@@ -149,6 +149,9 @@ test('write tasks: a program cannot send, a direct call can, and the grader sees
   const paid = world.invoices.find((i) => i.status === 'paid')!.id
   assert.equal((await x.host.get('send_reminder')!.call({ invoiceId: paid }, new AbortController().signal)).isError, true)
   assert.deepEqual(x.sent, [id])
+  const soft = await x.run(`export default async ({ tools }) => { try { await tools.prepare('send_reminder', { invoiceId: '${paid}' }) } catch (e) { return e.code } }`)
+  assert.equal(soft.output, 'would_fail', 'a reminder for a paid invoice is refused when it is prepared')
+  assert.equal(soft.receipt.prepared, undefined)
   assert.deepEqual(wrongSends(['a', 'a', 'c'], ['a', 'b']), ['missing 1', 'extra 1', 'sent twice 1'])
   assert.deepEqual(wrongSends([], ['a']), ['missing 1'])
   assert.equal(toolsFor('direct', x.defs, [], true).length, 7)

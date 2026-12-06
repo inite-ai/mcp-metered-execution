@@ -24,7 +24,7 @@ interface Entry {
 }
 type FromWorker =
   | { type: 'accepted'; snapshot: ExecutionResult }
-  | { type: 'call'; id: number; name: string; args: string; snapshot: ExecutionResult }
+  | { type: 'call'; id: number; name: string; simulate?: boolean; args: string; snapshot: ExecutionResult }
   | { type: 'done'; result: ExecutionResult }
   | { type: 'rejected'; reason: string; message: string; data?: Record<string, unknown> }
   | { type: 'crashed'; message: string }
@@ -72,12 +72,13 @@ export class IsolatedExecutor implements Executor {
     this.store.set(key, entry)
 
     const tools = new Map<string, HostTool>()
+    const scratch = new Map<string, unknown>()
     const meta: Record<string, unknown> = {}
     for (const name of Object.keys(params.grant.tools)) {
       const t = this.resolveTool(name, who.caller)
       if (!t) continue
       tools.set(name, t)
-      meta[name] = { effect: t.effect, requiresApproval: t.requiresApproval, price: t.price, atomic: t.atomic }
+      meta[name] = { effect: t.effect, requiresApproval: t.requiresApproval, price: t.price, atomic: t.atomic, simulates: t.simulate !== undefined }
     }
 
     const asked = params.budget?.wallTimeMs
@@ -140,7 +141,10 @@ export class IsolatedExecutor implements Executor {
           entry.result = m.snapshot
           const reply = (body: { ok?: string; error?: string }) => void (settled || worker.postMessage({ type: 'result', id: m.id, ...body }))
           Promise.resolve()
-            .then(() => tools.get(m.name)!.call(JSON.parse(m.args) as Record<string, unknown>, abort.signal))
+            .then((): Promise<unknown> => {
+              const args = JSON.parse(m.args) as Record<string, unknown>
+              return m.simulate ? tools.get(m.name)!.simulate!(args, abort.signal, scratch) : tools.get(m.name)!.call(args, abort.signal)
+            })
             .then(
               (r) => reply({ ok: JSON.stringify(r) }),
               (e: unknown) => reply({ error: e instanceof Error ? e.message : String(e) }),

@@ -36,6 +36,18 @@ export interface HostTool {
   /** An error from this tool means nothing was applied. */
   atomic?: boolean
   call(args: Record<string, unknown>, signal: AbortSignal): Promise<ToolResult>
+  /**
+   * The call without its effect: what it would return, and `basis`, a version of the state that
+   * answer rests on. A prepared call of a tool that has this is run through it first, and is not
+   * recorded if it would fail; a commit is refused when the basis is no longer the same.
+   * `scratch` is one map per execution, for a server that lets a simulated call see the ones before it.
+   */
+  simulate?(args: Record<string, unknown>, signal: AbortSignal, scratch: Map<string, unknown>): Promise<Simulated>
+}
+
+export interface Simulated {
+  result: ToolResult
+  basis?: string
 }
 
 export interface Dim {
@@ -99,7 +111,9 @@ export interface PreparedCall {
   tool: string
   effect: Effect
   arguments: Record<string, unknown>
-  terms: { tool: string; argumentsHash: string; executionId: string; amount?: string; currency?: string }
+  terms: { tool: string; argumentsHash: string; executionId: string; amount?: string; currency?: string; basis?: string }
+  /** What the call returned when it was simulated. Absent for a tool that cannot be simulated. */
+  simulated?: ToolResult
   hashAlg: 'sha-256-jcs'
   hash: string
 }
@@ -122,6 +136,8 @@ export interface Receipt {
   calls?: CallRecord[]
   /** Calls the program prepared. Always whole, whatever the trace level: they are what is decided on. */
   prepared?: PreparedCall[]
+  /** SHA-256 over the hashes of `prepared`, in order: what a commit of the whole list names. */
+  preparedHash?: string
 }
 
 export interface ExecutionResult {
@@ -149,6 +165,9 @@ export function own<T>(record: Record<string, T>, key: string): T | undefined {
 }
 
 export const sha256 = (s: string) => 'sha256:' + createHash('sha256').update(s, 'utf8').digest('hex')
+
+/** What a commit of a whole list of prepared calls names: SHA-256 over their hashes, in order. */
+export const listHash = (prepared: { hash: string }[]) => sha256(prepared.map((p) => p.hash).join('\n')).slice('sha256:'.length)
 
 /** RFC 8785 for the values JSON.parse produces: sorted keys, ECMAScript numbers. */
 export function canonicalJson(v: unknown): string {

@@ -90,9 +90,29 @@ episodes sent exactly the expected reminders; cost is about half. Model round
 trips barely differ (3.7 against 3.1), because a model sends many writes in
 one turn. The gain is in decisions, not in turns.
 
+## Soft run, then commit
+
+A program that composes writes makes an operation the server never defined,
+and the server's invariants hold inside one call. The answer is the one a
+blockchain wallet uses: simulate, show, sign, execute, and refuse if the
+state moved.
+
+- Where a tool can be simulated, preparing a call runs it without its effect.
+  The program gets the result and can go on from it; a call that would fail
+  is never recorded.
+- The prepared call carries the simulated result and a `basis`, a version of
+  the state it rests on, inside `terms`. The hash covers it: what is approved
+  is this call on that state.
+- A commit is refused as `stale` if the basis has changed. A list is checked
+  whole before any of it is applied, under one hash for the list.
+
+Built and tested in the same reference implementation (seven tests).
+
 ## What is not solved
 
-- A program cannot act on the result of a write it only prepared.
+- The check and the calls are not one transaction; a server with
+  transactions could make the list all-or-nothing, and that is not specified.
+- A tool that cannot be simulated is prepared blind.
 - The summary a person reads is not yet inside the hash in our code.
 - Whether the yes came from a person is outside this: an accepted input
   proves that a client sent it.
