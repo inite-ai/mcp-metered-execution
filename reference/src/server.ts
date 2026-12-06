@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type RunParams, type Simulated, type ToolResult } from './engine.ts'
 import { IsolatedExecutor } from './isolated.ts'
-import { PreparedCalls } from './prepared.ts'
+import { PreparedCalls, type Transaction } from './prepared.ts'
 import { loadQuickJS } from './quickjs.ts'
 import { threadFromFile } from './spawn.ts'
 
@@ -43,7 +43,7 @@ export interface MeteredToolConfig<S extends z.ZodType<Record<string, unknown>>>
   price?: string
   atomic?: boolean
   /** The call without its effect: what it would return, and a version of the state that rests on. See HostTool.simulate. */
-  simulate?: (args: z.infer<S>, extra: { signal: AbortSignal; scratch: Map<string, unknown> }) => Simulated | Promise<Simulated>
+  simulate?: (args: z.infer<S>, extra: { signal: AbortSignal; scratch: Map<string, unknown>; tx?: unknown }) => Simulated | Promise<Simulated>
 }
 
 /** The facade's own tool names: a program cannot reach them. */
@@ -51,7 +51,7 @@ const FACADE = ['run_program', 'get_execution', 'commit_prepared']
 
 interface Registered {
   config: MeteredToolConfig<z.ZodType<Record<string, unknown>>>
-  handler: (args: never, extra: { signal: AbortSignal }) => ToolResult | Promise<ToolResult>
+  handler: (args: never, extra: { signal: AbortSignal; tx?: unknown }) => ToolResult | Promise<ToolResult>
 }
 
 /**
@@ -63,6 +63,7 @@ export class MeteredExecution {
   readonly id = EXTENSION_ID
   readonly executor: Executor
   readonly prepared: PreparedCalls
+  readonly #atomic: boolean
   readonly #tools = new Map<string, HostTool>()
   readonly #registered = new Map<string, Registered>()
 
@@ -71,11 +72,12 @@ export class MeteredExecution {
     /** Who is asking. Executions are kept per caller. */
     readonly callerOf: (ctx: ServerContext) => string = (ctx) => ctx.http?.authInfo?.clientId ?? 'anonymous',
     /** `isolated` runs each program on its own thread (see isolated.ts). A server that serves anything else wants it. */
-    options: { isolated?: boolean } = {},
+    options: { isolated?: boolean; /** The server's own transaction: with it a list of prepared calls commits all or nothing. Handlers get its `tx`. */ transaction?: Transaction } = {},
   ) {
     const resolve = (name: string) => this.#tools.get(name)
     this.executor = options.isolated ? new IsolatedExecutor(settings, resolve, threadFromFile) : new MeteredExecutor(settings, resolve, loadQuickJS)
-    this.prepared = new PreparedCalls(this.executor, resolve)
+    this.prepared = new PreparedCalls(this.executor, resolve, options.transaction)
+    this.#atomic = options.transaction !== undefined
   }
 
   /**
@@ -88,7 +90,8 @@ export class MeteredExecution {
    * other, which the host can show and ask about one exact action at a time.
    */
   attach(mcp: McpServer, options: { facade?: boolean } = {}): McpServer {
-    mcp.server.registerCapabilities({ extensions: { [EXTENSION_ID]: this.executor.capability() } } as never)
+    // `commit` says what a commit of a whole list is here: one transaction, or a check followed by the calls in order.
+    mcp.server.registerCapabilities({ extensions: { [EXTENSION_ID]: { ...this.executor.capability(), commit: this.#atomic ? 'atomic' : 'checked' } } } as never)
 
     const guarded = async <T>(ctx: ServerContext, work: () => T | Promise<T>): Promise<T> => {
       const declared = ((ctx.mcpReq.envelope as Record<string, unknown> | undefined)?.['io.modelcontextprotocol/clientCapabilities'] ?? mcp.server.getClientCapabilities()) as
@@ -179,7 +182,7 @@ export class MeteredExecution {
   tool<S extends z.ZodType<Record<string, unknown>>>(
     name: string,
     config: MeteredToolConfig<S>,
-    handler: (args: z.infer<S>, extra: { signal: AbortSignal }) => ToolResult | Promise<ToolResult>,
+    handler: (args: z.infer<S>, extra: { signal: AbortSignal; tx?: unknown }) => ToolResult | Promise<ToolResult>,
   ): void {
     this.#registered.set(name, { config, handler: handler as Registered['handler'] })
     this.#tools.set(name, {
@@ -189,18 +192,18 @@ export class MeteredExecution {
       atomic: config.atomic,
       ...(config.simulate
         ? {
-            simulate: async (args: Record<string, unknown>, signal: AbortSignal, scratch: Map<string, unknown>) => {
+            simulate: async (args: Record<string, unknown>, signal: AbortSignal, scratch: Map<string, unknown>, tx?: unknown) => {
               const parsed = config.inputSchema.safeParse(args)
               if (!parsed.success) return { result: { isError: true, content: [{ type: 'text', text: `Invalid arguments for ${name}: ${parsed.error.message}` }] } }
-              return config.simulate!(parsed.data, { signal, scratch })
+              return config.simulate!(parsed.data, { signal, scratch, tx })
             },
           }
         : {}),
       // Bad arguments are a tool execution error, as for tools/call: the program can read it and try again.
-      call: async (args, signal) => {
+      call: async (args, signal, tx) => {
         const parsed = config.inputSchema.safeParse(args)
         if (!parsed.success) return { isError: true, content: [{ type: 'text', text: `Invalid arguments for ${name}: ${parsed.error.message}` }] }
-        return handler(parsed.data, { signal })
+        return handler(parsed.data, { signal, tx })
       },
     })
   }

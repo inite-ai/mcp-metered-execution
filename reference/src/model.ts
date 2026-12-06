@@ -35,14 +35,15 @@ export interface HostTool {
   price?: string
   /** An error from this tool means nothing was applied. */
   atomic?: boolean
-  call(args: Record<string, unknown>, signal: AbortSignal): Promise<ToolResult>
+  /** `tx` is the server's open transaction when the call is part of an all-or-nothing commit, and undefined otherwise. */
+  call(args: Record<string, unknown>, signal: AbortSignal, tx?: unknown): Promise<ToolResult>
   /**
    * The call without its effect: what it would return, and `basis`, a version of the state that
    * answer rests on. A prepared call of a tool that has this is run through it first, and is not
    * recorded if it would fail; a commit is refused when the basis is no longer the same.
    * `scratch` is one map per execution, for a server that lets a simulated call see the ones before it.
    */
-  simulate?(args: Record<string, unknown>, signal: AbortSignal, scratch: Map<string, unknown>): Promise<Simulated>
+  simulate?(args: Record<string, unknown>, signal: AbortSignal, scratch: Map<string, unknown>, tx?: unknown): Promise<Simulated>
 }
 
 export interface Simulated {

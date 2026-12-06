@@ -110,8 +110,10 @@ Built and tested in the same reference implementation (seven tests).
 
 ## What is not solved
 
-- The check and the calls are not one transaction; a server with
-  transactions could make the list all-or-nothing, and that is not specified.
+- All-or-nothing holds only as far as the server's own transaction reaches.
+  A server that has one commits the list inside it (built, six tests, and the
+  server says `"commit": "atomic"`); an effect outside it, such as a message
+  already sent, is not undone and has to wait in an outbox.
 - A tool that cannot be simulated is prepared blind.
 - The summary a person reads is not yet inside the hash in our code.
 - Whether the yes came from a person is outside this: an accepted input

@@ -236,7 +236,7 @@ test('output over the limit is refused whole, not cut', async () => {
 
 test('memory is bounded', async () => {
   const { executor } = billingServer()
-  const r = await executor.run(params(`export default async () => { const a = []; for (;;) { try { a.push(new Array(10000).fill(a.length)) } catch (e) {} } }`, { budget: { memoryBytes: 4 << 20 } }), who)
+  const r = await executor.run(params(`export default async () => { const a = []; for (;;) { try { a.push(new Array(10000).fill(a.length)) } catch (e) {} } }`, { budget: { memoryBytes: 4 << 20, wallTimeMs: 5000 } }), who) // the whole time allowed: on a busy machine the default ran out first
   assert.equal(r.status, 'budget_exhausted')
   assert.equal(r.error!.dimension, 'memoryBytes')
 })

@@ -547,10 +547,24 @@ before it is signed.
 - Calls that depend on each other (two charges of one balance) are current
   only as a list: committing the first by itself makes the second stale.
 
-The check and the calls are not one transaction. A server with transactions
-SHOULD run the list in one and report it as all-or-nothing; this revision
-does not define how it says so. Between the check and a call the state can
-still change, and then the tool's own refusal is the last line.
+A server says in its settings what a commit of a list is: `"commit":
+"atomic"` or `"commit": "checked"`.
+
+- `atomic`: the server runs the check and every call inside one transaction
+  of its own. Nothing can change between the check and the calls, and a call
+  that does not succeed undoes the ones before it. The result has `atomic:
+  true`; when the list was undone, `committed` is empty and `rolledBack`
+  names the call that did not succeed and carries its result. A list that
+  was undone or refused MAY be committed again. A list of which some calls
+  were already committed one by one is refused (`partly_committed`).
+- `checked`: the check, then the calls in order, as described above. Between
+  the check and a call the state can still change, and then the tool's own
+  refusal is the last line. The result has `atomic: false`.
+
+Atomic covers what the server's transaction covers. An effect outside it (a
+message sent, a payment at another provider) is not undone by a rollback, so
+a tool with such an effect MUST NOT be committed as part of an atomic list
+unless the effect is deferred until the transaction commits (an outbox).
 
 What this does not do: a tool that cannot be simulated is prepared blind, as
 before, and its result is not known to the program. The description a person
@@ -766,9 +780,9 @@ revision `2026-07-28` through `createMcpHandler`:
 - `src/prepared.ts`: `execution/commit`, over any executor: the stored
   receipt, the caller's own tool, one call per prepared call.
 - `src/client.ts`: the calls a host makes.
-- `test/`: 51 tests (8 for prepared calls, 7 for the soft run and the
-  commit of a list, 4 for the tool facade with a client that declares
-  nothing), 39 of them also on threads, the engine's 24 run both in-process and on threads, one
+- `test/`: 57 tests (8 for prepared calls, 7 for the soft run and the
+  commit of a list, 6 for a commit in one transaction, 4 for the tool facade
+  with a client that declares nothing), 45 of them also on threads, the engine's 24 run both in-process and on threads, one
   per rule a reader is likely to doubt (a budget cannot
   be caught, cost is never overshot, a call in flight at the limit is
   `unknown`, an execution never runs twice).

@@ -30,9 +30,19 @@ export interface Committed {
   result?: ToolResult
 }
 
+/**
+ * A server's own transaction: runs `work`, makes everything done through `tx` permanent if it
+ * returns, and undoes all of it if it throws. With one, a list commits all or nothing.
+ */
+export type Transaction = <T>(work: (tx: unknown) => Promise<T>) => Promise<T>
+
 export interface CommittedList {
   executionId: string
   hash: string
+  /** True when the list was committed in one transaction: every call applied, or none. */
+  atomic: boolean
+  /** Set when an atomic commit was undone: the call that did not succeed. Then `committed` is empty and nothing is applied. */
+  rolledBack?: { prepared: string; outcome: Outcome; result?: ToolResult }
   /** One entry per call that was made or had been made before, in order. */
   committed: Committed[]
   /** Prepared calls after the one that did not succeed: not made. */
@@ -52,6 +62,8 @@ export class PreparedCalls {
     private readonly executor: Executor,
     /** The tool a caller may call directly, or undefined: the same authorization as `tools/call`. */
     private readonly resolveTool: (name: string, caller: string) => HostTool | undefined,
+    /** The server's transaction, if it has one. Without it a list is checked whole and then made call by call. */
+    private readonly transaction?: Transaction,
   ) {}
 
   private list(executionId: string, caller: string): { prepared: PreparedCall[]; listHash?: string } {
@@ -70,9 +82,9 @@ export class PreparedCalls {
   private key = (caller: string, executionId: string, id: string) => [caller, executionId, id].join('\u0000')
 
   /** The reason this call can no longer be committed as it was prepared, or undefined. */
-  private async stale(call: PreparedCall, tool: HostTool, signal: AbortSignal): Promise<string | undefined> {
+  private async stale(call: PreparedCall, tool: HostTool, signal: AbortSignal, scratch = new Map<string, unknown>(), tx?: unknown): Promise<string | undefined> {
     if (!tool.simulate || call.terms.basis === undefined) return undefined
-    const now = await tool.simulate(call.arguments, signal, new Map())
+    const now = await tool.simulate(call.arguments, signal, scratch, tx)
     if (now.basis !== call.terms.basis) return 'the state it was prepared on has changed'
     return now.result.isError ? 'it would now fail' : undefined
   }
@@ -120,6 +132,7 @@ export class PreparedCalls {
 
     // Nothing is applied unless every call that is still to be made can be made as it was prepared.
     const tools = prepared.map((p) => this.toolOf(p, who.caller))
+    if (this.transaction) return this.commitAtomic(params, prepared, tools, who)
     const staleIds: string[] = []
     for (const [i, p] of prepared.entries()) if (!has(p) && (await this.stale(p, tools[i]!, signal))) staleIds.push(p.id)
     if (staleIds.length) throw new ExecutionRejected('stale', `Nothing was committed: ${staleIds.length} prepared call(s) can no longer be made as prepared.`, { prepared: staleIds })
@@ -129,8 +142,64 @@ export class PreparedCalls {
       const earlier = has(p)
       const c: Committed = earlier ? { ...(await earlier), replayed: true } : { ...(await this.make(params.executionId, p, tools[i]!, who)), replayed: false }
       committed.push(c)
-      if (c.outcome !== 'ok') return { executionId: params.executionId, hash: params.hash, committed, notCommitted: prepared.slice(i + 1).map((x) => x.id) }
+      if (c.outcome !== 'ok') return { executionId: params.executionId, hash: params.hash, atomic: false, committed, notCommitted: prepared.slice(i + 1).map((x) => x.id) }
     }
-    return { executionId: params.executionId, hash: params.hash, committed, notCommitted: [] }
+    return { executionId: params.executionId, hash: params.hash, atomic: false, committed, notCommitted: [] }
+  }
+
+  /**
+   * The list in one transaction. The check of what each call was prepared on and the calls
+   * themselves see the same state, so nothing can change between them; a call that does not
+   * succeed undoes the ones before it. A list that was committed answers the same again.
+   */
+  private readonly lists = new Map<string, Promise<CommittedList>>()
+  private commitAtomic(params: { executionId: string; hash: string }, prepared: PreparedCall[], tools: HostTool[], who: Who): Promise<CommittedList> {
+    const listKey = this.key(who.caller, params.executionId, '')
+    const earlier = this.lists.get(listKey)
+    if (earlier) return earlier.then((l) => ({ ...l, committed: l.committed.map((c) => ({ ...c, replayed: true })) }))
+    if (prepared.some((p) => this.done.has(this.key(who.caller, params.executionId, p.id))))
+      return Promise.reject(new ExecutionRejected('partly_committed', 'Some of these calls were committed one by one: the rest cannot be committed as one transaction.'))
+
+    const signal = who.signal ?? new AbortController().signal
+    const base = { executionId: params.executionId, hash: params.hash, atomic: true }
+    class Undo extends Error {
+      constructor(readonly list: CommittedList) {
+        super('undone')
+      }
+    }
+    const running = this.transaction!(async (tx): Promise<CommittedList> => {
+      const scratch = new Map<string, unknown>()
+      const staleIds: string[] = []
+      for (const [i, p] of prepared.entries()) if (await this.stale(p, tools[i]!, signal, scratch, tx)) staleIds.push(p.id)
+      if (staleIds.length) throw new ExecutionRejected('stale', `Nothing was committed: ${staleIds.length} prepared call(s) can no longer be made as prepared.`, { prepared: staleIds })
+      const committed: Committed[] = []
+      for (const [i, p] of prepared.entries()) {
+        const tool = tools[i]!
+        const at = { executionId: params.executionId, prepared: p.id, hash: p.hash, tool: p.tool, committedAt: new Date().toISOString(), replayed: false }
+        let result: ToolResult
+        let outcome: Outcome = 'ok'
+        try {
+          result = await tool.call(p.arguments, signal, tx)
+          if (result.isError) outcome = 'tool_error'
+        } catch (e) {
+          outcome = 'protocol_error'
+          result = { isError: true, content: [{ type: 'text', text: e instanceof Error ? e.message : String(e) }] }
+        }
+        // Thrown, so that the server's transaction undoes the calls before this one.
+        if (outcome !== 'ok') throw new Undo({ ...base, committed: [], notCommitted: prepared.map((x) => x.id), rolledBack: { prepared: p.id, outcome, result } })
+        committed.push({ ...at, outcome, applied: 'yes', result })
+      }
+      return { ...base, committed, notCommitted: [] }
+    }).catch((e: unknown) => {
+      // Undone or refused: nothing is applied, and the list may be tried again.
+      this.lists.delete(listKey)
+      if (e instanceof Undo) return e.list
+      throw e
+    })
+    this.lists.set(listKey, running)
+    return running.then((l) => {
+      if (!l.rolledBack) for (const c of l.committed) this.done.set(this.key(who.caller, params.executionId, c.prepared), Promise.resolve(c))
+      return l
+    })
   }
 }

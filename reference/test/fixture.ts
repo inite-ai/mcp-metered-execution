@@ -17,11 +17,28 @@ export const SETTINGS: ExecutorSettings = {
 }
 
 /** A small billing server: two reads, a priced write, a destructive tool behind approval. */
-export function billingServer(settings: ExecutorSettings = SETTINGS) {
+export function billingServer(settings: ExecutorSettings = SETTINGS, options: { transactional?: boolean } = {}) {
   // The whole suite runs twice: in-process, and with METERED_ISOLATED=1 on worker threads.
-  const metered = new MeteredExecution(settings, undefined, { isolated: process.env.METERED_ISOLATED === '1' })
+  // A store with transactions, in miniature: what `work` did is kept if it returns and put back if it throws.
+  const transactions: string[] = []
+  const transaction = async <T>(work: (tx: unknown) => Promise<T>): Promise<T> => {
+    const before = { balances: structuredClone(balances), archived: [...archived] }
+    try {
+      const out = await work('tx')
+      transactions.push('commit')
+      return out
+    } catch (e) {
+      Object.assign(balances, before.balances)
+      archived.splice(0, archived.length, ...before.archived)
+      transactions.push('rollback')
+      throw e
+    }
+  }
+  const metered = new MeteredExecution(settings, undefined, { isolated: process.env.METERED_ISOLATED === '1', ...(options.transactional ? { transaction } : {}) })
   const newServer = () => metered.attach(new McpServer({ name: 'billing', version: '0.1.0' }))
   const sent: string[] = []
+  const balances: Record<string, { amount: number; version: number }> = { c1: { amount: 100, version: 1 }, c2: { amount: 50, version: 1 }, c3: { amount: 0, version: 1 } }
+  const archived: string[] = []
   const deleted: string[] = []
   const customers = [
     { id: 'c1', name: 'Acme', email: 'ap@acme.test' },
@@ -56,7 +73,6 @@ export function billingServer(settings: ExecutorSettings = SETTINGS) {
   })
   // A tool that can be simulated: a charge against a balance. A simulated charge sees the simulated charges
   // before it in the same execution (scratch), and its basis is the version of the real balance.
-  const balances: Record<string, { amount: number; version: number }> = { c1: { amount: 100, version: 1 }, c2: { amount: 50, version: 1 }, c3: { amount: 0, version: 1 } }
   const charge = { inputSchema: z.object({ customerId: z.string(), amount: z.number().positive() }), annotations: { readOnlyHint: false, destructiveHint: false }, atomic: true }
   const refuse = (s: string) => ({ isError: true, content: text(s) })
   metered.tool(
@@ -82,13 +98,12 @@ export function billingServer(settings: ExecutorSettings = SETTINGS) {
       return { content: text(String(b.amount)), structuredContent: { balance: b.amount } }
     },
   )
-  const archived: string[] = []
   metered.tool('archive', { inputSchema: z.object({ id: z.string() }), annotations: { readOnlyHint: false, destructiveHint: false }, atomic: true }, ({ id }) => {
     if (id === 'bad') return refuse('Cannot archive bad.')
     archived.push(id)
     return { content: text('archived') }
   })
-  return { newServer, metered, executor: metered.executor, sent, deleted, balances, archived }
+  return { newServer, metered, executor: metered.executor, sent, deleted, balances, archived, transactions }
 }
 
 let n = 0
