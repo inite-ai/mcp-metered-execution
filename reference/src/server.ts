@@ -4,8 +4,9 @@
  * tool so that `tools/call` and programs reach the same handler.
  */
 import { McpServer, MissingRequiredClientCapabilityError, ProtocolError, type ServerContext, type ToolAnnotations } from '@modelcontextprotocol/server'
+import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type ToolResult } from './engine.ts'
+import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type RunParams, type ToolResult } from './engine.ts'
 import { IsolatedExecutor } from './isolated.ts'
 import { PreparedCalls } from './prepared.ts'
 import { loadQuickJS } from './quickjs.ts'
@@ -43,6 +44,9 @@ export interface MeteredToolConfig<S extends z.ZodType<Record<string, unknown>>>
   atomic?: boolean
 }
 
+/** The facade's own tool names: a program cannot reach them. */
+const FACADE = ['run_program', 'get_execution', 'commit_prepared']
+
 interface Registered {
   config: MeteredToolConfig<z.ZodType<Record<string, unknown>>>
   handler: (args: never, extra: { signal: AbortSignal }) => ToolResult | Promise<ToolResult>
@@ -72,8 +76,16 @@ export class MeteredExecution {
     this.prepared = new PreparedCalls(this.executor, resolve)
   }
 
-  /** Declares the capability and registers `execution/run`, `execution/get` and every tool on `mcp`. */
-  attach(mcp: McpServer): McpServer {
+  /**
+   * Declares the capability and registers the extension's methods and every tool on `mcp`.
+   *
+   * `facade` also registers the extension as three ordinary tools, for clients that cannot declare
+   * an extension or call a method of their own. There the model writes the whole request, so it is
+   * not given the grant to write: the server fixes it. Read tools may be called; every other tool
+   * may only be prepared. A write then happens through `commit_prepared`, a tool call like any
+   * other, which the host can show and ask about one exact action at a time.
+   */
+  attach(mcp: McpServer, options: { facade?: boolean } = {}): McpServer {
     mcp.server.registerCapabilities({ extensions: { [EXTENSION_ID]: this.executor.capability() } } as never)
 
     const guarded = async <T>(ctx: ServerContext, work: () => T | Promise<T>): Promise<T> => {
@@ -97,6 +109,7 @@ export class MeteredExecution {
     mcp.server.setRequestHandler('execution/commit', { params: CommitParamsSchema }, (params, ctx) =>
       guarded(ctx, async () => ({ resultType: 'complete', ...(await this.prepared.commit(params, { caller: this.callerOf(ctx), signal: ctx.mcpReq.signal })) })),
     )
+    if (options.facade) this.#facade(mcp)
     for (const [name, { config, handler }] of this.#registered)
       mcp.registerTool(
         name,
@@ -104,6 +117,55 @@ export class MeteredExecution {
         (async (args: never, ctx: ServerContext) => handler(args, { signal: ctx.mcpReq.signal })) as never,
       )
     return mcp
+  }
+
+  #facade(mcp: McpServer): void {
+    const answer = async (work: () => unknown): Promise<ToolResult> => {
+      try {
+        const value = await work()
+        return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value }
+      } catch (e) {
+        if (!(e instanceof ExecutionRejected)) throw e
+        const refused = { reason: e.reason, message: e.message, ...e.data }
+        return { isError: true, content: [{ type: 'text', text: JSON.stringify(refused) }], structuredContent: refused }
+      }
+    }
+    const names = () => [...this.#tools.keys()].filter((n) => !FACADE.includes(n))
+    const who = (ctx: ServerContext) => ({ caller: this.callerOf(ctx), signal: ctx.mcpReq.signal })
+    mcp.registerTool(
+      'run_program',
+      {
+        description:
+          'Runs a JavaScript program on the server, next to its tools, and returns the output and a receipt of every call made. ' +
+          'The program is an ES module: `export default async ({ tools, input }) => ...`. `await tools.call(name, args)` calls a read-only tool and resolves to its result ' +
+          '(`structuredContent`, `content`, `isError`). A tool that changes something cannot be called: `await tools.prepare(name, args)` records the exact call and resolves to `{ prepared, hash }`; ' +
+          'nothing changes until `commit_prepared` is called with them. Use it to read many things and compute, without each result passing through the conversation.',
+        inputSchema: z.object({ program: z.string(), input: z.unknown().optional() }) as never,
+        annotations: { readOnlyHint: true },
+      },
+      (async ({ program, input }: { program: string; input?: unknown }, ctx: ServerContext) =>
+        answer(() => {
+          const tools: RunParams['grant']['tools'] = {}
+          for (const n of names()) tools[n] = this.#tools.get(n)!.effect === 'read' ? {} : { prepare: true }
+          return this.executor.run({ executionId: randomUUID(), runtime: 'javascript', program, input, grant: { effects: ['read'], tools }, trace: 'digest' }, who(ctx))
+        })) as never,
+    )
+    mcp.registerTool(
+      'get_execution',
+      { description: 'The state and receipt of an execution started with run_program.', inputSchema: GetParamsSchema as never, annotations: { readOnlyHint: true } },
+      (async ({ executionId }: { executionId: string }, ctx: ServerContext) => answer(() => this.executor.get(executionId, this.callerOf(ctx)))) as never,
+    )
+    mcp.registerTool(
+      'commit_prepared',
+      {
+        description:
+          'Makes one call that a program prepared, exactly as it is in the receipt (`receipt.prepared`: tool, arguments, hash), once. ' +
+          'Repeating it changes nothing and answers what the first call did (`replayed: true`).',
+        inputSchema: CommitParamsSchema as never,
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+      },
+      (async (params: z.infer<typeof CommitParamsSchema>, ctx: ServerContext) => answer(() => this.prepared.commit(params, who(ctx)))) as never,
+    )
   }
 
   /** Defines a tool once: `tools/call` and programs run the same handler, under the class its annotations state. */

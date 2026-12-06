@@ -608,6 +608,10 @@ written by the model, and the point of a grant and a budget is that the model
 does not write them. A method gives the host its own parameters. A server MAY
 also expose a tool facade for clients without the extension; it then runs
 under server defaults and SHOULD return the receipt as `structuredContent`.
+Because the model writes a facade's requests, the facade MUST NOT take a grant
+from them. The reference facade (`run_program`, `get_execution`,
+`commit_prepared`) lets a program call read tools and only prepare the rest, so
+every write is a separate, annotated tool call the host can ask about.
 
 **No search method.** An earlier sketch had `execution/search` and
 `execution/describe`. They were removed. Discovery has an owner (the
@@ -726,7 +730,8 @@ revision `2026-07-28` through `createMcpHandler`:
 - `src/prepared.ts`: `execution/commit`, over any executor: the stored
   receipt, the caller's own tool, one call per prepared call.
 - `src/client.ts`: the calls a host makes.
-- `test/`: 40 tests (8 of them for prepared calls), the engine's 24 run both in-process and on threads, one
+- `test/`: 44 tests (8 for prepared calls, 4 for the tool facade with a
+  client that declares nothing), the engine's 24 run both in-process and on threads, one
   per rule a reader is likely to doubt (a budget cannot
   be caught, cost is never overshot, a call in flight at the limit is
   `unknown`, an execution never runs twice).
