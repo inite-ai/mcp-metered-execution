@@ -108,6 +108,24 @@ state moved.
 
 Built and tested in the same reference implementation (seven tests).
 
+The same shape runs on a real ledger, without the sandbox. INITE Billing's MCP
+server has two tools for charging credits (inite-ai/inite-billing-service,
+`src/mcp/prepared-charges.ts`, pull request 339, behind a flag that is off by
+default):
+
+- `prepare_charges` runs a list of charges inside a Postgres transaction and
+  rolls it back, so the simulation is the real code path and not a model of
+  it. It returns one hash over the charges and the state of the balances.
+- `commit_charges` takes the same charges and the hash. In one transaction,
+  behind row locks on every balance involved, it recomputes the hash; a
+  balance that moved makes the list stale and nothing is charged; a charge
+  that fails undoes the ones before it; a repeat charges nothing.
+
+Nothing is stored between the two calls: the hash proves that the charges
+and the balances are the ones that were tried. Tested against Postgres,
+including the same list committed eight times at once (charged once) and
+lists over the same customers in opposite orders (no deadlock).
+
 ## What is not solved
 
 - All-or-nothing holds only as far as the server's own transaction reaches.

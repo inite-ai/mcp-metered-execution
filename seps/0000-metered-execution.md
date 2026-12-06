@@ -561,6 +561,14 @@ A server says in its settings what a commit of a list is: `"commit":
   the check and a call the state can still change, and then the tool's own
   refusal is the last line. The result has `atomic: false`.
 
+A simulation need not be a second implementation of the tool. A server
+whose effects are all inside one database can run the real call in a
+transaction and roll it back, and can keep no state between the soft run and
+the commit: the caller sends the calls again and the hash, recomputed under
+the locks, proves they are the same calls on the same state. INITE Billing
+does this for credit charges (`prepare_charges`, `commit_charges`; pull
+request 339 of inite-ai/inite-billing-service).
+
 Atomic covers what the server's transaction covers. An effect outside it (a
 message sent, a payment at another provider) is not undone by a rollback, so
 a tool with such an effect MUST NOT be committed as part of an atomic list
