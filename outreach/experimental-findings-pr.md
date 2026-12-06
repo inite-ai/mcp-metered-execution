@@ -4,10 +4,10 @@
 
 ## Server-side code mode with a grant, a budget and a receipt
 
-Contributed by Mikhail Savchenko ([@mikefluff](https://github.com/mikefluff)). Prepared with AI assistance.
+Contributed by Mikhail Savchenko ([@Mikefluff](https://github.com/Mikefluff)). Prepared with AI assistance (Claude); reviewed and run by the author.
 Source, reference implementation and every eval episode: https://github.com/inite-ai/mcp-metered-execution
 
-**Approach.** [Code Mode](approaches.md), with the program run by the MCP server. An unofficial extension (SEP-2133), `ai.inite/metered-execution`, adds `execution/run` and `execution/get`. The host sends the program with a grant (tools, call counts, effect classes) and a budget (wall time, tool calls, output bytes, memory, cost); the server returns the output and a receipt listing every nested call and the usage against each limit. Two implementations: TypeScript (QuickJS compiled to WebAssembly, one worker thread per program) and Python (QuickJS in a process per program), each on the official SDK and checked against the other in both directions.
+**Approach.** Code mode ([discussion #5](https://github.com/modelcontextprotocol/progressive-disclosure-wg/discussions/5)), with the program run by the MCP server. An unofficial extension (SEP-2133), `ai.inite/metered-execution`, adds `execution/run` and `execution/get`. The host sends the program with a grant (tools, call counts, effect classes) and a budget (wall time, tool calls, output bytes, memory, cost); the server returns the output and a receipt listing every nested call and the usage against each limit. Two implementations: TypeScript (QuickJS compiled to WebAssembly, one worker thread per program) and Python (QuickJS in a process per program), each on the official SDK and checked against the other in both directions.
 
 **Tested on.**
 
@@ -30,7 +30,7 @@ No third-party client was tested: none declares the extension.
 | B | direct | 11 | 34,424 | 5.2 s |
 | B | program | 1 | 2,645 | 1.7 s |
 
-Server A's direct time includes its rate pacing of one address.
+Read the round trips and the context for server A, not its time: its direct time includes the server's rate pacing of one address. A rerun on 2026-12-06 gave the same round trips and context (10,049 and 1,851 chars) with a direct time of 2.8 s and a program time of 0.6 s.
 
 **Model-driven comparison** (12 tasks, 6 read-only tools among 40 unrelated ones, 3 repetitions, Claude Opus 5.5, mean per task):
 
@@ -53,6 +53,8 @@ Server A's direct time includes its rate pacing of one address.
 - A limit enforced inside the interpreter is not a hard limit: a loop of native string searches ran 6.2 s under a 300 ms budget. A second enforcer outside the interpreter was needed.
 - Approval given in the grant did not fit a server that binds a confirmation to one prepared request. That server offers programs read tools only.
 - One fixed maximum price per tool was too coarse: prices depend on arguments, and one read could buy data upstream outside its price. That call is refused inside programs.
+
+**To reproduce.** Server A takes no sign-in: `npx tsx examples/atlas-live.ts` in `reference/` of the repository above runs the scripted comparison against it. The model-driven comparison is `bench/` there, with every episode in `bench/results/`; a full run costs about 8 USD.
 
 **Untested.**
 
