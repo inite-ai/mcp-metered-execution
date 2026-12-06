@@ -1,0 +1,198 @@
+{
+ "row": {
+  "arm": "hybrid",
+  "task": "t01_plan_and_mrr",
+  "kind": "lookup",
+  "rep": 0,
+  "template": 1,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 0,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4520,
+  "inputTokens": 8,
+  "cacheReadTokens": 4514,
+  "cacheWriteTokens": 3521,
+  "outputTokens": 246,
+  "costUsd": 0.0006090650000000001,
+  "modelMs": 3227,
+  "directCalls": 1,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 2,
+  "toolResultChars": 364
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "I need two facts about customer C-0042: which plan they are subscribed to and their monthly recurring revenue. Answer with keys \"plan\" and \"mrr\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01FoMpYc3BypStMUjTP3ZnAt",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "customer subscription plan monthly recurring revenue"
+     }
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01FLKg96v3JoimgPbSFzfxpx",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "get customer by id"
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01FoMpYc3BypStMUjTP3ZnAt",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01FLKg96v3JoimgPbSFzfxpx",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RD33X5mUmUcKEALLLuokaE",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0042"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RD33X5mUmUcKEALLLuokaE",
+     "content": "{\"id\":\"C-0042\",\"name\":\"Olur Media\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":1775,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-12-16\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0042 (Olur Media) is on the **growth** plan with a monthly recurring revenue of **$1,775**.\n\n```json\n{\"plan\": \"growth\", \"mrr\": 1775}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2071,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3330,
+    "cache_read_input_tokens": 1184,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 3330,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 177,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 1156,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 191,
+    "cache_read_input_tokens": 3330,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 191,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 69,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "plan": "growth",
+  "mrr": 1775
+ },
+ "prompt": "I need two facts about customer C-0042: which plan they are subscribed to and their monthly recurring revenue. Answer with keys \"plan\" and \"mrr\"."
+}

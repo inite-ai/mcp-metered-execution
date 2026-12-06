@@ -1,0 +1,229 @@
+{
+ "row": {
+  "arm": "hybrid",
+  "task": "t03_open_tickets",
+  "kind": "lookup",
+  "rep": 0,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 0,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 5821,
+  "inputTokens": 8,
+  "cacheReadTokens": 5815,
+  "cacheWriteTokens": 4887,
+  "outputTokens": 330,
+  "costUsd": 0.0008348250000000001,
+  "modelMs": 3504,
+  "directCalls": 1,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 2,
+  "toolResultChars": 304
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Customer C-0001: how many of their support tickets have not been closed or resolved yet, that is, have status open? Answer with key \"count\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01FjaXNyS5o6CaB99qJEoJeZ",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "support tickets by customer",
+      "limit": 10
+     }
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01JHZnPmQcZJneXtZkfeKY8x",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "list tickets customer status open",
+      "limit": 10
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01FjaXNyS5o6CaB99qJEoJeZ",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "tool_search_tool_bm25"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01JHZnPmQcZJneXtZkfeKY8x",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "mail_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "calendar_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "deploy_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "hr_list"
+       }
+      ]
+     }
+    },
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSsQUKEAgUGAI4AUIIdGhpbmtpbmcSDHJrbNsH/TOc3SczRBoMI1K3TFwwZETNF48sIjByDSNRtaObQmKZfoT9iY4gUAy2ABUyc5jAWDqzKPuOp0thCTbYzsyZs55WSDQd4FAqzgTIF/bmz3YITcEi4e0DCKdRhoWeqDQqojhSfGHO/p2aEFw4u0kj0HPaER5QM/DFpw+QztCU8y7bQyYVaUoZe8t0SJFMAZ3vVA9aDBq0lYyrnVKObMguJjgALh43HgPkwQY5D8eeWsRFfImpS3AKsSRGHxFVj7qx50hdH5+YXQoRfwSjOASL+wugSRHIDApjc7axDV08L/pegNAKNfqzDIRdUkefeOtHiQmzzcAbzxieT5QXou7173DP0upSkywplFfGZKFAj8d5NeETJxNphtJhqfpagCfY2/1Tm2gWJ8WvK/pXoSbbQVWZ08RyKN5uXSCa7L0cYhVuYUIgJL4X4wO6ClJKkPcit6q22dQ6/lH7f2WQcGTm7fFXelaPuk8NOnYvlgobcKSYYoMuWZef7L35hXd/0+eD41zaJuGnGBdro/rBtuoWUqNxdhSfNhax9pZ5biZoPTQzBpshQKgp7Wk5LvGt6Aa2WCI82dHhh7ihzRjwkT59cCb4WH4mTJAAUjSTRaaY1Tj/kKY6Ov+1Fi+bWaaT69XJkMZ9o4g5EhnAnuzqBL9NgrkQ6WcLKudqamZ5+Ppr7ykM/1/1DyTXLVDyLIIK7uLqo/grdQUUf1RbtTwYCo4IGKI+fv5KHfAPXVIwFMn8w2DBIU/ytn16LtLTAIWPM9K9BmdWY3rvuTMijVIJwGeWR5OhjEVZ04q9AJ50krCtlkX2qoZIQDXlb0GIn1PdAbrtjuNmHtYC4CAZNEUqUR/eKBkJTgrdh05nFCP+gaASvQon48KHSQp6vxgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013GHPj8NUJy4cqkReyiYKY9",
+     "name": "list_tickets",
+     "input": {
+      "customerId": "C-0001",
+      "status": "open"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013GHPj8NUJy4cqkReyiYKY9",
+     "content": "{\"tickets\":[{\"id\":\"T-0002\",\"customerId\":\"C-0001\",\"subject\":\"Something we noticed\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-10-02\"},{\"id\":\"T-0004\",\"customerId\":\"C-0001\",\"subject\":\"Need help with this\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-09-15\"}],\"nextCursor\":null,\"total\":2}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0001 has 2 support tickets with status open (T-0002 and T-0004). The filtered list returned no further pages.\n\n```json\n{\"count\": 2}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2326,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 4639,
+    "cache_read_input_tokens": 1176,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 4639,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 272,
+    "output_tokens_details": {
+     "thinking_tokens": 32
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 1178,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 248,
+    "cache_read_input_tokens": 4639,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 248,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 58,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "count": 2
+ },
+ "prompt": "Customer C-0001: how many of their support tickets have not been closed or resolved yet, that is, have status open? Answer with key \"count\"."
+}

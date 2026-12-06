@@ -1,0 +1,130 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t02_invoice_due",
+  "kind": "lookup",
+  "rep": 0,
+  "template": 1,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 38,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4036,
+  "inputTokens": 6,
+  "cacheReadTokens": 4032,
+  "cacheWriteTokens": 4415,
+  "outputTokens": 172,
+  "costUsd": 0.0006787949999999999,
+  "modelMs": 2027,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 1,
+  "searches": 0,
+  "toolResultChars": 488
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "For invoice INV-00311, give me its due date and its current status. Answer with keys \"dueDate\" (YYYY-MM-DD) and \"status\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_015x89X9WB4T5grskMji5trw",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => { const r = await tools.call('get_invoice', { id: 'INV-00311' }); return r.structuredContent ?? r; };"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015x89X9WB4T5grskMji5trw",
+     "content": "{\"status\":\"completed\",\"output\":{\"id\":\"INV-00311\",\"customerId\":\"C-0064\",\"amount\":11371,\"status\":\"paid\",\"dueDate\":\"2026-01-08\",\"paidDate\":\"2026-01-29\",\"lineItems\":[{\"sku\":\"SSO\",\"qty\":18,\"unitPrice\":149},{\"sku\":\"SEAT\",\"qty\":11,\"unitPrice\":347},{\"sku\":\"API-1M\",\"qty\":9,\"unitPrice\":106},{\"sku\":\"API-1M\",\"qty\":7,\"unitPrice\":101},{\"sku\":\"STORAGE-100\",\"qty\":15,\"unitPrice\":77},{\"sku\":\"SEAT\",\"qty\":8,\"unitPrice\":257}]},\"usage\":{\"wallTimeMs\":36,\"toolCalls\":1,\"outputBytes\":378,\"memoryBytes\":93454}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Invoice INV-00311 has a due date of 2026-01-08 and its status is paid (paid on 2026-01-29).\n\n```json\n{\"dueDate\": \"2026-01-08\", \"status\": \"paid\"}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1135,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 4032,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 4032,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 100,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => { const r = await tools.call('get_invoice', { id: 'INV-00311' }); return r.structuredContent ?? r; };",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 36,
+    "toolCalls": 1,
+    "outputBytes": 378,
+    "memoryBytes": 93454
+   }
+  },
+  {
+   "ms": 892,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 383,
+    "cache_read_input_tokens": 4032,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 383,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 72,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "dueDate": "2026-01-08",
+  "status": "paid"
+ },
+ "prompt": "For invoice INV-00311, give me its due date and its current status. Answer with keys \"dueDate\" (YYYY-MM-DD) and \"status\"."
+}

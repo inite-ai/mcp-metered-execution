@@ -1,0 +1,197 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t11_mrr_by_segment",
+  "kind": "fanout",
+  "rep": 2,
+  "template": 1,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 23,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 3,
+  "firstPromptTokens": 4033,
+  "inputTokens": 8,
+  "cacheReadTokens": 12809,
+  "cacheWriteTokens": 970,
+  "outputTokens": 833,
+  "costUsd": 0.00066664,
+  "modelMs": 5080,
+  "directCalls": 0,
+  "programs": 2,
+  "programFailures": 0,
+  "nestedCalls": 127,
+  "searches": 0,
+  "toolResultChars": 414
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Sum the MRR of all customers separately for each segment. Answer with keys \"smb\", \"mid\" and \"enterprise\" (whole USD)."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS9wcKEAgUGAI4AUIIdGhpbmtpbmcSDFj82XBdGx9E0sP1AhoMizExsk4Hg6bDL+j0IjC4QANlpc1ZvlWivylzSegEMGAEt1e6tF432ewoGPcy4sdJdvYe77QhKvuoMifeS44qlAfbiSwAHZGnudyzqADwz8HthqN1nurxIVFUJ/5i/m0UNMN9hBeXtH2cKnqGzWxzYYmzI5XUuScnp6OOIQ7uV8j3ELVhtZezv8FHaFocwtDlD7pJj/nZMSgugz+CRDQGt/pPAa7Uc4D/GAH4rNEuQq880RizJIeckL99Fr8UO4mn9ZEmux0IkY7Itf7pz0Zsk7U/PEWWrwBfTbM4qhTRogwrypCbKRsxmEV+HWnpRy65SigVBVOMaYIrWXmdzBTiq9rX7tvG62upW/YaTXxRMtDqNn7nN87tKFqTn6udHudWQ5u7IJpRRlRSlxSuT3wW69Gcw/GLKCaU43lCXN0sBrZvmq9XpsLoGoqP6AFG5VhrAMxVGTgbkmvDXZ0qk+ZGasdFoySs1k7LHC+r/TFAFhhG/gXpmitCcYvHydNNjacNC9uvJMgjhIP6UtSHL0aE+x3q+HqCNCvqT0KTAlftzl1ALaU0SgKasZiCTa4K2Hmtt5rvywb6O83KsWx41FScB8MUdt++mRmVT20w0VCSnVbSO3CSSXgp9N+svfSlmzHryLl8Dc19mbC+br9W+QN76oQ81Ib6fMH1z0r4DbzqbmsMowYyBSO4YSmq1TUBS9tDQFuuO3qWQgz9IlssFnvhHpC+clajXPNupV8fSV38M+C+bYaViW4+p3eAnhMF91eFoq46K6adyavsDdgHvlCFmRj1sf8VrZ8beHwJcvjKDkD20yFUgyyCjGb59EAd7sY1vU5aiB/GikzzV3lHayruLtTAjn0koOq5ruBXd3sYELPzmSIxQA141gzXt2OslZRdsBfk9cHRl4+u0KVsERN7u7xYoRRNp3GVJNTFKps8OIjBI6CkxZuzToPmcpXQ3EmEuNKFj61pD02H41nG765mjzQUEHQSjUn3VV2IOvFh3H9Sp5LFOwwcpJZ35U275MPtFsd0I+louJ8f9pEhxDtGkH9cz1vktO7Q8rlBfq5XGJa8Sx93PSAA4rWCs2iiQzEfeen0WMpv5ou7gQOC1pYvVBHWd8KIpooJ+7ff8R011kcnRXt3Pt5nZ3sBWa/vBWR0Q0h0hydIf0MCnF7cFJ5p0CpUDP3oAyj3kNhUaALnt3BGXXGVk3ftqogriPzDiIcFvSMMwB1O2dOPHQlt3Aq55UNzY6TDIyrNwp1RAbV/g/jBljaiFxaCDua8u8Q42OdBiSRA4wHECHyPWSvi7L0pzi0MGTCZGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NSyhwAWkqS61XMJLACznbX",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const segs = ['smb', 'mid', 'enterprise'];\n  const out = {};\n  for (const seg of segs) {\n    let cursor = undefined;\n    const ids = [];\n    do {\n      const r = await tools.call('list_customers', cursor ? { segment: seg, cursor } : { segment: seg });\n      if (r.isError) return { error: seg, r };\n      for (const c of r.structuredContent.customers) ids.push(c.id);\n      cursor = r.structuredContent.nextCursor;\n    } while (cursor);\n    const details = await Promise.all(ids.map(id => tools.call('get_customer', { id })));\n    let sum = 0, mismatch = [], missing = 0;\n    for (const d of details) {\n      if (d.isError) { missing++; continue; }\n      const c = d.structuredContent;\n      if (c.segment !== seg) mismatch.push(c.id);\n      sum += Number(c.mrr) || 0;\n    }\n    out[seg] = { count: ids.length, sum, missing, mismatch };\n  }\n  return out;\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NSyhwAWkqS61XMJLACznbX",
+     "content": "{\"status\":\"completed\",\"output\":{\"smb\":{\"count\":73,\"sum\":34968,\"missing\":0,\"mismatch\":[]},\"mid\":{\"count\":37,\"sum\":90188,\"missing\":0,\"mismatch\":[]},\"enterprise\":{\"count\":10,\"sum\":104350,\"missing\":0,\"mismatch\":[]}},\"usage\":{\"wallTimeMs\":20,\"toolCalls\":126,\"outputBytes\":180,\"memoryBytes\":179320}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSuwcKEAgUGAI4AUIIdGhpbmtpbmcSDLUx7QhSUl1tA7Bb8xoMXxnchQ4IyR8EWbKvIjB1S4plLXKQmzOdbZXorKVNvEIuC+ayNaoBt2UCwqOooQvSHnolt7Uc80RUq8eEMmcq2AaFOujmzkU4ZmMlVLbEt00lIx0CcukrcDzoM2BdG3G3s6du5WxDWCdTYQR5oLjrcTaUBTrt6lIm8HtVBJLtKXpvtbBknF0ibMt0GrpQ37SF0XkEhB+tvfF4L4eSiozif3ZchW6fdWIZOg0XXRC/Xb6rO5rD29LqnzATOMR0w4e1J0e/dVuv2FD041vFupKbzVb6GsIE5ir/dGyEIedhV5xokDi9ex3STAGGYxhhFtRw8cA5eFPDEeTQFMtNCGXX6dYpcgpQR+aE9+DOv3Os55evUEV6042iLdLZDbyJ+08uz15sClc38jDHY8vKsii8WW2H90GNgiUI4b2HQ4LaaX7BKDzkErKjV+rQ3A87sZNMSjqKO9dcqnx3caqMaHhTQiaAyTEoubV8DIBuKtn5Ei6dTV2ulC/cagSC0eP15qEancdSzSCQFeFUnEm8fxzq4EHUqL3ZMl0Vg6Ppsgoz5W0O5QZAw1jh9gaidVh48D2qMR3QYKSZo62DRP11ycwCOwWAMiBuczutzCMBACgQZaac6Uv4C9sSC4enlY1N2wIKNtxqCWMJKhRxjwumuqBEY6YqvXqJO6OGPRRrG+gP41Z/8yc6cReNE+2X5rxPv8+0YRj2Yz31Z9rQeKbyJF/smSLM77udUFXhfHmkBYDT13kpF1dF6pbUIrI3kfQYdFmxoxty2x4pj3m1mrCM0rFAng8qOE3DQTRRmiKIf9wKXUaoHdkIsnuH7L8vO8IeqPsGpwbYWVbjqFgQBah7AmRtmzobe70R8ojwDDzFYqPpzsujTd9pvBimbd+a/pewyaygdeR6p88nACwok2xcfgXwjlBHSsmwFHDCU1YL7Hcm8162i0GURb22Z7Zf+qoWqCiOOkOwCrCTMCwrI29osLguJxSeGlywT0zTBMHPZFVgmBLQqKF1+161r8rsExKhssEavfBj26ekmC7rqxTXLsy8rrQ25r+8DYvgYSIqPDtLlhcFdx0m4BihzxeBH6uLAa1d00REWLnyLBty+RPN+k13+o4iX/KcnJCakXZGcbJVMqINIHwFzWWQBBryh9zEYI3Az0E8LPXgjFXW7sTiJf+/P7D4qXrc4k5dZUcHAQ1MnioCMAayikYZ/lqO3YfX4yH/aBDBBlHC+ptrGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018fjLMTxPngdBYucbnHqvLR",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const r = await tools.call('list_customers', {});\n  return { total: r.structuredContent.total };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018fjLMTxPngdBYucbnHqvLR",
+     "content": "{\"status\":\"completed\",\"output\":{\"total\":120},\"usage\":{\"wallTimeMs\":2,\"toolCalls\":1,\"outputBytes\":13,\"memoryBytes\":93429}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Summed MRR by segment, covering all 120 customers (73 SMB, 37 mid, 10 enterprise). The per-segment totals reconcile with the overall customer count.\n\n```json\n{\"smb\": 34968, \"mid\": 90188, \"enterprise\": 104350}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2482,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4029,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 559,
+    "output_tokens_details": {
+     "thinking_tokens": 142
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const segs = ['smb', 'mid', 'enterprise'];\n  const out = {};\n  for (const seg of segs) {\n    let cursor = undefined;\n    const ids = [];\n    do {\n      const r = await tools.call('list_customers', cursor ? { segment: seg, cursor } : { segment: seg });\n      if (r.isError) return { error: seg, r };\n      for (const c of r.structuredContent.customers) ids.push(c.id);\n      cursor = r.structuredContent.nextCursor;\n    } while (cursor);\n    const details = await Promise.all(ids.map(id => tools.call('get_customer', { id })));\n    let sum = 0, mismatch = [], missing = 0;\n    for (const d of details) {\n      if (d.isError) { missing++; continue; }\n      const c = d.structuredContent;\n      if (c.segment !== seg) mismatch.push(c.id);\n      sum += Number(c.mrr) || 0;\n    }\n    out[seg] = { count: ids.length, sum, missing, mismatch };\n  }\n  return out;\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 20,
+    "toolCalls": 126,
+    "outputBytes": 180,
+    "memoryBytes": 179320
+   }
+  },
+  {
+   "ms": 1552,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 722,
+    "cache_read_input_tokens": 4029,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 722,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 181,
+    "output_tokens_details": {
+     "thinking_tokens": 86
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const r = await tools.call('list_customers', {});\n  return { total: r.structuredContent.total };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 1,
+    "outputBytes": 13,
+    "memoryBytes": 93429
+   }
+  },
+  {
+   "ms": 1046,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 248,
+    "cache_read_input_tokens": 4751,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 248,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 93,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "smb": 34968,
+  "mid": 90188,
+  "enterprise": 104350
+ },
+ "prompt": "Sum the MRR of all customers separately for each segment. Answer with keys \"smb\", \"mid\" and \"enterprise\" (whole USD)."
+}

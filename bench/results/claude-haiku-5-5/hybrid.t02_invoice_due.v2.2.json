@@ -1,0 +1,158 @@
+{
+ "row": {
+  "arm": "hybrid",
+  "task": "t02_invoice_due",
+  "kind": "lookup",
+  "rep": 2,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 0,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 3096,
+  "inputTokens": 8,
+  "cacheReadTokens": 5265,
+  "cacheWriteTokens": 0,
+  "outputTokens": 295,
+  "costUsd": 0.00020095,
+  "modelMs": 3013,
+  "directCalls": 1,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 378
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Check invoice INV-00311: by what date must it be paid, and is it paid, open or overdue? Answer with keys \"dueDate\" (YYYY-MM-DD) and \"status\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01G7944k9oVDk7pg4MfBV3hW",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "invoice lookup by invoice number"
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01G7944k9oVDk7pg4MfBV3hW",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "tool_search_tool_bm25"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FYTc34xextLocsZkLqGLra",
+     "name": "get_invoice",
+     "input": {
+      "id": "INV-00311"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FYTc34xextLocsZkLqGLra",
+     "content": "{\"id\":\"INV-00311\",\"customerId\":\"C-0064\",\"amount\":11371,\"status\":\"paid\",\"dueDate\":\"2026-01-08\",\"paidDate\":\"2026-01-29\",\"lineItems\":[{\"sku\":\"SSO\",\"qty\":18,\"unitPrice\":149},{\"sku\":\"SEAT\",\"qty\":11,\"unitPrice\":347},{\"sku\":\"API-1M\",\"qty\":9,\"unitPrice\":106},{\"sku\":\"API-1M\",\"qty\":7,\"unitPrice\":101},{\"sku\":\"STORAGE-100\",\"qty\":15,\"unitPrice\":77},{\"sku\":\"SEAT\",\"qty\":8,\"unitPrice\":257}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQStQYKEAgUGAI4AUIIdGhpbmtpbmcSDPkL8kZaFswwLy8MkhoMYWvUH2WWNPNH1sdjIjDZohpIUD7uo4F3Fx/fuaOnqiE4pCXPbTkMlvHguZQ6zlzM4KEFfcmkXwJL4VLF6EMq0gVZJypjJG+uldLbrc6dIj2Qk74vwpaTKVLw/toeA/Wu1yddme3GYFPnWrWda7WrTVhtEod1KAa7VJeBJrvw1UN/U8h/1CH4oINZUFVRsQRDjiRQSRdULmfkGnyKxVUTcvCHXBDDNhGMCHfdX6jhTZpinR8Tw3+lKtani59tOP5Qp6bamnceX0YGGH0LS1jOMowSqXE1jCi8rWNQMZfo6vyRZ7kT0cKoFtPcKV/rJNvQvJAHzj4fo9gwk+B2ACT8y3XodNPpNOVdeoSy1ipzdYyxZmfRzrRuy+zriLNrom7GGrQbsCMGwykbvGBH7X+PWnTzJ0SyZzZeps0UFmFwl6zZO729CW29dA7zkjDblWA5K/Dv1AZg+DZrHKAMmkjVQ/K+NXQ6HzqBPySIP7OLXnuSkQ/foTo2/ffjMrAcnpuZ+FrHpRTstCxo+BmbD921CNM3QBOD6yIDnBjwJ4Xsz8DmaqisszSvMkYLqxUPsHZo5QD2YIE8SOFRt+MTr7kIqv7TjRn/KzZGmRwF/iDci2D13B5O5fhemDOUhPSyI2cLhKboyVm9KM1sH03bjhhhSN9QHZQ1WMFoiTmWVP/I/lviJHJZxPn6vBTQ+kl3RgvkqiOvXsQ6zaHLPPeqrRbwlbnZSOgLZ0DGVu1wIqxGQEwIMNCdwDK6/XWkWfbqg9YtEexoNbyGL0HbdTPfF+aZAGdd3Zljxuf7Ugp9ZD0AJoElYIqCxo5tniHuOAEILRxAAGjTvoFRJbJI32bz0hCEy3lG60dXrWbWQKzak27q+2xQhKASiCKNaSCPgkYLqQIj6fNSn5+8637HwEgRePddKHZfOsCZITMY2WZCTijeAIAVF+WVAzq1XwCBr9DEN+VEi6jSvvg373UEzCh+dnOh/UTbd4fqDq2wHyVw1qzoZeDUNEE1oPI7ZjJMagBBJfQWZBpwdXf2mgqDm381HfQUNEQwNRgB"
+    },
+    {
+     "type": "text",
+     "text": "Invoice INV-00311 is paid. Its due date was 2026-01-08, and it was paid on 2026-01-29, 21 days after the due date.\n\n```json\n{\n  \"dueDate\": \"2026-01-08\",\n  \"status\": \"paid\"\n}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1725,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3090,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 118,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 1288,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2175,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 177,
+    "output_tokens_details": {
+     "thinking_tokens": 91
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "dueDate": "2026-01-08",
+  "status": "paid"
+ },
+ "prompt": "Check invoice INV-00311: by what date must it be paid, and is it paid, open or overdue? Answer with keys \"dueDate\" (YYYY-MM-DD) and \"status\"."
+}

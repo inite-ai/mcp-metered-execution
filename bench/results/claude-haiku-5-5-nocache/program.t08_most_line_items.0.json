@@ -1,0 +1,135 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t08_most_line_items",
+  "kind": "fanout",
+  "rep": 0,
+  "template": 0,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": false,
+  "toolMs": 2,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4032,
+  "inputTokens": 8536,
+  "cacheReadTokens": 0,
+  "cacheWriteTokens": 0,
+  "outputTokens": 380,
+  "costUsd": 0.0010436,
+  "modelMs": 2336,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 9,
+  "searches": 0,
+  "toolResultChars": 457
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which invoice of customer C-0003 has the most line items, and what is its amount? Answer with keys \"invoiceId\" and \"amount\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_011Kf2Hd6FoFRUUKfTptUk76",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const inv = await tools.call('list_invoices', { customerId: 'C-0003' });\n  if (inv.isError) return { error: inv };\n  const details = [];\n  for (const i of inv.structuredContent.invoices) {\n    const d = await tools.call('get_invoice', { id: i.id });\n    details.push(d.structuredContent);\n  }\n  return details.map(d => ({ id: d.id, amount: d.amount, lines: d.lineItems ? d.lineItems.length : null }));\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011Kf2Hd6FoFRUUKfTptUk76",
+     "content": "{\"status\":\"completed\",\"output\":[{\"id\":\"INV-00011\",\"amount\":6446,\"lines\":2},{\"id\":\"INV-00012\",\"amount\":656,\"lines\":1},{\"id\":\"INV-00013\",\"amount\":26950,\"lines\":5},{\"id\":\"INV-00014\",\"amount\":11580,\"lines\":4},{\"id\":\"INV-00015\",\"amount\":14988,\"lines\":6},{\"id\":\"INV-00016\",\"amount\":5014,\"lines\":4},{\"id\":\"INV-00017\",\"amount\":1616,\"lines\":3},{\"id\":\"INV-00018\",\"amount\":8202,\"lines\":4}],\"usage\":{\"wallTimeMs\":2,\"toolCalls\":9,\"outputBytes\":347,\"memoryBytes\":104957}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSowYKEAgUGAI4AUIIdGhpbmtpbmcSDKw62nCjul041K/INBoMdapR10OkWBzduSlEIjDN+UWJWe5tNa52TLIdLQNnM0dooJYog1eI5hktF7rwR1ZwAPqQNtf9j5lvSOlgu84qwAUYSIdt8cM9eTKCJ2Jw5A2Zvc6UXlJgBKf0Tfx2Ka6VIwfFXEeri/NMb6WYMvjFFh+DQZZgwmQRo+AW2qsDBrYeSptVwpbbSvvHSZL+ixzDYw6SPXR2ofjw+QYQubHsBThpkNICNBMwm0oTr3s4nJ+6vw19f8g7Kqn34baC9isus41QtlvqDdMnZZ02za4HCkEG0FC6dZXpnvOm47dSUi+hVgB6eoPnjUt11SWPMsv9Je2puW+zK+h/0ceukcmu/iG/b2AOJ5Kr9JrLMxnj+yFaCAWU23yzNQn3gvkpK4tMBdUIDIS842KoVofIQEBQU9TRJj6clPWwCG+6D6nbB0DxazAvENan3zVLadRMqG18dr1EbfBjGI+bVedja1roJ7+QGgCSWoOFrYJVih6xLCyRQGUOfbl6FlrbuZqQOja7PFza+USF1mk6WZCcum839K8zxo6l+yQ0dsUx2Ji7xrIHQa+1CzpfWwhglTeyGUurwFEhaIeKa0VEPv752e+28clNdll+lKxXFgkQ7XlTFnWQpkhdJItdy52vSvBUipC0y48myimFb5Z/U4nLLsdJS2VIo/yDXen31hKGTOCVbeZlahsnX4/+q7WuElUCuEinJVjR/7bYmLHnpXwhpMI3WFvBLmPkzN40qK2+R4WkR7N/fgwsSV6MF1vCIUZ3+cAKa66KBtmYrb+ljihEfbQd6nFcMz/3uKxFjNLo3ZhtvkI+egWmrwMglbXSOEvp/qsALyBt7Yq3RFsF4jDo1KLvOb4TrbVlEZfw3kOvIEnXXeaVItUYO4hQsFAKkgukgbFlXNCjiTKkm5wE9sZjPozsTWvJnTMRuxHtREYGLOfDAisst8URuPR6UsJ2IArUq3OHboXAES8cskF7Xveep1LYmYBI0BXXE9OA16Bp1Dx5ZZ473Hk3oEXNaXjp8L8++9Bl8BgB"
+    },
+    {
+     "type": "text",
+     "text": "Customer C-0003 has 8 invoices. INV-00015 has the most line items (6), and its amount is 14,988 USD.\n\n```json\n{\"invoiceId\": \"INV-00015\", \"amount\": 14988}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1134,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4032,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 226,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const inv = await tools.call('list_invoices', { customerId: 'C-0003' });\n  if (inv.isError) return { error: inv };\n  const details = [];\n  for (const i of inv.structuredContent.invoices) {\n    const d = await tools.call('get_invoice', { id: i.id });\n    details.push(d.structuredContent);\n  }\n  return details.map(d => ({ id: d.id, amount: d.amount, lines: d.lineItems ? d.lineItems.length : null }));\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 9,
+    "outputBytes": 347,
+    "memoryBytes": 104957
+   }
+  },
+  {
+   "ms": 1202,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 4504,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 154,
+    "output_tokens_details": {
+     "thinking_tokens": 80
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "invoiceId": "INV-00015",
+  "amount": 14988
+ },
+ "prompt": "Which invoice of customer C-0003 has the most line items, and what is its amount? Answer with keys \"invoiceId\" and \"amount\"."
+}

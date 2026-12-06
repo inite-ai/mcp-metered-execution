@@ -1,0 +1,166 @@
+{
+ "row": {
+  "arm": "search",
+  "task": "t01_plan_and_mrr",
+  "kind": "lookup",
+  "rep": 1,
+  "template": 0,
+  "distractors": 0,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 0,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 2654,
+  "inputTokens": 8,
+  "cacheReadTokens": 3422,
+  "cacheWriteTokens": 1291,
+  "outputTokens": 226,
+  "costUsd": 0.00030939499999999996,
+  "modelMs": 2432,
+  "directCalls": 1,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 364
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "What plan is customer C-0042 on, and what is its MRR? Answer with keys \"plan\" and \"mrr\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSvwUKEAgUGAI4AUIIdGhpbmtpbmcSDBt2+d4YNJfs89NSPBoM5P+rZ3kNzoFcWD1yIjCs7VrrLoUExy9UvXcdYLyu7YqnOIi0QESiD0iZErQ06Md7ZmYw6DzrsddycYgoFR0q3AQYd76w9x7V9ceCty4UucrYNI/HAnNtHKJaGKjPuy3KkWLhq1gHGR6xM2048pc3PErDtWXDAlGd3Aq0PSG64u+7uw8IM/y8/bs9UopGNJ57eI+rxfvd7EMsT04zaMBLlIn5FkUTh4N7zPpsJRdWDUW5dcScfKOzzI4LcqKapG9OyhMcar7binH8uaKOArjns21+Q0BtoS9IBkix4GhKU+yimUT55YaLCXo10prs9tFKtvUQIyUUdOUWO4Hrn7br09MQgSieQyF+bLxgIt8Rvk0AlgslBg93YNIsD9lWqCl0/3KqQBpk7sgKihHfcM4/5DuOlsGq+N+jcwNlfbx3wUzxoUcmrJrq/WxdId6ACzKQGQlhxqsC1/HKsyFtAwD7ktgs8eFH3vimaE7DOh5c+K9v0mgnSbMzZr5WV4EOfClBAVJ4U6yNR7VO1siI469DNwC1m5a7xyfHdNeP3NOODriwQC0aMIFvTY0A3iPaWxoLu0IDM3QZUXBxj02KpYj/CiX+5KOql5qLMpZ5eNxFTb3W/43n+XNxanxXafiIu0Isp04+Cf3COdC1Uej2jJRCBoV8yaSaYfbARgY9aj4r/BKduSKQ6w0VNFjdEpr0AHx2JCRnvr6CBWQzQ2/P2qvtDsIS/qUtwZsF1623nY18Jy48D7r3wD6IkBQWLqgV039Y6c1FynrfERm002K0m1Cek7eHcrWEBNhBE9tnlVK0QE7nyHZ6c9kNL2fwV1XTpuEYLuTsogFXqigp/g1HYn6uQwlq2BtDMCNTQ0qumu/7J21jtIlPLSFycslx/+N7GAE="
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01HWPN88ST2VZ8e7w7fRR3CF",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "customer plan MRR lookup by customer ID"
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01HWPN88ST2VZ8e7w7fRR3CF",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JMTKiubTV7cu1NbVvDHjdc",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0042"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JMTKiubTV7cu1NbVvDHjdc",
+     "content": "{\"id\":\"C-0042\",\"name\":\"Olur Media\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":1775,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-12-16\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0042 (Olur Media) is on the **growth** plan with an MRR of **$1,775**.\n\n```json\n{\"plan\": \"growth\", \"mrr\": 1775}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1572,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1100,
+    "cache_read_input_tokens": 1548,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1100,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 163,
+    "output_tokens_details": {
+     "thinking_tokens": 42
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 860,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 191,
+    "cache_read_input_tokens": 1874,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 191,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 63,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "plan": "growth",
+  "mrr": 1775
+ },
+ "prompt": "What plan is customer C-0042 on, and what is its MRR? Answer with keys \"plan\" and \"mrr\"."
+}

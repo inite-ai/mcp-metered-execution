@@ -1,0 +1,140 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t08_most_line_items",
+  "kind": "fanout",
+  "rep": 1,
+  "template": 0,
+  "distractors": 0,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 5,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 1410,
+  "inputTokens": 6,
+  "cacheReadTokens": 2812,
+  "cacheWriteTokens": 755,
+  "outputTokens": 513,
+  "costUsd": 0.00037959500000000004,
+  "modelMs": 3429,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 9,
+  "searches": 0,
+  "toolResultChars": 697
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which invoice of customer C-0003 has the most line items, and what is its amount? Answer with keys \"invoiceId\" and \"amount\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSpgcKEAgUGAI4AUIIdGhpbmtpbmcSDMAdgLRhHQORoypDEBoMedHke4U7SojgCsTZIjBTdWtAzbGsyZuq1Q4VJQ1EX2Q6VLyh/i8z/Z4BfN1fRKhkwxuIOqv9vqJzWMLc37sqwwafLydpjCFUii35qcCz47yzaLLM0kf/vvzwNmWbUmDxiQZAumcl8MCNSQJUXwR6zuSi7bDE2lWo+Zjp8nDk0BBWnxxC1hK+IRXL4eHsOec7H30ACBvqglJuPpIsjr2r9Dv2zjdLUq6438GfzC5bg4iIM5mxxhh7TFuFEt2v15MtDkPd+vRKEoikEkw70fzbc8JxeBsI5wbqLWMwTBL6IKhKmLdRYqoa1xMxXhAaAaOSfoLLiU7eI8b0Bmbc9WBQTjFijRIzoTJeaQCrtUUmX/dLpgZcsChmCgKqS5Tv06VzjMlMiHnO4Vuo23gDNTLknlxVlqMNrINTV7ALlcHe+rYnpYD9is34RD61SRcx//L56WLCbBXz8EP2gLQ/eB6FCQnRIB+iSnaOjU0tftPpuyQ7xFfPo5rwVqf37fHin0ysVfLW6rsTVqHAryagGBPzCKdvwpDaTMkOLE9WzvzvXdjvFr/9e8z7Sv+4k3mK7/YmFjdsi65tXTnjYRZuOEeySdDt9AuBakix6gRO4JXqZA4fnJZ779I7vKrIyXfLTsq/PJKoEhRRn6M/lDv1+bb11nbDviEAyZkUb1ap7JO1nfUBfwUfOY3OF+bZacKuxeztCVhjJkvha7qF73nXHrZ+4Q77iM9VkpK3/CuU0iywl2aLof+VmVmkeBXcnai/dkEyhZXJNrcuZjgWTWIk/rB/g9dfEpP4xSxIaIjG8kXMLEuRu+FHaXCyH8fxiyeu0brbPcaSn654mh7T4CKaJBUI8sBURXFIk3X6yScZIWVxvNFXFCKfxPOZT0w8Z8jY9IEaFdR9q01EU6tPS0BVRq//89I4rEcD6Z9IMxEmud4BfK/vnQuztEySx1z/OMtk6LdjzdseruKrfotQ+cwyKeojfax/72vXaeEYKgi1jYw6GoxBWd0KAQijD7qmEX/G1QqCwXe1JubBkeb08tbvrR8BieUGcBwWAS6+qD5UgdE9p1DpN6mWGJ1UskjTf+iLp4ViB/zInrZn7lCzJZD4P2eh2lXGxxvv+MzPct5pt8OA8fmVfgDynz/s3nhK/Xe+As9Z/lfvN1Iso2BV2krENmNSu8dNPFAZwGX92OG19eMDC4IUHujcGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KRYTFUXtnzLB2uyuACmzwC",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const list = await tools.call('list_invoices', { customerId: 'C-0003' });\n  if (list.isError) return { error: list };\n  const invoices = list.structuredContent.invoices;\n  const details = await Promise.all(invoices.map(inv => tools.call('get_invoice', { id: inv.id })));\n  return details.map((d, i) => ({\n    id: invoices[i].id,\n    amount: d.structuredContent ? d.structuredContent.amount : null,\n    customerId: d.structuredContent ? d.structuredContent.customerId : null,\n    lineItemCount: d.structuredContent ? d.structuredContent.lineItems.length : null\n  }));\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KRYTFUXtnzLB2uyuACmzwC",
+     "content": "{\"status\":\"completed\",\"output\":[{\"id\":\"INV-00011\",\"amount\":6446,\"customerId\":\"C-0003\",\"lineItemCount\":2},{\"id\":\"INV-00012\",\"amount\":656,\"customerId\":\"C-0003\",\"lineItemCount\":1},{\"id\":\"INV-00013\",\"amount\":26950,\"customerId\":\"C-0003\",\"lineItemCount\":5},{\"id\":\"INV-00014\",\"amount\":11580,\"customerId\":\"C-0003\",\"lineItemCount\":4},{\"id\":\"INV-00015\",\"amount\":14988,\"customerId\":\"C-0003\",\"lineItemCount\":6},{\"id\":\"INV-00016\",\"amount\":5014,\"customerId\":\"C-0003\",\"lineItemCount\":4},{\"id\":\"INV-00017\",\"amount\":1616,\"customerId\":\"C-0003\",\"lineItemCount\":3},{\"id\":\"INV-00018\",\"amount\":8202,\"customerId\":\"C-0003\",\"lineItemCount\":4}],\"usage\":{\"wallTimeMs\":5,\"toolCalls\":9,\"outputBytes\":587,\"memoryBytes\":102859}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSkgYKEAgUGAI4AUIIdGhpbmtpbmcSDJiXdSc+O8/G8Ng6fhoMPyjhcBSvVRBZ4bt5IjAqUd9clcPIrY7kRL04jxUKocS6FKN3wJZjlsCYn9d/Z2700nd5ecYXeZoQPYotikMqrwU7wUoMtF/nA3czuDDnkTnDNlAa09zq8J8j112ZVaijkAF+StaQ+it5eixqxbpShp65j5yilVuXu0Hv/iRhmLyz/TJbww8K3KS/IvHToAndv161KM5ZwC/Pz/IfJLGwP8XOXj+MCB0AT1H5FELq3V8hzXSNdtrkS/9t82sXqKtH9ZkFDrJ93LIzUL68VGOVAfI8+KEy6ioJD4nDHlHE1rc90qRSa+v/qxM9OJzpIGfjy2KH3Fgt1AnVr7iV8nZoE5zoEozh763rQBuesuQ6yhnlkOdrTPCHvI8qdnU8peX9XNxsKzFQXQag+x0QoiqSy+RV6VcQp5idNdI0OS1pdROK4MO2D8UKoFlDAvGvX9o2Y2/XfTKVyYsANWLzyWLB0tMfP5eJQEy6z7swMjS+/7FRVDzUWmMNeTfiy5OuStQeio6/uavGnsBYcitQrytLjIFPN4K7KTLIpqB61aSDh5fs6ZTSRd+5uKTyB/ci2bbKoYb1Bg6VALRu/SWmP20XME7GjwRNK1mJnuvYpTZcHsAA+giEbFEcvI0TKrIBAuF12B2n4YFuBPTtvUlpmkx5pnNXCeuyIlhMq1lZPRMPm+HVAiVdUpm5fPmzr1Fx3FJST99OHEuER4qNXrgTwv2Zo2j7K6kTq+5BY6oSMmQszLAm1AFhRJy1rdA3ip5NXHqQEQm/msfsOQ7ztArSf7mPGG3iNHx3ImBDtPFb4GPlHn1iyViDtIOMyolTXEEBtT5BIPg+5z9nH2gsABm1zqqlvgJ+h3gJSRyNf/9ns4QyrJif5Eqc4Rx+1ZfSMjRjnT32vUvYIgP11AmOVYE3st0JvLqXPoFg02EWiaOAk1AcEpPnQTkMg2lFmSVC7bI0cDHrc4Z96d/d5ml3Z0CSMHpXTwMDKMFfy58bshWaosOpKloYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "Customer C-0003 has eight invoices. INV-00015 has the most line items (6), and its amount is $14,988.\n\n```json\n{\"invoiceId\": \"INV-00015\", \"amount\": 14988}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2202,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1406,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 395,
+    "output_tokens_details": {
+     "thinking_tokens": 109
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const list = await tools.call('list_invoices', { customerId: 'C-0003' });\n  if (list.isError) return { error: list };\n  const invoices = list.structuredContent.invoices;\n  const details = await Promise.all(invoices.map(inv => tools.call('get_invoice', { id: inv.id })));\n  return details.map((d, i) => ({\n    id: invoices[i].id,\n    amount: d.structuredContent ? d.structuredContent.amount : null,\n    customerId: d.structuredContent ? d.structuredContent.customerId : null,\n    lineItemCount: d.structuredContent ? d.structuredContent.lineItems.length : null\n  }));\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 5,
+    "toolCalls": 9,
+    "outputBytes": 587,
+    "memoryBytes": 102859
+   }
+  },
+  {
+   "ms": 1227,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 755,
+    "cache_read_input_tokens": 1406,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 755,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 118,
+    "output_tokens_details": {
+     "thinking_tokens": 48
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "invoiceId": "INV-00015",
+  "amount": 14988
+ },
+ "prompt": "Which invoice of customer C-0003 has the most line items, and what is its amount? Answer with keys \"invoiceId\" and \"amount\"."
+}

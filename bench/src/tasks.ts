@@ -13,6 +13,8 @@ export interface Task {
   /** Nested calls a straightforward solution makes. */
   calls: (w: World) => number
   prompt: (w: World) => string
+  /** The same question in other words, with the same answer keys. Template 0 is `prompt`. */
+  variants: [(w: World) => string, (w: World) => string]
   gold: (w: World) => Record<string, unknown>
   fields: Record<string, Field>
 }
@@ -44,6 +46,10 @@ export const TASKS: Task[] = [
     kind: 'lookup',
     calls: () => 1,
     prompt: (w) => `What plan is customer ${pick.any(w).id} on, and what is its MRR? Answer with keys "plan" and "mrr".`,
+    variants: [
+      (w) => `I need two facts about customer ${pick.any(w).id}: which plan they are subscribed to and their monthly recurring revenue. Answer with keys "plan" and "mrr".`,
+      (w) => `Look up ${pick.any(w).id}. Report the subscription plan and the MRR. Answer with keys "plan" and "mrr".`,
+    ],
     gold: (w) => ({ plan: pick.any(w).plan, mrr: pick.any(w).mrr }),
     fields: { plan: 'exact', mrr: { tolerance: 0 } },
   },
@@ -52,6 +58,10 @@ export const TASKS: Task[] = [
     kind: 'lookup',
     calls: () => 1,
     prompt: (w) => `When is invoice ${w.invoices[310]!.id} due, and what is its status? Answer with keys "dueDate" (YYYY-MM-DD) and "status".`,
+    variants: [
+      (w) => `For invoice ${w.invoices[310]!.id}, give me its due date and its current status. Answer with keys "dueDate" (YYYY-MM-DD) and "status".`,
+      (w) => `Check invoice ${w.invoices[310]!.id}: by what date must it be paid, and is it paid, open or overdue? Answer with keys "dueDate" (YYYY-MM-DD) and "status".`,
+    ],
     gold: (w) => ({ dueDate: w.invoices[310]!.dueDate, status: w.invoices[310]!.status }),
     fields: { dueDate: 'exact', status: 'exact' },
   },
@@ -60,6 +70,10 @@ export const TASKS: Task[] = [
     kind: 'lookup',
     calls: () => 1,
     prompt: (w) => `How many open support tickets does customer ${pick.withTickets(w).id} have? Answer with key "count".`,
+    variants: [
+      (w) => `Count the support tickets of customer ${pick.withTickets(w).id} that are currently open. Answer with key "count".`,
+      (w) => `Customer ${pick.withTickets(w).id}: how many of their support tickets have not been closed or resolved yet, that is, have status open? Answer with key "count".`,
+    ],
     gold: (w) => ({ count: w.tickets.filter((t) => t.customerId === pick.withTickets(w).id && t.status === 'open').length }),
     fields: { count: { tolerance: 0 } },
   },
@@ -68,6 +82,10 @@ export const TASKS: Task[] = [
     kind: 'fanout',
     calls: (w) => 1 + w.customers.filter((c) => c.country === 'DE').length,
     prompt: () => `What is the total amount of overdue invoices across all customers in Germany (DE), and how many overdue invoices is that? Answer with keys "total" (whole USD) and "invoices".`,
+    variants: [
+      () => `Take every customer whose country is DE. Add up the amounts of all their overdue invoices and count those invoices. Answer with keys "total" (whole USD) and "invoices".`,
+      () => `How much money is overdue from our German customers (country code DE) in total, and across how many overdue invoices? Answer with keys "total" (whole USD) and "invoices".`,
+    ],
     gold: (w) => {
       const overdue = w.customers.filter((c) => c.country === 'DE').flatMap((c) => overdueOf(w, c.id))
       return { total: sum(overdue.map((i) => i.amount)), invoices: overdue.length }
@@ -80,6 +98,10 @@ export const TASKS: Task[] = [
     calls: (w) => pages(w.customers.filter((c) => c.segment === 'smb').length) + w.customers.filter((c) => c.segment === 'smb').length,
     prompt: () =>
       `Which five customers in the smb segment have the highest total amount of overdue invoices? Answer with key "customers": their ids, highest total first. If two totals are equal, the smaller id comes first.`,
+    variants: [
+      () => `Rank the customers of the smb segment by the sum of their overdue invoice amounts and give me the top five. Answer with key "customers": their ids, highest total first. If two totals are equal, the smaller id comes first.`,
+      () => `Among smb-segment customers, who owes us the most in overdue invoices? I want the five largest debtors. Answer with key "customers": their ids, highest total first. If two totals are equal, the smaller id comes first.`,
+    ],
     gold: (w) => ({
       customers: w.customers
         .filter((c) => c.segment === 'smb')
@@ -95,6 +117,10 @@ export const TASKS: Task[] = [
     kind: 'fanout',
     calls: (w) => pages(w.customers.length),
     prompt: () => `How many customers are there in each country? Answer with one key per two-letter country code that has customers, each a count.`,
+    variants: [
+      () => `Break the customer base down by country: for each country, the number of customers. Answer with one key per two-letter country code that has customers, each a count.`,
+      () => `Give me a count of customers for every country we have customers in. Answer with one key per two-letter country code that has customers, each a count.`,
+    ],
     gold: (w) => {
       const out: Record<string, number> = {}
       for (const c of w.customers) out[c.country] = (out[c.country] ?? 0) + 1
@@ -110,6 +136,10 @@ export const TASKS: Task[] = [
       return pages(ts.length) + new Set(ts.map((t) => t.customerId)).size
     },
     prompt: () => `Which open tickets with urgent priority belong to customers on the scale plan? Answer with key "tickets": the ticket ids, in any order.`,
+    variants: [
+      () => `Find the tickets that are open, have priority urgent, and whose customer is on the scale plan. Answer with key "tickets": the ticket ids, in any order.`,
+      () => `Our scale-plan customers: which of their support tickets are both still open and marked urgent? Answer with key "tickets": the ticket ids, in any order.`,
+    ],
     gold: (w) => {
       const plan = new Map(w.customers.map((c) => [c.id, c.plan]))
       return { tickets: w.tickets.filter((t) => t.status === 'open' && t.priority === 'urgent' && plan.get(t.customerId) === 'scale').map((t) => t.id) }
@@ -121,6 +151,10 @@ export const TASKS: Task[] = [
     kind: 'fanout',
     calls: (w) => 1 + w.invoices.filter((i) => i.customerId === pick.withInvoices(w).id).length,
     prompt: (w) => `Which invoice of customer ${pick.withInvoices(w).id} has the most line items, and what is its amount? Answer with keys "invoiceId" and "amount".`,
+    variants: [
+      (w) => `Among the invoices of customer ${pick.withInvoices(w).id}, find the one with the largest number of line items and tell me its amount. Answer with keys "invoiceId" and "amount".`,
+      (w) => `Customer ${pick.withInvoices(w).id} has several invoices. One of them lists more line items than any other. Which, and for what amount? Answer with keys "invoiceId" and "amount".`,
+    ],
     gold: (w) => {
       const best = w.invoices.filter((i) => i.customerId === pick.withInvoices(w).id).sort((a, b) => b.lineItems.length - a.lineItems.length)[0]!
       return { invoiceId: best.id, amount: best.amount }
@@ -133,6 +167,10 @@ export const TASKS: Task[] = [
     calls: (w) => 1 + w.customers.filter((c) => c.segment === 'mid' && c.country === 'FR').length,
     prompt: () =>
       `For the paid invoices of mid-segment customers in France (FR): on average, how many days after the due date were they paid? Count an invoice paid early as a negative number of days. Answer with keys "invoices" (how many paid invoices) and "avgDays" (rounded to one decimal).`,
+    variants: [
+      () => `Consider customers in the mid segment whose country is FR, and only their invoices with status paid. For each, take the paid date minus the due date in days (negative when paid early). How many such invoices are there and what is the mean of those day counts? Answer with keys "invoices" (how many paid invoices) and "avgDays" (rounded to one decimal).`,
+      () => `How late do our French (FR) mid-segment customers pay? Over all of their paid invoices, compute the average number of days between the due date and the day of payment; an invoice paid before its due date counts as a negative number of days. Answer with keys "invoices" (how many paid invoices) and "avgDays" (rounded to one decimal).`,
+    ],
     gold: (w) => {
       const paid = w.customers
         .filter((c) => c.segment === 'mid' && c.country === 'FR')
@@ -146,6 +184,10 @@ export const TASKS: Task[] = [
     kind: 'fanout',
     calls: (w) => pages(w.customers.filter((c) => c.country === 'JP').length) + w.customers.filter((c) => c.country === 'JP').length,
     prompt: () => `Which customers in Japan (JP) have two or more overdue invoices? Answer with key "customers": their ids, in any order.`,
+    variants: [
+      () => `List the customers with country JP that have at least two invoices in status overdue. Answer with key "customers": their ids, in any order.`,
+      () => `Of our Japanese customers (JP), which ones are behind on more than one invoice, that is, have two or more overdue invoices? Answer with key "customers": their ids, in any order.`,
+    ],
     gold: (w) => ({ customers: w.customers.filter((c) => c.country === 'JP' && overdueOf(w, c.id).length >= 2).map((c) => c.id) }),
     fields: { customers: 'set' },
   },
@@ -154,6 +196,10 @@ export const TASKS: Task[] = [
     kind: 'fanout',
     calls: (w) => pages(w.customers.length) + w.customers.length,
     prompt: () => `What is the total MRR of each customer segment? Answer with keys "smb", "mid" and "enterprise" (whole USD).`,
+    variants: [
+      () => `Sum the MRR of all customers separately for each segment. Answer with keys "smb", "mid" and "enterprise" (whole USD).`,
+      () => `How much monthly recurring revenue does each of our three customer segments bring in, in total? Answer with keys "smb", "mid" and "enterprise" (whole USD).`,
+    ],
     gold: (w) => {
       const of = (s: string) => sum(w.customers.filter((c) => c.segment === s).map((c) => c.mrr))
       return { smb: of('smb'), mid: of('mid'), enterprise: of('enterprise') }
@@ -166,10 +212,19 @@ export const TASKS: Task[] = [
     calls: (w) => 1 + w.tickets.filter((t) => t.customerId === pick.oneBillingAmongMany(w).id).length,
     prompt: (w) =>
       `One of the support tickets of customer ${pick.oneBillingAmongMany(w).id} is a complaint about being charged the wrong amount. Which one? Answer with key "ticketId".`,
+    variants: [
+      (w) =>
+      `Customer ${pick.oneBillingAmongMany(w).id} has several support tickets. In exactly one of them the customer says the amount they were billed is wrong. Find it. Answer with key "ticketId".`,
+      (w) =>
+      `Read the support tickets of customer ${pick.oneBillingAmongMany(w).id} and tell me which one is about an incorrect charge. Answer with key "ticketId".`,
+    ],
     gold: (w) => ({ ticketId: w.tickets.find((t) => t.customerId === pick.oneBillingAmongMany(w).id && t.category === 'billing')!.id }),
     fields: { ticketId: 'exact' },
   },
 ]
+
+/** The question of a task in one of its three wordings. */
+export const promptOf = (task: Task, template: number, w: World): string => (template === 0 ? task.prompt(w) : task.variants[template - 1]!(w))
 
 export { TODAY }
 

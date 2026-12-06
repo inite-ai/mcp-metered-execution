@@ -1,0 +1,140 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t09_days_to_pay_fr",
+  "kind": "fanout",
+  "rep": 0,
+  "template": 0,
+  "distractors": 0,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 2,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 1456,
+  "inputTokens": 6,
+  "cacheReadTokens": 1452,
+  "cacheWriteTokens": 2775,
+  "outputTokens": 818,
+  "costUsd": 0.000770995,
+  "modelMs": 4508,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 6,
+  "searches": 0,
+  "toolResultChars": 1328
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "For the paid invoices of mid-segment customers in France (FR): on average, how many days after the due date were they paid? Count an invoice paid early as a negative number of days. Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSwwYKEAgUGAI4AUIIdGhpbmtpbmcSDCB7j0aIOAN/Lrt3ORoMdEBbeiRwb9jtTcJKIjBVLcC3WE2lxmtS1deoQ81KtNnkTsxSSTgXvId7wx0qfod33xyGhJJPRbrRiQdjJ0wq4AXVxSQArgzGVjExkPhOQjkGcUKmcWAUY5duZF0jp+KI/MKfg77OS0e5Wj+SBjCehVnP1fEeVDqLllqqWJknGaGiDISAnInC5zWlIauqAlKVS7GmaUi4RhDdIxUJ7dUu0LXli59EU/lhN4bTDNibGP+HUtg8lMMlE4b/Iw5MfzxXXIKTsFqWeH6Omqu1JhKKvUEQEnwfx6zdczbjLBn0L0cJZnSW6xulXDdRy2cijGp6AfI4UwZ33S5rCyeNiUTVa+qh32K/4lzMiyvB+bX3O1yqhs7jOPbrnjXeYE2xVKOM8Ms2tgBXlM4PLSKc3cZd9WONgdYgN8LTg+E/jXPtA6g6BtMr78xsxFOt1kGg19HyeDj4gK5I2lwJNS+leKkwPkMDJNp7b7lGLq+P5CqvS+KGH0dFCJjCKNQJDectxmuRecqQOFCiajkmYv0BmJnbKc0kbtXtEUrGMrn73ZFpB2k/WsR3ZXDrQ2/lIejN7GYdMHwpJo2nc7C0vq3IkMjX4KIeh0q24I1bbJWVI6le0/qsBApL4cc8WCd1uwpZ9BHDwg1WtcldgcH2OgUbStyWpU7yK8S0ekDysddBVjqRv9IoKnUyXGdX7cRP0emrZpj2js2iJXxuqNr47L7HemHxDEC6zV7I7DZFh88fzkhyMniD1OFvjnlYQws4ZLQWTqgxS7hkl3og2Fy7COblY4nXNt/zcnKDy9JhHcM0nhJFPtX957pjKT2I4S0ARWAIZBmn+fIYw4fQeKcSaXuKoguZActXiHN6dH+sAwHWi05kyjpgR9qTiVl5FgXX3c/H/nOEftY9g2G1HrXrQ0kg9CnEBY8xCw/uakUvML0V6XNe9OZmD7THjQbN+ubpR5J2Rm3BOZloaGZO7n0wfadTA04teoNlNj5BLK6lnDKl9UjYbDmVUfeckRv8GsZuWynMdh1vPiHau9/OWkFcxa3XAGp4xt0IOaus97NVUeaf0O6HxEEBGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NW3rnmZvxedj5gwj6wz4ZU",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_customers', { segment: 'mid', country: 'FR', cursor });\n    if (r.isError) return { error: r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const diffs = [];\n  let count = 0;\n  const details = [];\n  for (const c of customers) {\n    const r = await tools.call('list_invoices', { customerId: c.id, status: 'paid' });\n    if (r.isError) return { error: r, c };\n    for (const inv of r.structuredContent.invoices) {\n      if (inv.status !== 'paid' || !inv.paidDate) continue;\n      const d = (Date.parse(inv.paidDate) - Date.parse(inv.dueDate)) / 86400000;\n      diffs.push(d);\n      details.push([c.id, inv.id, inv.dueDate, inv.paidDate, d]);\n    }\n  }\n  const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;\n  return { customers: customers.map(c => [c.id, c.country, c.name]), n: diffs.length, avg, avgRounded: Math.round(avg * 10) / 10, details };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NW3rnmZvxedj5gwj6wz4ZU",
+     "content": "{\"status\":\"completed\",\"output\":{\"customers\":[[\"C-0051\",\"FR\",\"Hamarzo Labs\"],[\"C-0100\",\"FR\",\"Pelpel Systems\"],[\"C-0101\",\"FR\",\"Nour Studio\"],[\"C-0111\",\"FR\",\"Zolu Labs\"],[\"C-0116\",\"FR\",\"Neroist Group\"]],\"n\":19,\"avg\":1.9473684210526316,\"avgRounded\":1.9,\"details\":[[\"C-0051\",\"INV-00252\",\"2026-06-07\",\"2026-06-02\",-5],[\"C-0051\",\"INV-00253\",\"2026-10-27\",\"2026-11-01\",5],[\"C-0051\",\"INV-00254\",\"2026-01-15\",\"2026-01-09\",-6],[\"C-0051\",\"INV-00255\",\"2026-05-28\",\"2026-06-11\",14],[\"C-0051\",\"INV-00256\",\"2026-03-12\",\"2026-03-03\",-9],[\"C-0051\",\"INV-00257\",\"2026-10-06\",\"2026-10-22\",16],[\"C-0100\",\"INV-00492\",\"2026-06-25\",\"2026-07-19\",24],[\"C-0100\",\"INV-00493\",\"2026-11-21\",\"2026-11-01\",-20],[\"C-0100\",\"INV-00495\",\"2026-03-09\",\"2026-03-19\",10],[\"C-0101\",\"INV-00499\",\"2026-04-21\",\"2026-04-15\",-6],[\"C-0111\",\"INV-00555\",\"2026-06-06\",\"2026-05-27\",-10],[\"C-0111\",\"INV-00557\",\"2026-07-06\",\"2026-07-14\",8],[\"C-0111\",\"INV-00558\",\"2026-02-22\",\"2026-02-22\",0],[\"C-0111\",\"INV-00560\",\"2026-02-18\",\"2026-02-11\",-7],[\"C-0116\",\"INV-00583\",\"2026-11-07\",\"2026-11-01\",-6],[\"C-0116\",\"INV-00585\",\"2026-04-23\",\"2026-04-17\",-6],[\"C-0116\",\"INV-00586\",\"2026-03-30\",\"2026-04-20\",21],[\"C-0116\",\"INV-00588\",\"2026-10-31\",\"2026-10-25\",-6],[\"C-0116\",\"INV-00589\",\"2026-05-14\",\"2026-06-03\",20]]},\"usage\":{\"wallTimeMs\":2,\"toolCalls\":6,\"outputBytes\":1217,\"memoryBytes\":104933}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSwAgKEAgUGAI4AUIIdGhpbmtpbmcSDC4NYjaWBaklOOvrmxoMyBO39SarCTi1Y/PpIjBnSGYdb3LQez8mcFoU6JeM0z1g9HGBQbJB1ADKHXWI/NDJcp7oVGB7eUzk1I3S0v0q3QfQ1GIYE+AXJlES44yXQ0RoFAPGmfaUSbHKwse+kzS6CAD7STz1/oMuM+kLIFtzBxVTh9DgIE/mKvFQCCI0NLRg/RRpQpd04kCNEqDHuQcojVTacmXcAAGJm1MlzeTYiMQ4ztreq2yhPdlt+Gwg/Clu/uhq/zldsNoQIKSXap3JFYq0o3uDTQwfFI5NTTE0Oq0MeWHfb28fV/teux8qBq35hGWsssQL0xHA6jHSNMhJNzHYq3X9kC41s1SxMbrTUr+W5PSAzbE8y6oEWvyRTnt7uJa3+nt75maRbHPX4EAKLNN1EEyp1jwVJ0moYrJqePmov3KlV5UsW0aI4uX3f0lY788dApP0/+HTds5ZkT3QvUbJ8v3AUB8sIXjz1yXtSZFsWELsdycOXxW6kyd4rY+lNo5xlrRCrU0JKywbUu+Qlnmf3FychEmXlpkmDB0Nc+8u5LMjv0zUohXrP4WFo0/RYLhzkNg1AkJuNI4u4c6ITj4ZKBY41dw0AGMD/ntE3R+MHb9rjfustFZf5QInQ+WKqKa8b9sXSPBUKTg89aOwCm2mzLwUklM8jMfnK8agatG3QdkEghlJ06STiWfwdp4wmJzc2gT61IN7NbIDOENPmUVo4Q7Q4j/f+ZcvIsTLrnAcrtbCivFExfeepvEb4ThhDtwbz4DPYgD+36nBd/230ColnM5/T/JgepR3BrKR53F3EOqR9426iFykJbwFa09TpCHiHD47v7O6YMlbBi55qfsSRHLO1KmhZZ6bDm0KeqzUbNfeej7f6hmzJ6Ouh/FqkKXSRfRPZDZe9Mr5Qw7Y8dvQFxWIwnX0RNeL/DoumIYdaUwfAxHk8RS+y3VNVKMA7mrenpUjQZZ061lMYfYHfIQJhX9OP8zb2qLKQLZy707CDJVQvXzKTSNx5jK1Sy+7m/Gf3RxSB8WIqU6YAjMS8gYWAZ6OGXs7z22TTusydmm9AP7ALM85VCgulyL7suFP2BIAW54/2bU3tZEe4NyNDujK+Ve/n2/P5eMPWjqxyndg94H1yREhYFAgVzL/hwvswzoW7xdvt+Xyz24YQlooWYFK2Z3kXMMXOt+qY3xoOyMtVyjvCl1yGqlW/yXzquKbmg1Rc1+Q2Txtj6m5buuMrCDUVINdJjiWo3QaIQuT0g0klcBQvtqRElWyOKqjB+cyWul2QVFjg+KNIgro06IXccobl1A/UOWXDSjSGspRs7H8Yeb9WQU3hvvWtbCl0MxyqFsUtS8UJ/4N6+RbPACRTJwPPAM0RH9Xgg7DHmIpSdb9WWPkzKY5hETDBxjI5Fka5tj+kmf1QIq4F1ybFRgB"
+    },
+    {
+     "type": "text",
+     "text": "Across the 5 mid-segment FR customers, 19 invoices are paid. Their average payment timing is 1.9 days after the due date (sum of differences ≈ 37 days over 19 invoices).\n\n```json\n{\"invoices\": 19, \"avgDays\": 1.9}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2672,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1452,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1452,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 584,
+    "output_tokens_details": {
+     "thinking_tokens": 79
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_customers', { segment: 'mid', country: 'FR', cursor });\n    if (r.isError) return { error: r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const diffs = [];\n  let count = 0;\n  const details = [];\n  for (const c of customers) {\n    const r = await tools.call('list_invoices', { customerId: c.id, status: 'paid' });\n    if (r.isError) return { error: r, c };\n    for (const inv of r.structuredContent.invoices) {\n      if (inv.status !== 'paid' || !inv.paidDate) continue;\n      const d = (Date.parse(inv.paidDate) - Date.parse(inv.dueDate)) / 86400000;\n      diffs.push(d);\n      details.push([c.id, inv.id, inv.dueDate, inv.paidDate, d]);\n    }\n  }\n  const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;\n  return { customers: customers.map(c => [c.id, c.country, c.name]), n: diffs.length, avg, avgRounded: Math.round(avg * 10) / 10, details };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 6,
+    "outputBytes": 1217,
+    "memoryBytes": 104933
+   }
+  },
+  {
+   "ms": 1836,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1323,
+    "cache_read_input_tokens": 1452,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1323,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 234,
+    "output_tokens_details": {
+     "thinking_tokens": 140
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "invoices": 19,
+  "avgDays": 1.9
+ },
+ "prompt": "For the paid invoices of mid-segment customers in France (FR): on average, how many days after the due date were they paid? Count an invoice paid early as a negative number of days. Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+}

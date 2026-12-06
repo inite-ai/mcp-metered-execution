@@ -1,0 +1,151 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t10_jp_two_overdue",
+  "kind": "fanout",
+  "rep": 0,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 4,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4046,
+  "inputTokens": 6,
+  "cacheReadTokens": 4042,
+  "cacheWriteTokens": 5204,
+  "outputTokens": 712,
+  "costUsd": 0.00104752,
+  "modelMs": 3689,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 23,
+  "searches": 0,
+  "toolResultChars": 1321
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Of our Japanese customers (JP), which ones are behind on more than one invoice, that is, have two or more overdue invoices? Answer with key \"customers\": their ids, in any order."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS/AcKEAgUGAI4AUIIdGhpbmtpbmcSDHfjOLu8ixjXbYCiuhoM2buc+x6nxpHzrkn4IjDVG9B+S7XnxQBBkJqA6GpGRh7MxF8sc4u1GsnMUiykJZLQkmy/sncEU3R0ALsB4lAqmQd1S4GV/oYRw99H2jkyKdQcA7B60zDKA4Dyzwtf+Rh8LlYB6hzTetFHEd5CnGPD0VsDkTOeEeYDtTU+p0B+4FSfHGQXctVXWrYKWTmIhTLxPdkTGGtJhg/CuRRCWUBqooA2c0EKhhiBqzkqIu9iD1R8Hu2Ac3rv+6a690UBHrs6DzOD5ZnAxxlGvtoZWGWutyPYsQFT437nDozs8zqyWHNMCRVfPS4lC+6apX6/kfj0ao/sOJwkE0oyX1LBu4dTNh7mRYb6j5/Wp68iQvfwb/joJws7BNnaGGkBsqWFw1j0tops7zQ+MTh2trL6ArDu3s+bhnkqymaUVfyVlvekuSTOxWuvmIcrFbJN5wKHSAF2cq3lrrpvqRJUK4tWojXLOiZMmajfx6XZu2UMyAIm568hVetQv+Fmcv49FX9nGtQg6Jz9G/mvCgWKlpWmL2ur1d1kuYNasmnUlF4rQRBsQ5xyycIJRYV8JpW1at+s0UqmS38wBuYjMHLvKM6ECPTCFOtlP48tmj3R0uUuBxobTWtip/HG6nV0jRYiidgkkqhk3ZSiXjtIFuY19293LQXcoQ1ayxSP+DL0Fpa0i0SdjO0CwZCeIk1RKLS7XN6iPcWACB9a4/t8Ott6kR0JE5J6NOvDUk8zH8WVZx+qeOMymfBsB4mO6MrvEE+vIrpJk7t8EUDNDuoXKI0/EGJLZTLCPF9SoVxGw1YSyQSh1TtPBvIGOrNOgpZpZgmYfPy77ud3nS9TrTu5RwpLwf1YawXdcerxUKNpRhreS28DZu5cZ4obqnDpsTiRW84vHkHNZcOfENqWrQe1X2fIK257FmlMGfdUGnIYDb9ngC1Zx98IsnCJadhbKmrxysxLMXNurro2myNMX0jU8iSiIQatw09uZ5Bn5O+HnLDPZeWtWjsN3lAUTUZaqrxqenlcNETd1aOyZQaJ+FBOVPjnb0ZmqlsGFUf7fCLeIDLImrlbQkag5PwuyJ1DPuHwZltUwAxNs5c0813TjyNB7Hwo6hKlYAOG1S4rtHe1X4neshOGNHGoA1W0jz6f8su1gHjDuSq9z6bOPUGpl5XdbAX/dPx1/DhWq8g9gwb/IG6nhqDJlrLbDhfGqgYpzpsl2+v2qW06xNOEKasazneIFAlwzWQknwXbstIcT/YnKF0TwZUDLiyvBSTLttTVB9UsT0CopziU/miNKXYXahfI/+hrd/8DZbkloQAqX161ctpUJ8gYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01G8Wqm4APSBMGnc8Pxh3kf7",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_customers', { country: 'JP', ...(cursor ? { cursor } : {}) });\n    if (r.isError) return { error: r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = [];\n  for (const c of customers) {\n    const r = await tools.call('list_invoices', { customerId: c.id, status: 'overdue' });\n    const inv = r.structuredContent?.invoices || [];\n    results.push({ id: c.id, country: c.country, overdue: inv.filter(i => i.status === 'overdue').length, total: inv.length });\n  }\n  return { count: customers.length, countries: [...new Set(customers.map(c => c.country))], results };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01G8Wqm4APSBMGnc8Pxh3kf7",
+     "content": "{\"status\":\"completed\",\"output\":{\"count\":22,\"countries\":[\"JP\"],\"results\":[{\"id\":\"C-0008\",\"country\":\"JP\",\"overdue\":2,\"total\":2},{\"id\":\"C-0009\",\"country\":\"JP\",\"overdue\":2,\"total\":2},{\"id\":\"C-0013\",\"country\":\"JP\",\"overdue\":2,\"total\":2},{\"id\":\"C-0014\",\"country\":\"JP\",\"overdue\":1,\"total\":1},{\"id\":\"C-0017\",\"country\":\"JP\",\"overdue\":0,\"total\":0},{\"id\":\"C-0019\",\"country\":\"JP\",\"overdue\":2,\"total\":2},{\"id\":\"C-0021\",\"country\":\"JP\",\"overdue\":2,\"total\":2},{\"id\":\"C-0029\",\"country\":\"JP\",\"overdue\":2,\"total\":2},{\"id\":\"C-0031\",\"country\":\"JP\",\"overdue\":0,\"total\":0},{\"id\":\"C-0041\",\"country\":\"JP\",\"overdue\":1,\"total\":1},{\"id\":\"C-0043\",\"country\":\"JP\",\"overdue\":0,\"total\":0},{\"id\":\"C-0053\",\"country\":\"JP\",\"overdue\":3,\"total\":3},{\"id\":\"C-0058\",\"country\":\"JP\",\"overdue\":1,\"total\":1},{\"id\":\"C-0069\",\"country\":\"JP\",\"overdue\":5,\"total\":5},{\"id\":\"C-0071\",\"country\":\"JP\",\"overdue\":2,\"total\":2},{\"id\":\"C-0083\",\"country\":\"JP\",\"overdue\":0,\"total\":0},{\"id\":\"C-0088\",\"country\":\"JP\",\"overdue\":1,\"total\":1},{\"id\":\"C-0093\",\"country\":\"JP\",\"overdue\":0,\"total\":0},{\"id\":\"C-0095\",\"country\":\"JP\",\"overdue\":1,\"total\":1},{\"id\":\"C-0113\",\"country\":\"JP\",\"overdue\":1,\"total\":1},{\"id\":\"C-0114\",\"country\":\"JP\",\"overdue\":4,\"total\":4},{\"id\":\"C-0115\",\"country\":\"JP\",\"overdue\":2,\"total\":2}]},\"usage\":{\"wallTimeMs\":3,\"toolCalls\":23,\"outputBytes\":1209,\"memoryBytes\":105203}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSvgcKEAgUGAI4AUIIdGhpbmtpbmcSDJQ6zUnFVNLeDN9MoBoMZEPrKoYpXHMu9ZWPIjDmvvCED8hw+q8HkPBiLQyjsqzfFlc97cIBiVD92z5OFD4qyRcDSoONnyWLJLuztMkq2wY2XA6lYNbkoUXa+1yiFv9O2zx3X0EngvLVauZ9g4mqArl98CuC4SQM/wihKsgVVkWiFPSY5SzMY7Xg6ftzRmTvi1zSY18ReWbQqDdqgk/E0q85pO2z0SlmmYq1AOAkT1wwll3Zo05d1TOiQFxZM/PD41nQ2RyA2YDx9pzF7pRjBEKagf8ko6cbFdJlk0Wc4ApXprdEuFIXGGOigxfOgszp/nA+D1aXBJbkjCLWNJZMN7DFi44FK6srUzmPaaXoDk5jR0NrboNcQ0GkpwsP1T3YU74z8e70sJYbJ3SLiu0PUyk3a7oz54pWg882bWZ2g90hxxl1iguDtL6ZMRQz/BbV4NmoUsQTdSZVWyEioM/HzAbNpay2HBHkNG4JKAopeX9tBw1w5YitC6mAwQeXhydna3kvtQ8UIQGSMeDJg8BdeVVpMzqCwFmo1VIrmthlKOo5wDnUr4/+6gfYLeYotXrz6O29Jg2r60qOfbL9RDa6CMjaFvzX16Thk1MByswvfZcG4RRcG8JTSjrvkxjPVlgcF/qVXxeuJ+gqb0rknnltbPSu6s3NlAJQ/+HCoGJm50NaHSPJZJq2VlwByjJdFmX4pniruCRE55NvFaL+VrrD5lC9tRfVjsqFakzKvvQHrdbV0p7rAEL+AdG06oQ95Ymqrzf+EKW0OndGcUAvx1pRlasHYA47VMZa8baKWXsD011aGCH8rHZQ1Fodz10vXk+GxxbPuSOo1CLSbvo8qC6v+ubkoSs+1oeeHqn2ObSsHDNwOhUDueyYqbkyKlNNZDs3BZ3BnwXXWk+EZ1soqkuQZXBr3Zp4eLsysq9v0Wt1kO9lWcky7WO7RxDwRd7k7aiWtekpHRzycBIG+wHIf0Wv00QtCm6oMB4z2hUA1dcQYTvuFf81pGhhedhsadAxSNar4ovPiko8qFZVh3cuvP8/tY6ue5RB+bYTziv352VtfiDzjhCaRdDzCggBfcBzE/JTP/HUdrSJnHL7gRZwuMeXOq68V2zv8dwSwiDEaFtLWUjgvGSOjDqkThxS/AokyRmiggmKIiS0523jZFif+5VzqL05voPT0z5xIwudnv7nbzH4aYxUk/7Hcqg8whSGsLcZGiU+LdMD9+iMNYRLzzKz110HX8M8VTq6yN2IGAE="
+    },
+    {
+     "type": "text",
+     "text": "Eleven Japanese customers have two or more overdue invoices:\n\n```json\n{\"customers\": [\"C-0008\", \"C-0009\", \"C-0013\", \"C-0019\", \"C-0021\", \"C-0029\", \"C-0053\", \"C-0069\", \"C-0071\", \"C-0114\", \"C-0115\"]}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2341,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 4042,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 4042,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 483,
+    "output_tokens_details": {
+     "thinking_tokens": 133
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_customers', { country: 'JP', ...(cursor ? { cursor } : {}) });\n    if (r.isError) return { error: r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = [];\n  for (const c of customers) {\n    const r = await tools.call('list_invoices', { customerId: c.id, status: 'overdue' });\n    const inv = r.structuredContent?.invoices || [];\n    results.push({ id: c.id, country: c.country, overdue: inv.filter(i => i.status === 'overdue').length, total: inv.length });\n  }\n  return { count: customers.length, countries: [...new Set(customers.map(c => c.country))], results };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 3,
+    "toolCalls": 23,
+    "outputBytes": 1209,
+    "memoryBytes": 105203
+   }
+  },
+  {
+   "ms": 1348,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1162,
+    "cache_read_input_tokens": 4042,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1162,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 229,
+    "output_tokens_details": {
+     "thinking_tokens": 126
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "customers": [
+   "C-0008",
+   "C-0009",
+   "C-0013",
+   "C-0019",
+   "C-0021",
+   "C-0029",
+   "C-0053",
+   "C-0069",
+   "C-0071",
+   "C-0114",
+   "C-0115"
+  ]
+ },
+ "prompt": "Of our Japanese customers (JP), which ones are behind on more than one invoice, that is, have two or more overdue invoices? Answer with key \"customers\": their ids, in any order."
+}

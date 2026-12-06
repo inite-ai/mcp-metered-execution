@@ -1,0 +1,308 @@
+{
+ "row": {
+  "arm": "search",
+  "task": "t09_days_to_pay_fr",
+  "kind": "fanout",
+  "rep": 0,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 0,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 3,
+  "firstPromptTokens": 3792,
+  "inputTokens": 10,
+  "cacheReadTokens": 6969,
+  "cacheWriteTokens": 4702,
+  "outputTokens": 1642,
+  "costUsd": 0.00147944,
+  "modelMs": 8491,
+  "directCalls": 6,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 2203
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "How late do our French (FR) mid-segment customers pay? Over all of their paid invoices, compute the average number of days between the due date and the day of payment; an invoice paid before its due date counts as a negative number of days. Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS8gQKEAgUGAI4AUIIdGhpbmtpbmcSDIdbbFNln3MpAnFuGRoMRMXrG8qMW+7cnGobIjCN0pM/KCvkpLAGRO1tI/1Dlw0cj1987mceWB2O/tFoPapgt6aMZ0n5XqQ7Ha1mZOUqjwSluBwZ3XrZjOeCqT2j2/GH1ZztJV6M9yfe7PLC3OxO35qj0NAwOyuCxivALVAeZSeZRMUVs4gXjdKpPuxKxr3ygKHL5OcvJuNY035dfFFzeyGC+62VTs2G9rAEIAYKYuoihkeXymTm954Kfjr1joNYVdJIA2BjRLz5xXU54D91HWDv8EHuGoyg3USXgpTZmMW0GJtfxVRz6s6It1uiYDIGlPIXyZuA7KQwtMaN4DUtuNcnD07G4aV0TiOuzg17q4lWn+hJwtuha7bXPy+6U0Y6fPy++b/82yAU93ENEyrcXQSFvLXJ7OGspCJDztk5jEOzr7x1KZ4FL+7KoAHwjXKIc3Ik/iWmcyJFBgYmIm+k3Og8l8jDuVfTr9FG0F4R7qz9huCJIUPhsZiNdJ4CVLxNHK6cam0AQQUP4QL1OxfZTXKwcugDKHkO7DnRL2m/U4mWCdlqqXyHMOO9UT5DqnGx8sXAl4NtARwuOBEC1qZeIF0or2hv85BJfOi/yCyfDR3+7Y2mD6+N43BB7StnBhC4rgoUxyAfWXGFnpTXSC8tUodPoMKlMHcsB8TFDFX/jPyVUUfspdchICEIzrJDcJikOxtDr86KD6U29bKPQ2xoPXyUOLSJcl/8Qtd2VOEgC7xqWVuG7ohPYRBMWzrChVW4l9eLJQfbGonnXHUA+n1zHGn9JVzBY2dlG/RdjqdyEhgB"
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01HLWcLCaCppWMZ3Uo8Uy8J7",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "customers invoices payments list",
+      "limit": 10
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01HLWcLCaCppWMZ3Uo8Uy8J7",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "mail_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "calendar_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "deploy_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "hr_list"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017LXauv1JWRhf3Lu9hsk4Wm",
+     "name": "list_customers",
+     "input": {
+      "country": "FR",
+      "segment": "mid"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017LXauv1JWRhf3Lu9hsk4Wm",
+     "content": "{\"customers\":[{\"id\":\"C-0051\",\"name\":\"Hamarzo Labs\",\"country\":\"FR\"},{\"id\":\"C-0100\",\"name\":\"Pelpel Systems\",\"country\":\"FR\"},{\"id\":\"C-0101\",\"name\":\"Nour Studio\",\"country\":\"FR\"},{\"id\":\"C-0111\",\"name\":\"Zolu Labs\",\"country\":\"FR\"},{\"id\":\"C-0116\",\"name\":\"Neroist Group\",\"country\":\"FR\"}],\"nextCursor\":null,\"total\":5}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01UJddbYH8PRz2zdGKvECKnT",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0051",
+      "status": "paid"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01S2xypX4qi7dAcqbTyEW1uR",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0100",
+      "status": "paid"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01TuNxTBNVnqkA46TEyZPpQ8",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0101",
+      "status": "paid"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XkbzJQ6tJmii9mnsmZFStW",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0111",
+      "status": "paid"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YEw8ru22iViRrhtT2FR9PZ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0116",
+      "status": "paid"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UJddbYH8PRz2zdGKvECKnT",
+     "content": "{\"invoices\":[{\"id\":\"INV-00252\",\"amount\":4420,\"status\":\"paid\",\"dueDate\":\"2026-06-07\",\"paidDate\":\"2026-06-02\"},{\"id\":\"INV-00253\",\"amount\":13111,\"status\":\"paid\",\"dueDate\":\"2026-10-27\",\"paidDate\":\"2026-11-01\"},{\"id\":\"INV-00254\",\"amount\":121,\"status\":\"paid\",\"dueDate\":\"2026-01-15\",\"paidDate\":\"2026-01-09\"},{\"id\":\"INV-00255\",\"amount\":7170,\"status\":\"paid\",\"dueDate\":\"2026-05-28\",\"paidDate\":\"2026-06-11\"},{\"id\":\"INV-00256\",\"amount\":4235,\"status\":\"paid\",\"dueDate\":\"2026-03-12\",\"paidDate\":\"2026-03-03\"},{\"id\":\"INV-00257\",\"amount\":4872,\"status\":\"paid\",\"dueDate\":\"2026-10-06\",\"paidDate\":\"2026-10-22\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01S2xypX4qi7dAcqbTyEW1uR",
+     "content": "{\"invoices\":[{\"id\":\"INV-00492\",\"amount\":15161,\"status\":\"paid\",\"dueDate\":\"2026-06-25\",\"paidDate\":\"2026-07-19\"},{\"id\":\"INV-00493\",\"amount\":10370,\"status\":\"paid\",\"dueDate\":\"2026-11-21\",\"paidDate\":\"2026-11-01\"},{\"id\":\"INV-00495\",\"amount\":463,\"status\":\"paid\",\"dueDate\":\"2026-03-09\",\"paidDate\":\"2026-03-19\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TuNxTBNVnqkA46TEyZPpQ8",
+     "content": "{\"invoices\":[{\"id\":\"INV-00499\",\"amount\":14853,\"status\":\"paid\",\"dueDate\":\"2026-04-21\",\"paidDate\":\"2026-04-15\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XkbzJQ6tJmii9mnsmZFStW",
+     "content": "{\"invoices\":[{\"id\":\"INV-00555\",\"amount\":351,\"status\":\"paid\",\"dueDate\":\"2026-06-06\",\"paidDate\":\"2026-05-27\"},{\"id\":\"INV-00557\",\"amount\":5382,\"status\":\"paid\",\"dueDate\":\"2026-07-06\",\"paidDate\":\"2026-07-14\"},{\"id\":\"INV-00558\",\"amount\":12802,\"status\":\"paid\",\"dueDate\":\"2026-02-22\",\"paidDate\":\"2026-02-22\"},{\"id\":\"INV-00560\",\"amount\":14004,\"status\":\"paid\",\"dueDate\":\"2026-02-18\",\"paidDate\":\"2026-02-11\"}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YEw8ru22iViRrhtT2FR9PZ",
+     "content": "{\"invoices\":[{\"id\":\"INV-00583\",\"amount\":7517,\"status\":\"paid\",\"dueDate\":\"2026-11-07\",\"paidDate\":\"2026-11-01\"},{\"id\":\"INV-00585\",\"amount\":7619,\"status\":\"paid\",\"dueDate\":\"2026-04-23\",\"paidDate\":\"2026-04-17\"},{\"id\":\"INV-00586\",\"amount\":640,\"status\":\"paid\",\"dueDate\":\"2026-03-30\",\"paidDate\":\"2026-04-20\"},{\"id\":\"INV-00588\",\"amount\":2775,\"status\":\"paid\",\"dueDate\":\"2026-10-31\",\"paidDate\":\"2026-10-25\"},{\"id\":\"INV-00589\",\"amount\":4300,\"status\":\"paid\",\"dueDate\":\"2026-05-14\",\"paidDate\":\"2026-06-03\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    },
+    {
+     "type": "text",
+     "text": "Across the five French mid-segment customers there are 19 paid invoices. Their total gap between due date and payment date is +37 days, so the average is 37/19 ≈ 1.95, which rounds to 1.9.\n\n- Hamarzo Labs (C-0051): 6 invoices, sum +15\n- Pelpel Systems (C-0100): 3 invoices, sum +14\n- Nour Studio (C-0101): 1 invoice, sum −6\n- Zolu Labs (C-0111): 4 invoices, sum −9\n- Neroist Group (C-0116): 5 invoices, sum +23\n\n```json\n{\"invoices\": 19, \"avgDays\": 1.9}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1799,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 2944,
+    "cache_read_input_tokens": 842,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 2944,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+     "thinking_tokens": 14
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 1806,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 239,
+    "cache_read_input_tokens": 2944,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 239,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 368,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 4886,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1519,
+    "cache_read_input_tokens": 3183,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1519,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1103,
+    "output_tokens_details": {
+     "thinking_tokens": 875
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "invoices": 19,
+  "avgDays": 1.9
+ },
+ "prompt": "How late do our French (FR) mid-segment customers pay? Over all of their paid invoices, compute the average number of days between the due date and the day of payment; an invoice paid before its due date counts as a negative number of days. Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+}

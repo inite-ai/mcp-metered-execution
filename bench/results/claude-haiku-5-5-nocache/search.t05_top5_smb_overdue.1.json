@@ -1,0 +1,1872 @@
+{
+ "row": {
+  "arm": "search",
+  "task": "t05_top5_smb_overdue",
+  "kind": "fanout",
+  "rep": 1,
+  "template": 0,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": false,
+  "toolMs": 2,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": false,
+  "wrong": [
+   "customers"
+  ],
+  "roundTrips": 8,
+  "firstPromptTokens": 2854,
+  "inputTokens": 105460,
+  "cacheReadTokens": 0,
+  "cacheWriteTokens": 0,
+  "outputTokens": 15404,
+  "costUsd": 0.018248,
+  "modelMs": 58322,
+  "directCalls": 88,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 17769
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which five customers in the smb segment have the highest total amount of overdue invoices? Answer with key \"customers\": their ids, highest total first. If two totals are equal, the smaller id comes first."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS/AQKEAgUGAI4AUIIdGhpbmtpbmcSDCzpR4AhS3wVGp8m5BoMt6FscVXIm220xpcYIjCasOZ2hjmmoeHeLp7Uy/Wi1UzQKeomtiAT1i4I91KNOzquHNSQ9ppAeqHRWDNeMvYqmQTZv/wIiXQXPICyC4EHgmM6rqjhSn9gTNVnmWP30ZnUHLpxyJwE9t+ehYQJS3AF+LW0DVHqtYBF5Y+v6ff9bozH5CCxLkT9ey/Un0CjLJGVJFyc23KyRmtlu2gWHoYBUuCbKU9vk9z14sW/+22Dg/nArRF5ff9YytL8UGp6tueE9WBXdBPkQn8mF+87jGKg60VIuNyscUun7aZ/3GrH/8eFFlsEKk4xpkdL2s7i4feq9b2ZgvNhigNRLihes4P+PpNJepIxm7KbaVDjrVtU7vdUSBnG3bTCAxE/6Vo5fbiAQWjmROv945vOTH7Q8QgoS4BUEbsqF8fvcplR/URFf/w8RGTdaEID/3dsWUhEBdOsMIYxg6RNOvfI+o87YU4kCcG5n9OT5hr5tkU+xSgFsCjjAnusddcE3e/7t+ozDu46v0/Pf1kZ3WUUfPZKC2Cia7rsgYr6HEwBwWltV8cfX+yHLjDAPsxbC/8rSG4HNBsuJGcUVbIZJ6/T7cvJdTypq0y4dNE6YDGTjpn5Btr2IQPMSpY9d6c+1NVOT+QezjjlkuugFwWCpTVV4eqZMr3EQpUEgn34MCKpbG60U/3Z07vNOuhz4rEiMD5YHPSJS+CiaQv3c9i7VXq+oCbGk/Yz079Op2EKGKWSU9seB4laV0rl4TUvHS6qlymIppTNMm8GutoOpTY9bUc9yUwAHMnYrAqlM39t7DFse8kYAQ=="
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_014Rt17xfCHXBYwPTJoigKT8",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "customers invoices overdue smb segment",
+      "limit": 10
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_014Rt17xfCHXBYwPTJoigKT8",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       }
+      ]
+     }
+    },
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSuwYKEAgUGAI4AUIIdGhpbmtpbmcSDDoSIr8sz42+dALdYRoM+bBUtB4K6ZFpAAiqIjCJYOlONpskzrwsu4kP4WyNk/bbBELjMUEpdIECuOkkq206Fzp00igJNmgL0SSoOcQq2AVlda+3pdUrrvv5ctLvdSJiH3Ii526Xq5oOJpOa3uCeGaDEwohBLL833u+ZlDcsErJ5EHbBddiCW3moQlM6KJeGk9EUawNrNH61nTd2o7hVEgXox7KFuEbLpjbtPQSGVrQQ78FEDTDBifx+QmtUtINUmUoFrEb7GfgRCkbLZg2Ee6+SPFitKixoT6ZzWwd8kXaX4eRicxygPov6tr2UtkGUT0x/gVMi9L81iYUqheBdAioOB0F6y/fAqsnB4NwcW0KCZ5ipx/wEGLoJ1VOX3xl+qvYPi85hT5IQMqXbx1EPY342QGd2r1QCWQCg5c3RqP49qIC+FoR2ZV1OzX+/b4wfCKG8oB3lRFAfezzMYabEkihBKyh2iEDZmIYPCgGfRywj94tY6ee/znBHvxh+ebXCA3LCninhTGwvqzKNRRT0WT+pHBZssrX9HGWsoD2N/9uUXsCXPyKoRpsEp2RMSYsUPtbcCrWUjg4+IwF3w2xKA7snjEou+JPsXNy0/l6x+eKxbkn9J8xESafK5tBeHYsNegqRNTu00fWv6JuVUEz5HyOU6y5CU32SFlG2IrbYLJlhoA2RjkGi6h5YSZWXZ2WTVGAMufriN/Xd9iUr5bRm0tVY8xDohdtKAMQ8ls//o5nYKm4V6rrs2aogBn5A5FfSVNDqx6akiGN3uTqlzoldb/nS1aNbLjNikERB8Kkv589JsCYnsn6qSVfPoTH5aY/4UIC4tj+TatPn1PoE9PzSglwman9zFXPiehbyh9O8gVHXfvghCv6qFk7zSLIN8FxDlqBxFngoAYnQthi/VY4VNICD6CAmbcKo+nVETbBFD5eMf3wg3cTG/3NjDWivs9pERQFqr5FD1GR8Hip5gzy3VVLMEcuWPP/CtqY/xL+1E0hr/iSQYJMh5wGpl2DvYYR2+bMVhwfZW40pTepewi1gOfSDCk3ryejUEPX4BhcWoy7ta5V9vKUUtxgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017cUADdsnvs74PZUK7cHVYt",
+     "name": "list_customers",
+     "input": {
+      "segment": "smb"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017cUADdsnvs74PZUK7cHVYt",
+     "content": "{\"customers\":[{\"id\":\"C-0001\",\"name\":\"Pelne Logistics\",\"country\":\"BR\"},{\"id\":\"C-0002\",\"name\":\"Ropel Labs\",\"country\":\"US\"},{\"id\":\"C-0003\",\"name\":\"Delist Health\",\"country\":\"BR\"},{\"id\":\"C-0005\",\"name\":\"Zoar Group\",\"country\":\"US\"},{\"id\":\"C-0006\",\"name\":\"Quiro Foods\",\"country\":\"FR\"},{\"id\":\"C-0007\",\"name\":\"Tavqui Logistics\",\"country\":\"DE\"},{\"id\":\"C-0009\",\"name\":\"Nodelno Group\",\"country\":\"JP\"},{\"id\":\"C-0011\",\"name\":\"Neluol Health\",\"country\":\"US\"},{\"id\":\"C-0013\",\"name\":\"Delnolu Labs\",\"country\":\"JP\"},{\"id\":\"C-0014\",\"name\":\"Luar Studio\",\"country\":\"JP\"},{\"id\":\"C-0017\",\"name\":\"Artav Group\",\"country\":\"JP\"},{\"id\":\"C-0018\",\"name\":\"Pelol Freight\",\"country\":\"DE\"},{\"id\":\"C-0019\",\"name\":\"Miham Systems\",\"country\":\"JP\"},{\"id\":\"C-0022\",\"name\":\"Quibri Foods\",\"country\":\"US\"},{\"id\":\"C-0025\",\"name\":\"Quisha Studio\",\"country\":\"FR\"},{\"id\":\"C-0028\",\"name\":\"Hampelka Studio\",\"country\":\"DE\"},{\"id\":\"C-0029\",\"name\":\"Arro Logistics\",\"country\":\"JP\"},{\"id\":\"C-0030\",\"name\":\"Arlu Logistics\",\"country\":\"GB\"},{\"id\":\"C-0031\",\"name\":\"Nolu Studio\",\"country\":\"JP\"},{\"id\":\"C-0032\",\"name\":\"Nesha Studio\",\"country\":\"GB\"},{\"id\":\"C-0033\",\"name\":\"Zoarne Studio\",\"country\":\"DE\"},{\"id\":\"C-0035\",\"name\":\"Mitavka Logistics\",\"country\":\"US\"},{\"id\":\"C-0037\",\"name\":\"Arbri Media\",\"country\":\"BR\"},{\"id\":\"C-0038\",\"name\":\"Istbridel Freight\",\"country\":\"FR\"},{\"id\":\"C-0039\",\"name\":\"Katav Health\",\"country\":\"GB\"}],\"nextCursor\":\"25\",\"total\":73}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01PEjMh9KTyLjU3H68Z3XkTk",
+     "name": "list_customers",
+     "input": {
+      "segment": "smb",
+      "cursor": "25"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_014q2qKKkNwsnezqC4tF14MS",
+     "name": "list_customers",
+     "input": {
+      "segment": "smb",
+      "cursor": "50"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PEjMh9KTyLjU3H68Z3XkTk",
+     "content": "{\"customers\":[{\"id\":\"C-0041\",\"name\":\"Briistne Works\",\"country\":\"JP\"},{\"id\":\"C-0043\",\"name\":\"Miquiur Media\",\"country\":\"JP\"},{\"id\":\"C-0044\",\"name\":\"Olpel Foods\",\"country\":\"FR\"},{\"id\":\"C-0045\",\"name\":\"Miur Freight\",\"country\":\"GB\"},{\"id\":\"C-0046\",\"name\":\"Tavpel Works\",\"country\":\"GB\"},{\"id\":\"C-0047\",\"name\":\"Notenham Studio\",\"country\":\"GB\"},{\"id\":\"C-0052\",\"name\":\"Shami Health\",\"country\":\"US\"},{\"id\":\"C-0055\",\"name\":\"Mimi Labs\",\"country\":\"GB\"},{\"id\":\"C-0057\",\"name\":\"Arist Foods\",\"country\":\"GB\"},{\"id\":\"C-0059\",\"name\":\"Urzo Media\",\"country\":\"BR\"},{\"id\":\"C-0060\",\"name\":\"Briistsha Labs\",\"country\":\"FR\"},{\"id\":\"C-0061\",\"name\":\"Hamzour Logistics\",\"country\":\"US\"},{\"id\":\"C-0062\",\"name\":\"Roro Media\",\"country\":\"DE\"},{\"id\":\"C-0063\",\"name\":\"Bribrizo Studio\",\"country\":\"BR\"},{\"id\":\"C-0065\",\"name\":\"Kapel Studio\",\"country\":\"BR\"},{\"id\":\"C-0067\",\"name\":\"Zono Foods\",\"country\":\"DE\"},{\"id\":\"C-0068\",\"name\":\"Arham Media\",\"country\":\"BR\"},{\"id\":\"C-0069\",\"name\":\"Nourzo Works\",\"country\":\"JP\"},{\"id\":\"C-0070\",\"name\":\"Delno Media\",\"country\":\"FR\"},{\"id\":\"C-0072\",\"name\":\"Istno Works\",\"country\":\"DE\"},{\"id\":\"C-0074\",\"name\":\"Deltenvo Foods\",\"country\":\"FR\"},{\"id\":\"C-0077\",\"name\":\"Arur Labs\",\"country\":\"US\"},{\"id\":\"C-0078\",\"name\":\"Vozo Foods\",\"country\":\"DE\"},{\"id\":\"C-0079\",\"name\":\"Shapelne Logistics\",\"country\":\"GB\"},{\"id\":\"C-0082\",\"name\":\"Shadel Freight\",\"country\":\"BR\"}],\"nextCursor\":\"50\",\"total\":73}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_014q2qKKkNwsnezqC4tF14MS",
+     "content": "{\"customers\":[{\"id\":\"C-0083\",\"name\":\"Pelten Freight\",\"country\":\"JP\"},{\"id\":\"C-0084\",\"name\":\"Artavist Logistics\",\"country\":\"BR\"},{\"id\":\"C-0086\",\"name\":\"Noqui Logistics\",\"country\":\"US\"},{\"id\":\"C-0087\",\"name\":\"Kaolpel Freight\",\"country\":\"US\"},{\"id\":\"C-0088\",\"name\":\"Istshaol Studio\",\"country\":\"JP\"},{\"id\":\"C-0089\",\"name\":\"Miarham Foods\",\"country\":\"BR\"},{\"id\":\"C-0092\",\"name\":\"Kaqui Health\",\"country\":\"DE\"},{\"id\":\"C-0095\",\"name\":\"Shakaol Freight\",\"country\":\"JP\"},{\"id\":\"C-0096\",\"name\":\"Urar Works\",\"country\":\"DE\"},{\"id\":\"C-0097\",\"name\":\"Isttavar Media\",\"country\":\"BR\"},{\"id\":\"C-0098\",\"name\":\"Tavrodel Works\",\"country\":\"GB\"},{\"id\":\"C-0102\",\"name\":\"Quiarro Labs\",\"country\":\"BR\"},{\"id\":\"C-0103\",\"name\":\"Urlusha Foods\",\"country\":\"BR\"},{\"id\":\"C-0105\",\"name\":\"Arno Health\",\"country\":\"DE\"},{\"id\":\"C-0106\",\"name\":\"Arurol Foods\",\"country\":\"BR\"},{\"id\":\"C-0107\",\"name\":\"Nenone Foods\",\"country\":\"FR\"},{\"id\":\"C-0108\",\"name\":\"Olhammi Media\",\"country\":\"FR\"},{\"id\":\"C-0109\",\"name\":\"Olham Works\",\"country\":\"GB\"},{\"id\":\"C-0112\",\"name\":\"Miurist Studio\",\"country\":\"DE\"},{\"id\":\"C-0114\",\"name\":\"Briqui Systems\",\"country\":\"JP\"},{\"id\":\"C-0117\",\"name\":\"Kami Labs\",\"country\":\"GB\"},{\"id\":\"C-0118\",\"name\":\"Istbri Systems\",\"country\":\"US\"},{\"id\":\"C-0119\",\"name\":\"Roten Freight\",\"country\":\"BR\"}],\"nextCursor\":null,\"total\":73}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSggoKEAgUGAI4AUIIdGhpbmtpbmcSDDc/fS64iG+3zmlbeBoMkBG2eRhzOIw9853GIjB8H204lsuDp0nszfqrNagIr2TGWenCUcIbFxplu15rQH2eKPdkD3jP0j7jFzm/ExsqnwkM61emLZ+7gwaw6OaB2FPQDPu17LZHdeFfMB7kn/TGlIEVGcktaa05WkguCzt13nvnK7A1CV+o7hLEzrQVp+ZNWxtK5wFSzQTTl5URHJAn4qqLKk5npwGlcrvYxag0l082ti+xiqz2C4u0yNV290AZSUpfi8BDrtWMfY/MplTphKJPm0ohbG+KsMfN8kefNz00Uadv0PGCzIi1fCPeFOZYnzWqt5rxiuoCwBpJrzsnKkB7A82JKQ2kKgn4YMuUCwTZwgR5zh300fzbHN98qV6pgxyKtM/Xd5+oyYayqoc0EuFbSprjFaQ7IulCgSpW3bU63sMpuWeDmlW++MhhJJDRwFLbS3Fy+9mMQ/kF+d2brOEds8j5oHB3A5rio+FPuWCkTaeS9+KI+thI73LyIko1g6HgXGYbgjba+UnrV5KBpE8seKLDaKar6zN6c/23P8jbAwz8Lc/F8/e8CEvM21RoN5hjUyx6JVGdZXwHzlMXM0NKXU9U7SwoS/9FzhjPMzM5d/+azIfy5Qx7a8imsiWmSa4u6s8CqPL75UqojAg/Lly3qJiAXfLjRN5M3Ayy4IDTO/hM42tLhfZc3C2ZK6/ROV7wZD26DLTY9wbZCgLfGgm+uzBBJlH8dnqTczVJaUOXouNpi0MCWdUG9i2QJYw2e8/nOtQ3+PqMm1CXOUMtVF/E9HVCfrz1VOFH+/K+obLRyBy6mLDoyhf4WwlETn61/ubf9cpQZcwGmi+0X59PBAkcuG26fERj6NzRSIvCz7Yr9IabTsk1bk1nUOkHB8qKceHP7Hh6bCRy4UKUiSv8sIjOQeEjBjuLvY83v0/+Utck+I0aenaErGlTGmvZ/gMTI8br5Mpur0MU4XlndwKhTOSj80+Dj7N69ObL5CeUTeQ+RtRmhQ8w6226y1LWdD0c602hv7K1YJQq7zvFPSXZMoi4oG9LKP9749vF4c++z1/p+/4SEdzScPlLRSIcTCRDug6yosym3fOLR8CM9GPH5NmcozE0XBnuqlHt82/ZT/8nNLFgkPSNz/HY+6YidR2TMBW8rnALiAfQ9LaNCLK4AGYh1wMPAl2foesvlpoVpWahYYxrmW5U1KU+V/8yxiUpGWrHWkBIb13ioDTNbS+hjeO28tbS2QdL+k1G3ffLPrD7OoXFpwIxO8t0wcfCCLYVSt6LkKNt+yaeSV+OAoTSlvKafF/H0wO4V+wpfR9o6+8j89JZhjwrZdymAtz8OX9LGQZWSoHsaKQcCqQo7UKw3ZQB5fuhCeRw2sioMulYS8x7bOV5aHPBM0GLhrvJeRSfXEChU2SqnBDVrAW9KIMZrqE7FCoaSyyWpDBFg+6YqgyiGs4Q577XjTvUFEkcKggaEKBl1XkU614Td/hrkDszvWQjeDc16U8qsXj/+vcLxBa0k9/tvul6SqEm6hq0qsIBcd2bvoksnjXnAcf3z6lheZ4NFAGIQKpQQYPz4blNp44O7KJcHEng1VZ98FIRN4C4ihgmRjtZVNw/UdWgGpvAihA1ugUIHy9kyfvU++aNKoXHAA/ITRghhhA6V75wlwP8qBScCW70/4H93vsFV8d1GAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MKZmsN6JfUCbX9UMSQkZ7C",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0001",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KVLojgPCErSLKH3ZhyA1E9",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0002",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MRvtzMtZ2Vfuwv21184u7F",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0003",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01F1CGAbsgDanXbVDQeTVQ7k",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0005",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NwzyAHrW79Eaqx6aAc2HUx",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0006",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017g5PQvdw3A9AnjjkVdwvdj",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0007",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VcyoUEpxRbYtdxsFFEiLrR",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0009",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015gco1hkbEZnU8pxzKBNM8Y",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0011",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HQ7h97ndnC3cyVMBmFRhR4",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0013",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01SBaVhfC1tostwURY3eWVjr",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0014",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01ShqNVrgnbQAaV74ZA8cxKx",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0017",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01CeM5DCeuc9NwPuymsXK9yP",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0018",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GDtgEiPfxUKQpQ5nabfM3a",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0019",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019r2nYqBXRRSjBMe4P5LKGo",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0022",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FG8HxznLZuSeopSoebraxU",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0025",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011nMB3y3C7EMemBoc2tZYBD",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0028",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Nw226o8GSS8nE5UddiZcup",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0029",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Wp6RGwHd8QsEtNoPUkmdxB",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0030",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PoTkvcHcNB1ZcdFhAgN2JQ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0031",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01UyxVAKMSjND9dPHRSzM2v6",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0032",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Y7UVABAMVmgZPyGpv4cGXf",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0033",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KgMUGeW5aQBVAsUH7PHZpT",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0035",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KDUAiKgXF2DmN8PoPyYNRa",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0037",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EFGxwYZZAbseLWbRJCX3Qy",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0038",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FKZVoMnRYFGHavuik3izjA",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0039",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MKZmsN6JfUCbX9UMSQkZ7C",
+     "content": "{\"invoices\":[{\"id\":\"INV-00002\",\"amount\":500,\"status\":\"overdue\",\"dueDate\":\"2026-04-17\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KVLojgPCErSLKH3ZhyA1E9",
+     "content": "{\"invoices\":[{\"id\":\"INV-00004\",\"amount\":11006,\"status\":\"overdue\",\"dueDate\":\"2026-03-10\",\"paidDate\":null},{\"id\":\"INV-00007\",\"amount\":10064,\"status\":\"overdue\",\"dueDate\":\"2026-02-28\",\"paidDate\":null},{\"id\":\"INV-00008\",\"amount\":1942,\"status\":\"overdue\",\"dueDate\":\"2026-06-03\",\"paidDate\":null},{\"id\":\"INV-00009\",\"amount\":7213,\"status\":\"overdue\",\"dueDate\":\"2026-03-05\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MRvtzMtZ2Vfuwv21184u7F",
+     "content": "{\"invoices\":[{\"id\":\"INV-00012\",\"amount\":656,\"status\":\"overdue\",\"dueDate\":\"2026-05-17\",\"paidDate\":null},{\"id\":\"INV-00015\",\"amount\":14988,\"status\":\"overdue\",\"dueDate\":\"2026-08-23\",\"paidDate\":null},{\"id\":\"INV-00017\",\"amount\":1616,\"status\":\"overdue\",\"dueDate\":\"2026-04-10\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01F1CGAbsgDanXbVDQeTVQ7k",
+     "content": "{\"invoices\":[{\"id\":\"INV-00023\",\"amount\":1979,\"status\":\"overdue\",\"dueDate\":\"2026-07-09\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NwzyAHrW79Eaqx6aAc2HUx",
+     "content": "{\"invoices\":[{\"id\":\"INV-00026\",\"amount\":3978,\"status\":\"overdue\",\"dueDate\":\"2026-09-25\",\"paidDate\":null},{\"id\":\"INV-00027\",\"amount\":6513,\"status\":\"overdue\",\"dueDate\":\"2026-10-16\",\"paidDate\":null},{\"id\":\"INV-00028\",\"amount\":8277,\"status\":\"overdue\",\"dueDate\":\"2026-04-05\",\"paidDate\":null},{\"id\":\"INV-00029\",\"amount\":3749,\"status\":\"overdue\",\"dueDate\":\"2026-04-07\",\"paidDate\":null},{\"id\":\"INV-00030\",\"amount\":6524,\"status\":\"overdue\",\"dueDate\":\"2026-03-02\",\"paidDate\":null},{\"id\":\"INV-00032\",\"amount\":7836,\"status\":\"overdue\",\"dueDate\":\"2026-04-08\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017g5PQvdw3A9AnjjkVdwvdj",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VcyoUEpxRbYtdxsFFEiLrR",
+     "content": "{\"invoices\":[{\"id\":\"INV-00041\",\"amount\":7396,\"status\":\"overdue\",\"dueDate\":\"2026-02-22\",\"paidDate\":null},{\"id\":\"INV-00042\",\"amount\":8676,\"status\":\"overdue\",\"dueDate\":\"2026-03-22\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015gco1hkbEZnU8pxzKBNM8Y",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HQ7h97ndnC3cyVMBmFRhR4",
+     "content": "{\"invoices\":[{\"id\":\"INV-00066\",\"amount\":1776,\"status\":\"overdue\",\"dueDate\":\"2026-02-28\",\"paidDate\":null},{\"id\":\"INV-00067\",\"amount\":12933,\"status\":\"overdue\",\"dueDate\":\"2026-06-11\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SBaVhfC1tostwURY3eWVjr",
+     "content": "{\"invoices\":[{\"id\":\"INV-00073\",\"amount\":10236,\"status\":\"overdue\",\"dueDate\":\"2026-07-14\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01ShqNVrgnbQAaV74ZA8cxKx",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CeM5DCeuc9NwPuymsXK9yP",
+     "content": "{\"invoices\":[{\"id\":\"INV-00095\",\"amount\":7218,\"status\":\"overdue\",\"dueDate\":\"2026-03-12\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GDtgEiPfxUKQpQ5nabfM3a",
+     "content": "{\"invoices\":[{\"id\":\"INV-00099\",\"amount\":3944,\"status\":\"overdue\",\"dueDate\":\"2026-10-06\",\"paidDate\":null},{\"id\":\"INV-00100\",\"amount\":7322,\"status\":\"overdue\",\"dueDate\":\"2026-03-23\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019r2nYqBXRRSjBMe4P5LKGo",
+     "content": "{\"invoices\":[{\"id\":\"INV-00117\",\"amount\":6902,\"status\":\"overdue\",\"dueDate\":\"2026-05-16\",\"paidDate\":null},{\"id\":\"INV-00119\",\"amount\":4212,\"status\":\"overdue\",\"dueDate\":\"2026-07-04\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FG8HxznLZuSeopSoebraxU",
+     "content": "{\"invoices\":[{\"id\":\"INV-00126\",\"amount\":9835,\"status\":\"overdue\",\"dueDate\":\"2026-09-11\",\"paidDate\":null},{\"id\":\"INV-00127\",\"amount\":10438,\"status\":\"overdue\",\"dueDate\":\"2026-05-20\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011nMB3y3C7EMemBoc2tZYBD",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Nw226o8GSS8nE5UddiZcup",
+     "content": "{\"invoices\":[{\"id\":\"INV-00151\",\"amount\":11093,\"status\":\"overdue\",\"dueDate\":\"2026-07-31\",\"paidDate\":null},{\"id\":\"INV-00152\",\"amount\":14352,\"status\":\"overdue\",\"dueDate\":\"2026-08-19\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Wp6RGwHd8QsEtNoPUkmdxB",
+     "content": "{\"invoices\":[{\"id\":\"INV-00158\",\"amount\":14253,\"status\":\"overdue\",\"dueDate\":\"2026-08-22\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PoTkvcHcNB1ZcdFhAgN2JQ",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UyxVAKMSjND9dPHRSzM2v6",
+     "content": "{\"invoices\":[{\"id\":\"INV-00161\",\"amount\":6870,\"status\":\"overdue\",\"dueDate\":\"2026-07-13\",\"paidDate\":null},{\"id\":\"INV-00164\",\"amount\":6990,\"status\":\"overdue\",\"dueDate\":\"2026-04-09\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Y7UVABAMVmgZPyGpv4cGXf",
+     "content": "{\"invoices\":[{\"id\":\"INV-00168\",\"amount\":12984,\"status\":\"overdue\",\"dueDate\":\"2026-08-10\",\"paidDate\":null},{\"id\":\"INV-00170\",\"amount\":11271,\"status\":\"overdue\",\"dueDate\":\"2026-07-12\",\"paidDate\":null},{\"id\":\"INV-00171\",\"amount\":1577,\"status\":\"overdue\",\"dueDate\":\"2026-03-08\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KgMUGeW5aQBVAsUH7PHZpT",
+     "content": "{\"invoices\":[{\"id\":\"INV-00177\",\"amount\":3919,\"status\":\"overdue\",\"dueDate\":\"2026-03-25\",\"paidDate\":null},{\"id\":\"INV-00178\",\"amount\":11259,\"status\":\"overdue\",\"dueDate\":\"2026-01-12\",\"paidDate\":null},{\"id\":\"INV-00180\",\"amount\":6801,\"status\":\"overdue\",\"dueDate\":\"2026-04-02\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KDUAiKgXF2DmN8PoPyYNRa",
+     "content": "{\"invoices\":[{\"id\":\"INV-00189\",\"amount\":6897,\"status\":\"overdue\",\"dueDate\":\"2026-03-08\",\"paidDate\":null},{\"id\":\"INV-00190\",\"amount\":14359,\"status\":\"overdue\",\"dueDate\":\"2026-01-27\",\"paidDate\":null},{\"id\":\"INV-00192\",\"amount\":11692,\"status\":\"overdue\",\"dueDate\":\"2026-07-20\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EFGxwYZZAbseLWbRJCX3Qy",
+     "content": "{\"invoices\":[{\"id\":\"INV-00196\",\"amount\":4626,\"status\":\"overdue\",\"dueDate\":\"2026-01-17\",\"paidDate\":null},{\"id\":\"INV-00199\",\"amount\":6158,\"status\":\"overdue\",\"dueDate\":\"2026-03-08\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FKZVoMnRYFGHavuik3izjA",
+     "content": "{\"invoices\":[]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01AgfcJwbSN7QNfFwDZcPaCM",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0041",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RWceWhYGnQfVVcLgj18dWB",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0043",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01CRgWzUS6U7sD4mVAqpzurp",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0044",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PsAwpz9cBTjRah5HsUveF1",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0045",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01U8NNqJQi3hpjoWobCoAT3D",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0046",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HQdUq55VfhEYRb453h7bQ9",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0047",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016d2RDfHngHWySVX391MwJM",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0052",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GDeLin7e2TiyuuNgEScCoc",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0055",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01USCUenZiaPsEZjamDuGqJi",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0057",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019Jo4RLwTZBH5AT8iRQunEw",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0059",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DUasXwHZSABPKwfnHfkVFd",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0060",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VQJ39neXdf3Xquth4MFVCE",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0061",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KQkAA3pyUoGbGyHo6MBnuJ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0062",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EERcXYPBRWQ3cHkyXFRy8h",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0063",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013EfF4estDeR5EuUV2s8942",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0065",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01W46vN8uqeCuBk7wnqsrYPf",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0067",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0147mLZ2uw8WPvjXVfudAf8M",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0068",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018r8Kqez6EyNFg4rK2AXQUV",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0069",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011SHH2KVNuqhyUUJgdTqfr5",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0070",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01BMUb4HPtV7duCVqpJa3Fk1",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0072",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01L6UVFdsinxduzNFY1msZnE",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0074",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013zpYra7ikqGPQCCUiY3h64",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0077",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KCih2ZhvjovnNLim4UGFeh",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0078",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011V6Dht8uRLpQCdcQ4hTmGK",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0079",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Tm8fB2jDrwfWDAk6LXWrb6",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0082",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AgfcJwbSN7QNfFwDZcPaCM",
+     "content": "{\"invoices\":[{\"id\":\"INV-00210\",\"amount\":10654,\"status\":\"overdue\",\"dueDate\":\"2026-08-12\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RWceWhYGnQfVVcLgj18dWB",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CRgWzUS6U7sD4mVAqpzurp",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PsAwpz9cBTjRah5HsUveF1",
+     "content": "{\"invoices\":[{\"id\":\"INV-00230\",\"amount\":8433,\"status\":\"overdue\",\"dueDate\":\"2026-01-19\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01U8NNqJQi3hpjoWobCoAT3D",
+     "content": "{\"invoices\":[{\"id\":\"INV-00232\",\"amount\":9642,\"status\":\"overdue\",\"dueDate\":\"2026-01-11\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HQdUq55VfhEYRb453h7bQ9",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016d2RDfHngHWySVX391MwJM",
+     "content": "{\"invoices\":[{\"id\":\"INV-00259\",\"amount\":12605,\"status\":\"overdue\",\"dueDate\":\"2026-10-30\",\"paidDate\":null},{\"id\":\"INV-00260\",\"amount\":8113,\"status\":\"overdue\",\"dueDate\":\"2026-01-30\",\"paidDate\":null},{\"id\":\"INV-00261\",\"amount\":5982,\"status\":\"overdue\",\"dueDate\":\"2026-04-13\",\"paidDate\":null},{\"id\":\"INV-00262\",\"amount\":5648,\"status\":\"overdue\",\"dueDate\":\"2026-04-12\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GDeLin7e2TiyuuNgEScCoc",
+     "content": "{\"invoices\":[{\"id\":\"INV-00278\",\"amount\":4160,\"status\":\"overdue\",\"dueDate\":\"2026-06-19\",\"paidDate\":null},{\"id\":\"INV-00279\",\"amount\":1170,\"status\":\"overdue\",\"dueDate\":\"2026-03-31\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01USCUenZiaPsEZjamDuGqJi",
+     "content": "{\"invoices\":[{\"id\":\"INV-00286\",\"amount\":7672,\"status\":\"overdue\",\"dueDate\":\"2026-04-29\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019Jo4RLwTZBH5AT8iRQunEw",
+     "content": "{\"invoices\":[{\"id\":\"INV-00298\",\"amount\":9028,\"status\":\"overdue\",\"dueDate\":\"2026-05-26\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DUasXwHZSABPKwfnHfkVFd",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VQJ39neXdf3Xquth4MFVCE",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KQkAA3pyUoGbGyHo6MBnuJ",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EERcXYPBRWQ3cHkyXFRy8h",
+     "content": "{\"invoices\":[{\"id\":\"INV-00306\",\"amount\":5673,\"status\":\"overdue\",\"dueDate\":\"2026-05-30\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013EfF4estDeR5EuUV2s8942",
+     "content": "{\"invoices\":[{\"id\":\"INV-00315\",\"amount\":2218,\"status\":\"overdue\",\"dueDate\":\"2026-10-15\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01W46vN8uqeCuBk7wnqsrYPf",
+     "content": "{\"invoices\":[{\"id\":\"INV-00325\",\"amount\":7475,\"status\":\"overdue\",\"dueDate\":\"2026-07-13\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0147mLZ2uw8WPvjXVfudAf8M",
+     "content": "{\"invoices\":[{\"id\":\"INV-00326\",\"amount\":780,\"status\":\"overdue\",\"dueDate\":\"2026-05-02\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018r8Kqez6EyNFg4rK2AXQUV",
+     "content": "{\"invoices\":[{\"id\":\"INV-00332\",\"amount\":4802,\"status\":\"overdue\",\"dueDate\":\"2026-10-22\",\"paidDate\":null},{\"id\":\"INV-00333\",\"amount\":17862,\"status\":\"overdue\",\"dueDate\":\"2026-10-02\",\"paidDate\":null},{\"id\":\"INV-00335\",\"amount\":1396,\"status\":\"overdue\",\"dueDate\":\"2026-09-25\",\"paidDate\":null},{\"id\":\"INV-00336\",\"amount\":3127,\"status\":\"overdue\",\"dueDate\":\"2026-07-29\",\"paidDate\":null},{\"id\":\"INV-00338\",\"amount\":12423,\"status\":\"overdue\",\"dueDate\":\"2026-09-19\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011SHH2KVNuqhyUUJgdTqfr5",
+     "content": "{\"invoices\":[{\"id\":\"INV-00340\",\"amount\":16176,\"status\":\"overdue\",\"dueDate\":\"2026-04-29\",\"paidDate\":null},{\"id\":\"INV-00341\",\"amount\":960,\"status\":\"overdue\",\"dueDate\":\"2026-03-24\",\"paidDate\":null},{\"id\":\"INV-00344\",\"amount\":12390,\"status\":\"overdue\",\"dueDate\":\"2026-03-24\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BMUb4HPtV7duCVqpJa3Fk1",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01L6UVFdsinxduzNFY1msZnE",
+     "content": "{\"invoices\":[{\"id\":\"INV-00365\",\"amount\":8536,\"status\":\"overdue\",\"dueDate\":\"2026-07-30\",\"paidDate\":null},{\"id\":\"INV-00368\",\"amount\":9644,\"status\":\"overdue\",\"dueDate\":\"2026-01-24\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013zpYra7ikqGPQCCUiY3h64",
+     "content": "{\"invoices\":[{\"id\":\"INV-00378\",\"amount\":6573,\"status\":\"overdue\",\"dueDate\":\"2026-07-23\",\"paidDate\":null},{\"id\":\"INV-00381\",\"amount\":2210,\"status\":\"overdue\",\"dueDate\":\"2026-09-22\",\"paidDate\":null},{\"id\":\"INV-00382\",\"amount\":22585,\"status\":\"overdue\",\"dueDate\":\"2026-05-13\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KCih2ZhvjovnNLim4UGFeh",
+     "content": "{\"invoices\":[{\"id\":\"INV-00385\",\"amount\":9697,\"status\":\"overdue\",\"dueDate\":\"2026-10-27\",\"paidDate\":null},{\"id\":\"INV-00386\",\"amount\":8643,\"status\":\"overdue\",\"dueDate\":\"2026-06-02\",\"paidDate\":null},{\"id\":\"INV-00387\",\"amount\":19177,\"status\":\"overdue\",\"dueDate\":\"2026-06-09\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011V6Dht8uRLpQCdcQ4hTmGK",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Tm8fB2jDrwfWDAk6LXWrb6",
+     "content": "{\"invoices\":[{\"id\":\"INV-00406\",\"amount\":833,\"status\":\"overdue\",\"dueDate\":\"2026-03-12\",\"paidDate\":null},{\"id\":\"INV-00408\",\"amount\":4400,\"status\":\"overdue\",\"dueDate\":\"2026-08-11\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSkQsKEAgUGAI4AUIIdGhpbmtpbmcSDFotPVN8ZBM7Oc/3GxoMus+beKEHRUEwQMLSIjBGMf3r5oHZpC2LrhAtes6D5Tp5QZubbehh59G3tNg4Rc1h+fL40FIm45KN6sLDRI8qrgrO+9CNfmfLZnVcx7ForHbw5QQ5WR8uagi0RIvbY0eoxU8iig+ZfvQdhBKfi9VTpNTVqipU57zJ74mJcP6ROZhcAtI7wWoKydU2CJcg7C47SrMMsbKrJ0AyarckAr7DVXfUTM7GtfN75zxZCmSmZjXjoCwlwkC2JuQ2og36lnZKJldA7NRQTmLhP+dUSDzdyTmnIJ9gLL/I+EGOiuT5o80FNCDSjNBr6bqU747V/jE/c+yerEpbQkwATN4Cq9Fcig0xGfU2HOXIz6EL6df4ghJc1rko0+GJMCGaIXP3Coj38nBwkBwJhqQt6u7+157i7p/ftGcEVYzYXVE/wqoSfrGYqtTqax5KsDcPTCYhe8KJdOdY+SFOsURzJb2mylI99o5ISG9WbZ3mSUZYX+Djq2H77DcPjnYRbunOgcVLMTcZzhE2/l6Qg43KiWeSTLB3rW0GC24WOr9x58nN1uPW39/IDqYa9bit7NF/QVjPBX45I8prbqFMYOc0hr9UY63zEqeAabHZYmqkRIHA0+OnyQUrO5sdwwM5hewH7s8KXJ3kNvCw3S9cLJQUKGmB3B5J4dIRzqQPeRnVL2Dgt+xvEJTc9q0zFnVy6bHMbEZKG0NKtLxs7K7i7xT0Zg6GDls2k6YNamqUd1aDcZDhMIM2BtWNb+HfnDyzjcSx1JypN65okVv1npkd2TinGI1wbPkK5z6pqwvS6Y74J3shHsV7eLjAiR7Wc8u2dNmE2Xv4uDbN1O7vGX4ofkiKYSfzTkyFU0GxTAK11+vMRY5JERGYYGZbPpr6xSk2v0+0NweRPZ0Mc/UAxhUR50XLKd6YvBmHaj45MbPqTBsLAMGW+N2lYbr1lGZGcNpf9LzriRy/iBo7rTgvLbW34f/MvxmNtH4OEzAF6dHztwNutpRZkP+CAWiQdK+vVFBnY469LabFUTwpF2XwZKFq3Q7SjAq7PPKJoRzfbtKRqc5bdNvRsvgdEXm557KebVwnW3cVff5iDmmudUlsrRFqz4JPS1DMNeINETh5vA3nyVtjiczNq4LqKMWkCFNVweT7lJEvV7Ptchl0aTaDnhZ3q+Q/d851xRgUDNeUyw7C8KIN2jBLm1cLV1fsfl5rfS9xzv25UBlnlciD661yjWxBVxiQPxf72ak/inJCVyzdJRaDWsrj4uRJRgTSuinHB4FZtnQd8sUiF3r6QvcSc4AleGC3RsE930B97rhCGbnAIFcgQ606MBsSo5WQhN33P7nVEJKU59Q/gn6GI4U5fohjrP/pm4pXziadnfWZDv+cXQrIGtH1IernrbwWxARO9sKpjo/YzEVmol93rDSte6EETh+nMIP8ZXycB0lkJ6QTJ0vOerH16ja+jyZPgpNuwMPWzriJ9djQAYRdeI3P/koVwCYLYbp3q0vRgKpbRZPoy2VMvbq7XbdwZTb+1JBMoHuwk3gi+mzizWnqTmkvSl2FjomLWPk0LiKbc07BNpoFIikrrUprQ3bQ7Fxf6lfClBpuodh8eu5N48IVwKP+F3stU+dWFdYrWa266tly8ely6M+eC7dx/I2YnOpOARH4sDqAZOFCRQky9Cr36KSwlWVgDp6QVHZtGz6baDU+uKFDYvC7bCV7ejAhcxEQyWeNZXvsbijUuuzw32cdeLiceOvOjGu0CMkwcamQxiQDiveKWoXuJLIRgVn1HBZgx8338/VnThbrF+ciQH5bCs2+7QVbAV7GclGtGlvoBHU00/H1XuvCA+uCLJxgOUhcFkTpAg/yoE3IqBuKLvgYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YHFqVRQcSXMS4Kkx75wtNK",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0083",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XfWxgwzvtvDMgGLbj1Rh6V",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0084",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FCgvFTK6U3hZvQ3icWiW97",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0086",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013jFkur65QpLvrk73AYfBnM",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0087",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01AgUN1MUQYqccKQYdcGGDfG",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0088",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JSXoCPXNu9j2TeCox6PAoc",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0089",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016LyfMW7kYWd6kMWhVnapxQ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0092",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01AuUhVfbi6JoR4DzUQ7hFys",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0095",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JxgDzvo5RmvnpYK8mXUR35",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0096",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Cwbdro8aS6MnegbwyHLKwL",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0097",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018MqtSDJf4NAoQmbKEDKtYA",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0098",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XYR81ofzj8rUkpcV5nAp8r",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0102",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018mSs2tgVkovGHCQJKhoFU1",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0103",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XWHTmXpqWF5RjNDXatCjXX",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0105",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018FXCvm1JFFQFABsi22gXMa",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0106",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01TnawX1rns1LpFBE9dP8JL1",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0107",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Hd8ob7oCxYa1d9NfDCBwFm",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0108",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VHvzdsx2378UoE2VSo2akn",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0109",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016yky5Gfiqux2d53zjGeqiF",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0112",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FPcaF52DXqWwrcQMf3NG6G",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0114",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Mxpt52XPSQi74H2CADd1xQ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0117",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011wJzrsKy7H2q3REemxjrqg",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0118",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012GLEudaLH89zzzPvfa2vq7",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0119",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YHFqVRQcSXMS4Kkx75wtNK",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XfWxgwzvtvDMgGLbj1Rh6V",
+     "content": "{\"invoices\":[{\"id\":\"INV-00416\",\"amount\":3588,\"status\":\"overdue\",\"dueDate\":\"2026-02-11\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FCgvFTK6U3hZvQ3icWiW97",
+     "content": "{\"invoices\":[{\"id\":\"INV-00423\",\"amount\":4825,\"status\":\"overdue\",\"dueDate\":\"2026-10-25\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013jFkur65QpLvrk73AYfBnM",
+     "content": "{\"invoices\":[{\"id\":\"INV-00426\",\"amount\":2148,\"status\":\"overdue\",\"dueDate\":\"2026-02-13\",\"paidDate\":null},{\"id\":\"INV-00427\",\"amount\":2736,\"status\":\"overdue\",\"dueDate\":\"2026-04-03\",\"paidDate\":null},{\"id\":\"INV-00429\",\"amount\":7294,\"status\":\"overdue\",\"dueDate\":\"2026-04-29\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AgUN1MUQYqccKQYdcGGDfG",
+     "content": "{\"invoices\":[{\"id\":\"INV-00433\",\"amount\":10142,\"status\":\"overdue\",\"dueDate\":\"2026-06-11\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JSXoCPXNu9j2TeCox6PAoc",
+     "content": "{\"invoices\":[{\"id\":\"INV-00435\",\"amount\":1336,\"status\":\"overdue\",\"dueDate\":\"2026-03-08\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016LyfMW7kYWd6kMWhVnapxQ",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AuUhVfbi6JoR4DzUQ7hFys",
+     "content": "{\"invoices\":[{\"id\":\"INV-00470\",\"amount\":3936,\"status\":\"overdue\",\"dueDate\":\"2026-03-20\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JxgDzvo5RmvnpYK8mXUR35",
+     "content": "{\"invoices\":[{\"id\":\"INV-00472\",\"amount\":6476,\"status\":\"overdue\",\"dueDate\":\"2026-07-30\",\"paidDate\":null},{\"id\":\"INV-00474\",\"amount\":3249,\"status\":\"overdue\",\"dueDate\":\"2026-07-29\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Cwbdro8aS6MnegbwyHLKwL",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018MqtSDJf4NAoQmbKEDKtYA",
+     "content": "{\"invoices\":[{\"id\":\"INV-00481\",\"amount\":5891,\"status\":\"overdue\",\"dueDate\":\"2026-02-03\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XYR81ofzj8rUkpcV5nAp8r",
+     "content": "{\"invoices\":[{\"id\":\"INV-00501\",\"amount\":1937,\"status\":\"overdue\",\"dueDate\":\"2026-01-23\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018mSs2tgVkovGHCQJKhoFU1",
+     "content": "{\"invoices\":[{\"id\":\"INV-00509\",\"amount\":12010,\"status\":\"overdue\",\"dueDate\":\"2026-08-24\",\"paidDate\":null},{\"id\":\"INV-00510\",\"amount\":3207,\"status\":\"overdue\",\"dueDate\":\"2026-10-11\",\"paidDate\":null},{\"id\":\"INV-00511\",\"amount\":3330,\"status\":\"overdue\",\"dueDate\":\"2026-04-30\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XWHTmXpqWF5RjNDXatCjXX",
+     "content": "{\"invoices\":[{\"id\":\"INV-00522\",\"amount\":4028,\"status\":\"overdue\",\"dueDate\":\"2026-01-21\",\"paidDate\":null},{\"id\":\"INV-00523\",\"amount\":10042,\"status\":\"overdue\",\"dueDate\":\"2026-04-27\",\"paidDate\":null},{\"id\":\"INV-00524\",\"amount\":9757,\"status\":\"overdue\",\"dueDate\":\"2026-09-20\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018FXCvm1JFFQFABsi22gXMa",
+     "content": "{\"invoices\":[{\"id\":\"INV-00530\",\"amount\":8980,\"status\":\"overdue\",\"dueDate\":\"2026-06-15\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TnawX1rns1LpFBE9dP8JL1",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Hd8ob7oCxYa1d9NfDCBwFm",
+     "content": "{\"invoices\":[{\"id\":\"INV-00537\",\"amount\":5775,\"status\":\"overdue\",\"dueDate\":\"2026-02-26\",\"paidDate\":null},{\"id\":\"INV-00541\",\"amount\":4823,\"status\":\"overdue\",\"dueDate\":\"2026-09-21\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VHvzdsx2378UoE2VSo2akn",
+     "content": "{\"invoices\":[{\"id\":\"INV-00548\",\"amount\":5741,\"status\":\"overdue\",\"dueDate\":\"2026-01-09\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016yky5Gfiqux2d53zjGeqiF",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FPcaF52DXqWwrcQMf3NG6G",
+     "content": "{\"invoices\":[{\"id\":\"INV-00572\",\"amount\":8297,\"status\":\"overdue\",\"dueDate\":\"2026-10-23\",\"paidDate\":null},{\"id\":\"INV-00574\",\"amount\":5355,\"status\":\"overdue\",\"dueDate\":\"2026-03-23\",\"paidDate\":null},{\"id\":\"INV-00575\",\"amount\":10185,\"status\":\"overdue\",\"dueDate\":\"2026-10-09\",\"paidDate\":null},{\"id\":\"INV-00578\",\"amount\":11185,\"status\":\"overdue\",\"dueDate\":\"2026-06-23\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Mxpt52XPSQi74H2CADd1xQ",
+     "content": "{\"invoices\":[{\"id\":\"INV-00591\",\"amount\":5055,\"status\":\"overdue\",\"dueDate\":\"2026-04-27\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011wJzrsKy7H2q3REemxjrqg",
+     "content": "{\"invoices\":[{\"id\":\"INV-00595\",\"amount\":10976,\"status\":\"overdue\",\"dueDate\":\"2026-04-08\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012GLEudaLH89zzzPvfa2vq7",
+     "content": "{\"invoices\":[{\"id\":\"INV-00601\",\"amount\":11147,\"status\":\"overdue\",\"dueDate\":\"2026-09-12\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Pcchb6u7LLKfza8sJG3aH2",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0117",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0127opriLUbSPNbtrrZHiBjv",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0118",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XTMdQNPWgNcheAfZ6tcDk5",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0119",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RS8m8Mj8ao2Uy9RPqa2Yye",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0112",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01LskoNHuY7LA8Uq9WALt5Fe",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0114",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01M51Dd9n31CU4Qt7tWomYVH",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0109",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Pcchb6u7LLKfza8sJG3aH2",
+     "content": "{\"invoices\":[{\"id\":\"INV-00591\",\"amount\":5055,\"status\":\"overdue\",\"dueDate\":\"2026-04-27\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0127opriLUbSPNbtrrZHiBjv",
+     "content": "{\"invoices\":[{\"id\":\"INV-00595\",\"amount\":10976,\"status\":\"overdue\",\"dueDate\":\"2026-04-08\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XTMdQNPWgNcheAfZ6tcDk5",
+     "content": "{\"invoices\":[{\"id\":\"INV-00601\",\"amount\":11147,\"status\":\"overdue\",\"dueDate\":\"2026-09-12\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RS8m8Mj8ao2Uy9RPqa2Yye",
+     "content": "{\"invoices\":[]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LskoNHuY7LA8Uq9WALt5Fe",
+     "content": "{\"invoices\":[{\"id\":\"INV-00572\",\"amount\":8297,\"status\":\"overdue\",\"dueDate\":\"2026-10-23\",\"paidDate\":null},{\"id\":\"INV-00574\",\"amount\":5355,\"status\":\"overdue\",\"dueDate\":\"2026-03-23\",\"paidDate\":null},{\"id\":\"INV-00575\",\"amount\":10185,\"status\":\"overdue\",\"dueDate\":\"2026-10-09\",\"paidDate\":null},{\"id\":\"INV-00578\",\"amount\":11185,\"status\":\"overdue\",\"dueDate\":\"2026-06-23\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01M51Dd9n31CU4Qt7tWomYVH",
+     "content": "{\"invoices\":[{\"id\":\"INV-00548\",\"amount\":5741,\"status\":\"overdue\",\"dueDate\":\"2026-01-09\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DTz8JfpYAQDJnWHKiN6g4K",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0069",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012x9FJoEbgoXme1y6CWCQbj",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0078",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Csx1N2zViScctkmuB1pRBB",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0006",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01UssR8vb8nRdMvBTeJUZoGU",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0037",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013TPp2HT7QRMHYVViuBdhe3",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0052",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MW927VjfVUJHFayGJL6TUW",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0077",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DTz8JfpYAQDJnWHKiN6g4K",
+     "content": "{\"invoices\":[{\"id\":\"INV-00332\",\"amount\":4802,\"status\":\"overdue\",\"dueDate\":\"2026-10-22\",\"paidDate\":null},{\"id\":\"INV-00333\",\"amount\":17862,\"status\":\"overdue\",\"dueDate\":\"2026-10-02\",\"paidDate\":null},{\"id\":\"INV-00335\",\"amount\":1396,\"status\":\"overdue\",\"dueDate\":\"2026-09-25\",\"paidDate\":null},{\"id\":\"INV-00336\",\"amount\":3127,\"status\":\"overdue\",\"dueDate\":\"2026-07-29\",\"paidDate\":null},{\"id\":\"INV-00338\",\"amount\":12423,\"status\":\"overdue\",\"dueDate\":\"2026-09-19\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012x9FJoEbgoXme1y6CWCQbj",
+     "content": "{\"invoices\":[{\"id\":\"INV-00385\",\"amount\":9697,\"status\":\"overdue\",\"dueDate\":\"2026-10-27\",\"paidDate\":null},{\"id\":\"INV-00386\",\"amount\":8643,\"status\":\"overdue\",\"dueDate\":\"2026-06-02\",\"paidDate\":null},{\"id\":\"INV-00387\",\"amount\":19177,\"status\":\"overdue\",\"dueDate\":\"2026-06-09\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Csx1N2zViScctkmuB1pRBB",
+     "content": "{\"invoices\":[{\"id\":\"INV-00026\",\"amount\":3978,\"status\":\"overdue\",\"dueDate\":\"2026-09-25\",\"paidDate\":null},{\"id\":\"INV-00027\",\"amount\":6513,\"status\":\"overdue\",\"dueDate\":\"2026-10-16\",\"paidDate\":null},{\"id\":\"INV-00028\",\"amount\":8277,\"status\":\"overdue\",\"dueDate\":\"2026-04-05\",\"paidDate\":null},{\"id\":\"INV-00029\",\"amount\":3749,\"status\":\"overdue\",\"dueDate\":\"2026-04-07\",\"paidDate\":null},{\"id\":\"INV-00030\",\"amount\":6524,\"status\":\"overdue\",\"dueDate\":\"2026-03-02\",\"paidDate\":null},{\"id\":\"INV-00032\",\"amount\":7836,\"status\":\"overdue\",\"dueDate\":\"2026-04-08\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01UssR8vb8nRdMvBTeJUZoGU",
+     "content": "{\"invoices\":[{\"id\":\"INV-00189\",\"amount\":6897,\"status\":\"overdue\",\"dueDate\":\"2026-03-08\",\"paidDate\":null},{\"id\":\"INV-00190\",\"amount\":14359,\"status\":\"overdue\",\"dueDate\":\"2026-01-27\",\"paidDate\":null},{\"id\":\"INV-00192\",\"amount\":11692,\"status\":\"overdue\",\"dueDate\":\"2026-07-20\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013TPp2HT7QRMHYVViuBdhe3",
+     "content": "{\"invoices\":[{\"id\":\"INV-00259\",\"amount\":12605,\"status\":\"overdue\",\"dueDate\":\"2026-10-30\",\"paidDate\":null},{\"id\":\"INV-00260\",\"amount\":8113,\"status\":\"overdue\",\"dueDate\":\"2026-01-30\",\"paidDate\":null},{\"id\":\"INV-00261\",\"amount\":5982,\"status\":\"overdue\",\"dueDate\":\"2026-04-13\",\"paidDate\":null},{\"id\":\"INV-00262\",\"amount\":5648,\"status\":\"overdue\",\"dueDate\":\"2026-04-12\",\"paidDate\":null}]}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MW927VjfVUJHFayGJL6TUW",
+     "content": "{\"invoices\":[{\"id\":\"INV-00378\",\"amount\":6573,\"status\":\"overdue\",\"dueDate\":\"2026-07-23\",\"paidDate\":null},{\"id\":\"INV-00381\",\"amount\":2210,\"status\":\"overdue\",\"dueDate\":\"2026-09-22\",\"paidDate\":null},{\"id\":\"INV-00382\",\"amount\":22585,\"status\":\"overdue\",\"dueDate\":\"2026-05-13\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS4QcKEAgUGAI4AUIIdGhpbmtpbmcSDLQCBop8ywwMHboIDBoMqHo47c/nyQOPn/9OIjARFk5wxSfwlPsDY7lL9Egx3QNxHWVYluF9JyF/tMEe4Yy0UyQHlpesaZ96uOtNfh0q/gaYauqUlyaDjTH3yTvEDDCImROgg/D3V5ejg94XubZi1VkksLtEdS3Nevi0jSo1CGcm6gKNcQKWL446SkcNshOEiVydxOKbrZQMu3BKsvf/5WLSKMjr1CVDVB8zmlp4aTqJ6WcQCtoIPV+O3mH1GxKvxJoDkAWwbdsmouyqF2mYC04/POLvYvhnZJ8+CO92RxVX7yVvlyurTdR73AkGHaG5LJie33f1zaxW35AY6kwsZwcpfx5W7fD6U8EdSwXR4Cgatn7bAqEp8YKlekk1MYnzl3g7IX0eKqfCGT9pSWFeaqxkUBTuYu9IfHZB+I5J5gdxkZvPn7OQCmAw2SVTrd9gRzc67xtgQxAwX11fUBT1k4X+IvIieQwMet1VCGMKwuiLnz24HqiRIqhPVeXgEK3HFFtegSW5v3jBp3984HPF3Zw/Jvd6Av1UPVxnmpRUtUit5+/dq11Ki7I/DHd247v7yLAeWANuUAQAKnlIBAk+kkaDpUENzIzGOvVNVO5fkrMa4o2MnPV3RurI9jBlxjSBZ1988awoB0hKvzCZmud7EPG1bHObYpNMZBojlHiaxgcA5kDJHUZygmk88hkeiAUSsWUf7aj1nGBKpmp/26iInjnoduxwVC9cQvcP5fhqV1WWCWk/deEA2YvHlmZdl+ucUd1Y0Z99Iw037EFSIRuuE2kJPBP5WSx6hz3E+sewYjQ6q5gJrHOLld7XJ3Hffw7tHzJKHFvP/h8WwGhTzsFHYG9FKeNS6IvaUdHcfZbCcwJlKUcjd1Aytr4pypEaWJ1C92SP70hfKHqUF3RiSVprZH3Zh7esluQJEZXgO5hbxOubuTNutcKaAWqWQ7nkri2+65o6RaTaqioY2Xp5cBjkM4yOIL56bP5oj+oafsoqFfv1JjTOIJpgGxwaqGdWWMN7YvVNP4mJIYfEfzJKAN0ll1p77Y+10DaHlk/rP0ceTjNyYO9I5RAnbqEYCeYtLTorpxP6P0H8DBa5gylkAWVGkRbAddNp6FkWuZV/ldX2wIUKAsxVwlh/1V7LlI6RNupSLP0zQqR11mIDYiIgdYMYWa2d7Z1yJP5hTDlHpMWzIP85iQ8Wo6kyhsSHmf5srwNzPuyguUlZmV21RTexNHtQENprvffb1R8SUA1T5RH3ycCUN/wHkIuU2N1KV5NhUXgdxIjii4+IArsetukIRzsYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "The five smb customers with the highest total overdue invoice amounts are below. I checked the top totals against a second query.\n\n| Customer | Overdue total (USD) |\n|---|---|\n| C-0069 | 39,610 |\n| C-0078 | 37,517 |\n| C-0006 | 36,877 |\n| C-0117 | 35,022 |\n| C-0037 | 32,948 |\n\nThe next highest is C-0052 at 32,348, so there is no tie at the cutoff.\n\n```json\n{\"customers\": [\"C-0069\", \"C-0078\", \"C-0006\", \"C-0117\", \"C-0037\"]}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2221,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2854,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 218,
+    "output_tokens_details": {
+     "thinking_tokens": 78
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 1058,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2878,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 143,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 6401,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4453,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2173,
+    "output_tokens_details": {
+     "thinking_tokens": 319
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 6867,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 9465,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2246,
+    "output_tokens_details": {
+     "thinking_tokens": 392
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 6135,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 14099,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2042,
+    "output_tokens_details": {
+     "thinking_tokens": 336
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 23064,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 18280,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 6127,
+    "output_tokens_details": {
+     "thinking_tokens": 5679
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 10476,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 24989,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2151,
+    "output_tokens_details": {
+     "thinking_tokens": 1703
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 2100,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 28442,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 304,
+    "output_tokens_details": {
+     "thinking_tokens": 101
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "customers": [
+   "C-0069",
+   "C-0078",
+   "C-0006",
+   "C-0114",
+   "C-0037"
+  ]
+ },
+ "prompt": "Which five customers in the smb segment have the highest total amount of overdue invoices? Answer with key \"customers\": their ids, highest total first. If two totals are equal, the smaller id comes first."
+}

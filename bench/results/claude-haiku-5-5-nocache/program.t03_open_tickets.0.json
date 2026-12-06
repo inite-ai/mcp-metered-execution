@@ -1,0 +1,129 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t03_open_tickets",
+  "kind": "lookup",
+  "rep": 0,
+  "template": 0,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": false,
+  "toolMs": 2,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4013,
+  "inputTokens": 8372,
+  "cacheReadTokens": 0,
+  "cacheWriteTokens": 0,
+  "outputTokens": 283,
+  "costUsd": 0.0009787,
+  "modelMs": 2079,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 1,
+  "searches": 0,
+  "toolResultChars": 191
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "How many open support tickets does customer C-0001 have? Answer with key \"count\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01PZXh9ScFwriuxrq5K7chUx",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  let cursor = undefined; let all = []; let total = null;\n  do {\n    const r = await tools.call('list_tickets', { customerId: 'C-0001', status: 'open', cursor });\n    if (r.isError) return { error: r };\n    all.push(...r.structuredContent.tickets);\n    total = r.structuredContent.total;\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  return { count: all.length, total, ids: all.map(t => [t.id, t.customerId, t.status]) };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PZXh9ScFwriuxrq5K7chUx",
+     "content": "{\"status\":\"completed\",\"output\":{\"count\":2,\"total\":2,\"ids\":[[\"T-0002\",\"C-0001\",\"open\"],[\"T-0004\",\"C-0001\",\"open\"]]},\"usage\":{\"wallTimeMs\":2,\"toolCalls\":1,\"outputBytes\":83,\"memoryBytes\":95745}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0001 has 2 open support tickets (T-0002 and T-0004).\n\n```json\n{\"count\": 2}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1308,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4013,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 239,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  let cursor = undefined; let all = []; let total = null;\n  do {\n    const r = await tools.call('list_tickets', { customerId: 'C-0001', status: 'open', cursor });\n    if (r.isError) return { error: r };\n    all.push(...r.structuredContent.tickets);\n    total = r.structuredContent.total;\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  return { count: all.length, total, ids: all.map(t => [t.id, t.customerId, t.status]) };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 1,
+    "outputBytes": 83,
+    "memoryBytes": 95745
+   }
+  },
+  {
+   "ms": 771,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 4359,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 44,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "count": 2
+ },
+ "prompt": "How many open support tickets does customer C-0001 have? Answer with key \"count\"."
+}

@@ -1,0 +1,249 @@
+{
+ "row": {
+  "arm": "hybrid",
+  "task": "t07_urgent_open_scale",
+  "kind": "fanout",
+  "rep": 2,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 6,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 6100,
+  "inputTokens": 8,
+  "cacheReadTokens": 7276,
+  "cacheWriteTokens": 5839,
+  "outputTokens": 1053,
+  "costUsd": 0.001329935,
+  "modelMs": 6102,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 40,
+  "searches": 2,
+  "toolResultChars": 2720
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Our scale-plan customers: which of their support tickets are both still open and marked urgent? Answer with key \"tickets\": the ticket ids, in any order."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01UDTcTP4gKthKyA1M3UCHg7",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "customers plan support tickets",
+      "limit": 10
+     }
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01TXheBKQXGU8jEga262mZ1n",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "search support tickets status priority",
+      "limit": 10
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01UDTcTP4gKthKyA1M3UCHg7",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "tool_search_tool_bm25"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01TXheBKQXGU8jEga262mZ1n",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "tool_search_tool_bm25"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "run_program"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "mail_search"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "calendar_search"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "deploy_search"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "hr_search"
+       }
+      ]
+     }
+    },
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSgwcKEAgUGAI4AUIIdGhpbmtpbmcSDLE2rdX58zonpf/4IhoMXNv2cwsAVHY8vuH9IjD5gZcaob+5nuwUuVAcbCUhDakzeJEQiTGaTvbyGfK14JBKjJqIgk66wTj22KWrD/YqoAaQ7wurVzRzQ+DgLQpKIVWnEHL0lCwdDHCE8klb8JStLele3uGlJTy3wlydqHg/e27BruzoTcWL4UU0fzFW7uDEeTXWmP6qTVrkxYL/hMkXyOACLXBZbWhmyKlFfi48pd+tHoKE5OtLcGM3efZMXPzHHgT4LjBWC1mPt1AtXM2c2ynUnsAiRuATR5flMUzNFn6u58WGbytcmsSFxJSeb7AbUVzBOQitWVSzAUv4XN+mln6UWKmsYKFYCNrSpQ4RkXm71Gm3juG+Q4L2J28KGbS6BOcMPNdsGOEjX7XXQi978u4TwXxYqJOLcRC1R4fpbrbhlLqKp2U/unjBQmrWoBj0mqxavKl3OUKf5a6AIaYvuUXcDcrDx//Nn8NBLqOhasrDVu3G75EnqE5WY26Uo6iCOQome05qiMMajIJi1ZGe0Yqzbk2AJrP7YH3rnmGWwAWSbheVhDE7QzqGuk/mD87LroM3cQBCITltCA1Ec1NL33ZnjfREy6IYht1pphGHxGXmOwtV8cD7VIgFEFnaoBGgdNurfoMQ07/hLcMt65d5mPmt8mMD2DSzT9hDRdZ6xa4DbUVA9AOT3+lGR87vNdMeC8NxxRzIN2M2+bCZDbG1MGFpDsLnmC7j//bOPzAydsivlAlSujEY1AO9Xw3sKFilylZSuwO/J0yJCv0JV50o91/togVxI304uyQ4bxR36neqBx9DYIlbuoz4xUlzO2p6uwG/Fo65b5hQJ9IcLKGltSVXIgvt9NaarTuoTG5OTwM0zTaDyBhgKMeSwwmaCiv6AqNcMiT+TegJN44MYHHxZ5rfrCbWUb+M0pIl4B75Owi7d64Ju1j8N6mwcUrfymZz8mBvASfjw7ihvCEPcQumzd9BVBpknPneMg3exGJBUZpLztZHok+tgZSN/5pOjhXqfg4ClQuxqDZnrheylzGSzCteq7j1vF3uh7q1+ne+zDihd5d5LVn88j8l2GBkPX1A8AnrnwuzdZETBY0iQh9yGNNDSUg+oorryNTpOz1YFaGmvkYsQwgNGTOxeY5YdOQKLGSoYAeck0AbCPsWTyYyVxgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DGWud3xnKxejED4a8h5cLC",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = null;\n  do {\n    const r = await tools.call('list_customers', cursor ? { cursor } : {});\n    if (r.isError) return { error: 'list_customers failed', r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const tickets = [];\n  cursor = null;\n  do {\n    const r = await tools.call('list_tickets', { status: 'open', priority: 'urgent', ...(cursor ? { cursor } : {}) });\n    if (r.isError) return { error: 'list_tickets failed', r };\n    tickets.push(...r.structuredContent.tickets);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const custIds = [...new Set(tickets.map(t => t.customerId))];\n  const plans = {};\n  for (const id of custIds) {\n    const r = await tools.call('get_customer', { id });\n    plans[id] = r.isError ? 'ERR' : r.structuredContent.plan;\n  }\n  const allPlans = {};\n  return {\n    customerCount: customers.length,\n    urgentOpen: tickets.map(t => ({ id: t.id, c: t.customerId, s: t.status, p: t.priority, plan: plans[t.customerId] })),\n  };\n}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DGWud3xnKxejED4a8h5cLC",
+     "content": "{\"status\":\"completed\",\"output\":{\"customerCount\":120,\"urgentOpen\":[{\"id\":\"T-0012\",\"c\":\"C-0004\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0023\",\"c\":\"C-0008\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0024\",\"c\":\"C-0009\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0026\",\"c\":\"C-0009\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0027\",\"c\":\"C-0009\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0036\",\"c\":\"C-0013\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0045\",\"c\":\"C-0016\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"scale\"},{\"id\":\"T-0049\",\"c\":\"C-0017\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"growth\"},{\"id\":\"T-0053\",\"c\":\"C-0019\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0063\",\"c\":\"C-0022\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0070\",\"c\":\"C-0024\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"growth\"},{\"id\":\"T-0075\",\"c\":\"C-0026\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0081\",\"c\":\"C-0028\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0088\",\"c\":\"C-0029\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0094\",\"c\":\"C-0032\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"growth\"},{\"id\":\"T-0095\",\"c\":\"C-0033\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"growth\"},{\"id\":\"T-0111\",\"c\":\"C-0037\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0120\",\"c\":\"C-0041\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0132\",\"c\":\"C-0048\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0153\",\"c\":\"C-0057\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0174\",\"c\":\"C-0067\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0175\",\"c\":\"C-0067\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0179\",\"c\":\"C-0070\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0188\",\"c\":\"C-0074\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0191\",\"c\":\"C-0075\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"scale\"},{\"id\":\"T-0192\",\"c\":\"C-0077\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0193\",\"c\":\"C-0079\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0199\",\"c\":\"C-0080\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"scale\"},{\"id\":\"T-0201\",\"c\":\"C-0081\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"growth\"},{\"id\":\"T-0210\",\"c\":\"C-0084\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0221\",\"c\":\"C-0089\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"growth\"},{\"id\":\"T-0234\",\"c\":\"C-0096\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0235\",\"c\":\"C-0096\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"starter\"},{\"id\":\"T-0269\",\"c\":\"C-0110\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"scale\"},{\"id\":\"T-0280\",\"c\":\"C-0117\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"growth\"},{\"id\":\"T-0284\",\"c\":\"C-0119\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"growth\"},{\"id\":\"T-0286\",\"c\":\"C-0120\",\"s\":\"open\",\"p\":\"urgent\",\"plan\":\"scale\"}]},\"usage\":{\"wallTimeMs\":6,\"toolCalls\":40,\"outputBytes\":2608,\"memoryBytes\":132306}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSpgcKEAgUGAI4AUIIdGhpbmtpbmcSDIEsVFzX8SVWKwfGLBoMtHzoy3iHz/yqfuLYIjDXnelqDT5zbYPkG+sjeo3XVpa6rNFhHcSLZb6QOk9BfZCcUuSEwqD8kn2mVl9XFNUqwwbkB/5Z+sTlUC+qn8iWUIpU1i4+XrL79SBds199GlN8r6074kOolehG8rk8HtnTqEboErn0coRwu+OT99mTn++YJ/OvGILGtd7+IQvCfDuf4agW7yavl4Ire0/W5VZ1DiMZ5+yCOfACnCn9pBR3BeCbWQjsPNLZs8hOL0qVrd2nuVgMHFQtJqeMsxySOfwOwh28RCmJA8Y1Cae5ezEP5BJ8uqAyl2kqYLgL8lWdg9RSNgiqgo1T8YlaQ4U7SAIPOa2gCsnpVlRhs9/5v0+xZk+Wzg3Lg3bZhm222czYc4l/HYLGatBQnYeU8Ofcg/VxJsddqeZLBGQ2y2zTXQXSpMOCqHl7OC1WMjvzE1irI5VrJxtSoc5yaWPDo/oAJrzzBbrTVJrJSfQfUZE32Yhuyd5xGeByopcycXiR65T6X8ZkIueeT+fYN8tgNv+7hDneroIYvuuJEYzNHFnDUbSi6tgYUhk0EAhNP2BqzprXimPcPMenzajUXrwIPTTM9lflx9u04xH4TGLqXrKniDgin928C1rtSYcjyScj3lbp804zrCV8g4tkVMEYSx2rPJ7Zy7Cn3jiBg0YZGfkyT530RSpNadGIw2JdW6cIDJZ5vNXfM3wM/Wy+PA/K9BhoCdcvNLDVNd0wGQvKT12xtltm6uMnZbK5qy68nKwVX144QKQOnyB0kjCYP76rK4Wny/SNxfVT7idL6RByqbPjq40jbX5SZRj4Jeoyptnoumfn7PtPRI+q/FR6dlybCLgyl+ah/knA3llTFCvULEZeiI9YW7HI6BKP4IslVx7tXGBbH4kSbkBD8kdwdmgrEriaXyHnoy/GtxCslvqbXBpCfY9qoEhYcWmHuyHlBxHcq8cXCQMFAkGsuQVZiUxYGWqflbvR6E2OSQsi/t1PZQFJB4FNCi7OOg+1WC5wCZzT0qBG3hv9zVWp3Fu9IPt/LmXAV80E3nLHpBhA9+n2D0RM0aWgbo1Kqs3KTurfPT8p4jtA1hZpD5GUXa7d79tzozhHyUIARp+Kx15Yj/yODcFvxUEQtMCUAR3SdKwdozslYxRPujNGKf3iLX7EmQCIAtlFtutqYW7L2hWKonrSvtQggovbZSYmy/smGAE="
+    },
+    {
+     "type": "text",
+     "text": "Five open, urgent tickets belong to scale-plan customers: T-0045, T-0191, T-0199, T-0269 and T-0286.\n\nI paged through all open urgent tickets, then looked up each ticket's customer to check the plan. Customers on other plans (starter and growth) were excluded.\n\n```json\n{\"tickets\": [\"T-0045\", \"T-0191\", \"T-0199\", \"T-0269\", \"T-0286\"]}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 4443,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 3730,
+    "cache_read_input_tokens": 2364,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 3730,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 786,
+    "output_tokens_details": {
+     "thinking_tokens": 99
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = null;\n  do {\n    const r = await tools.call('list_customers', cursor ? { cursor } : {});\n    if (r.isError) return { error: 'list_customers failed', r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const tickets = [];\n  cursor = null;\n  do {\n    const r = await tools.call('list_tickets', { status: 'open', priority: 'urgent', ...(cursor ? { cursor } : {}) });\n    if (r.isError) return { error: 'list_tickets failed', r };\n    tickets.push(...r.structuredContent.tickets);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const custIds = [...new Set(tickets.map(t => t.customerId))];\n  const plans = {};\n  for (const id of custIds) {\n    const r = await tools.call('get_customer', { id });\n    plans[id] = r.isError ? 'ERR' : r.structuredContent.plan;\n  }\n  const allPlans = {};\n  return {\n    customerCount: customers.length,\n    urgentOpen: tickets.map(t => ({ id: t.id, c: t.customerId, s: t.status, p: t.priority, plan: plans[t.customerId] })),\n  };\n}",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 6,
+    "toolCalls": 40,
+    "outputBytes": 2608,
+    "memoryBytes": 132306
+   }
+  },
+  {
+   "ms": 1659,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2109,
+    "cache_read_input_tokens": 4912,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 2109,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 267,
+    "output_tokens_details": {
+     "thinking_tokens": 123
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "tickets": [
+   "T-0045",
+   "T-0191",
+   "T-0199",
+   "T-0269",
+   "T-0286"
+  ]
+ },
+ "prompt": "Our scale-plan customers: which of their support tickets are both still open and marked urgent? Answer with key \"tickets\": the ticket ids, in any order."
+}

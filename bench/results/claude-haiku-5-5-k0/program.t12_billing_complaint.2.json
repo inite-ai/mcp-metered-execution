@@ -1,0 +1,134 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t12_billing_complaint",
+  "kind": "reading",
+  "rep": 2,
+  "template": 0,
+  "distractors": 0,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 2,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 1412,
+  "inputTokens": 6,
+  "cacheReadTokens": 2816,
+  "cacheWriteTokens": 638,
+  "outputTokens": 416,
+  "costUsd": 0.00031651,
+  "modelMs": 3036,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 5,
+  "searches": 0,
+  "toolResultChars": 962
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "One of the support tickets of customer C-0008 is a complaint about being charged the wrong amount. Which one? Answer with key \"ticketId\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Uny3QYfPSeN85CrW2B9sUb",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const out = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_tickets', { customerId: 'C-0008', cursor });\n    if (r.isError) return { error: r };\n    out.push(...r.structuredContent.tickets);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const full = [];\n  for (const t of out) {\n    const g = await tools.call('get_ticket', { id: t.id });\n    full.push(g.structuredContent);\n  }\n  return full.map(t => ({ id: t.id, subject: t.subject, body: t.body, status: t.status, priority: t.priority }));\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Uny3QYfPSeN85CrW2B9sUb",
+     "content": "{\"status\":\"completed\",\"output\":[{\"id\":\"T-0020\",\"subject\":\"Request\",\"body\":\"It would help us a lot if reports could be scheduled for a time of day we choose. Is that planned?\",\"status\":\"open\",\"priority\":\"normal\"},{\"id\":\"T-0021\",\"subject\":\"Something we noticed\",\"body\":\"The amount taken from our account is higher than last month although nothing changed on our side. Can someone explain the difference and refund what is not owed?\",\"status\":\"open\",\"priority\":\"normal\"},{\"id\":\"T-0022\",\"subject\":\"Following up\",\"body\":\"A new colleague cannot sign in although the invitation was accepted. The page returns to the sign-in form every time.\",\"status\":\"open\",\"priority\":\"normal\"},{\"id\":\"T-0023\",\"subject\":\"Question from our team\",\"body\":\"The dashboard shows yesterday twice and skips today. Reloading does not help and two colleagues see the same thing.\",\"status\":\"open\",\"priority\":\"urgent\"}],\"usage\":{\"wallTimeMs\":2,\"toolCalls\":5,\"outputBytes\":853,\"memoryBytes\":99777}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS1wUKEAgUGAI4AUIIdGhpbmtpbmcSDFddXK49OQj9hyM7IxoMBtWgn7mmm2ffRV/JIjBtTa1y1KO9dFe7yii4Jnd/soOKZAUCCy3CQNAB+sGRENnHxG3igR4hPv5XX1w/z9cq9AQsGRsYZI90qcpOMM8bLrO98uSJs9c5tibz7Cu+RIYzlvhLFA3UHjQUujjqy9+Ce27V6Md/FwUW51tTNCOIjWdYc0wX7DfJBJclJIKbUEFLdLvxPXevytk7PqsaKRtaIvLCkXY/qUCINRPPNUECRLWUNNxo/i/I6QcFqweMsNkemahwlaqidzY5uJZLrSY/4khgcPuoFHQeJLGwI/xSskHAvfSPTkC/xxPapcJUBhKCWZ4Z/d/uIw4QrY3kPQoZhMZ1oCmi/xgag2n10m49qcRnChkrRdcltATWPc4FyXukQJ41TcT/3pnDBeZyTJEjYdcCGa/vNKBFbRMkK6XXaSr2xl+AQ6ceER04pal3LOiyl1HvCrgFMzIqzWd3dB7okWEn0afElATsQwCgxr1cWx3aQMhTYLP85dXSPNFpevNCnW4mVrJlPKJdTTVVtgqxRR/1odd0QrLz4yt7dMa74jTXyBV33Vz8gOhg0Gv3/rEBk3dgte/xaXuCnfV3fnr/Jew17SmlWCx1UK9X6Nvgdg2CoA6KdYR4Vue29RE7JMGeDND3dyqKRDTMXI6T0Z/fKiGDs/XV0pUomdyKvrDJh840SUIs7j6GqSXhZmlax7Z0UhXP0LEVbaknPC7TKWlbYFTRZGjchbBW5C25tq5KtaAGGuz/g35+8Pvt3AQsdPWZc6k5x47jXoI0SsRcoKy2qPglFL2XYH1MmoAsOEpX1YIYpgm6NBX1ASSCMicKZmnVTO/Pv+p2W9Nfi6+ORkGJun3Qd7SGe35fZj04DAlBzsc2rNGTRd8T7Yq+aKhw1kWkONmp6fwXXHp81s/NrmkBSGO7/tacGAE="
+    },
+    {
+     "type": "text",
+     "text": "Ticket T-0021 is the billing complaint. The customer says the amount taken from their account is higher than last month, with nothing changed on their side, and asks for an explanation and a refund of what isn't owed.\n\n```json\n{\"ticketId\": \"T-0021\"}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1636,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1408,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 283,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const out = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_tickets', { customerId: 'C-0008', cursor });\n    if (r.isError) return { error: r };\n    out.push(...r.structuredContent.tickets);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const full = [];\n  for (const t of out) {\n    const g = await tools.call('get_ticket', { id: t.id });\n    full.push(g.structuredContent);\n  }\n  return full.map(t => ({ id: t.id, subject: t.subject, body: t.body, status: t.status, priority: t.priority }));\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 5,
+    "outputBytes": 853,
+    "memoryBytes": 99777
+   }
+  },
+  {
+   "ms": 1400,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 638,
+    "cache_read_input_tokens": 1408,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 638,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 133,
+    "output_tokens_details": {
+     "thinking_tokens": 45
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "ticketId": "T-0021"
+ },
+ "prompt": "One of the support tickets of customer C-0008 is a complaint about being charged the wrong amount. Which one? Answer with key \"ticketId\"."
+}

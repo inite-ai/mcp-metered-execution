@@ -1,0 +1,141 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t11_mrr_by_segment",
+  "kind": "fanout",
+  "rep": 0,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 14,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4042,
+  "inputTokens": 6,
+  "cacheReadTokens": 4038,
+  "cacheWriteTokens": 4892,
+  "outputTokens": 860,
+  "costUsd": 0.00108248,
+  "modelMs": 4463,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 126,
+  "searches": 0,
+  "toolResultChars": 338
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "How much monthly recurring revenue does each of our three customer segments bring in, in total? Answer with keys \"smb\", \"mid\" and \"enterprise\" (whole USD)."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS0wYKEAgUGAI4AUIIdGhpbmtpbmcSDJItrBPxPm3F6B21mBoMfmQj2dweN0yTlZfPIjDY4c6QawlXCfLwu9fU7PpLgKWOUZokpQ8gWVC6t8l9FTzv+s2FDZ2BgxEZ2dER6DIq8AWIfKqFJ9/enYPPE8sWvmFqI0o0l367vKRkfpd0RoIcvd5CS3YVe+URpsiRtfpBZy7cwoTFWJoZ3g63vVg1nMXM7MPvZEZb213o1fsjTzlMOdTfRAnfv8ZwphHZ1bKQ4lwMSFQSlCtjXPBrcX7D1QIIqQTBRuq8FzpBwf4akuXcoIILpipsXcws//SeKchHPQAqCtzoe2LbfxAbK4W5rrgjYEKaIo2F/GkZSvVOd8SGFtQVMTlaSnMeBN4zx8maXL3QcdWwJmxrT1d4V/PWJnQM98iP+7pyizMHQHPjEJ4vAgNceCVz3r6cVHtJC1VSvFZ1rZsH4/jRqnDJms70QlhQGY2e65kxm14q7ldXtZbNIOZTQxg5dVBHVwrGmYctC9MLir2sCwkiBvlzjJ5ceorO+/0QRdTmki7SIYrPYC21WoQwPEHUBLpa82aR2XwQPEayahtBTh0fS5b4vgY1N0JhEtm+PjvaXpS/Gi0sFwx33D0JdqJAQQVY4JTYvkTu2418t8nEJlbJofeKrDMDLXYh1Lm1XkRWNS2I6ThmFdSMQg/GKru0yEDs+IEQ5pK8CJE9cQdHt8NPY7LjY4mKf9uAV3UYwjtefkgP0gHkGGduFnBwuBeEAqkFB52GWKvDJlNK9s9qOGfVFMxbgfEfugDpKL0eoBgDe6awVRE5L2+HALzPV4cfXka9zxySOJ/ySH8iYHTU6k/Y7bBNT06P/V+ceHwru7Of6I5OPKYIyoxilckOvls1aCSLAoSA1e5i9mF41wezPQqT1jAExbfFr6sdD8FwLsqL0eNtj6x6vamMoJuXmNSf6CpeuJjJVjEI+Reaa9rL0Mg2Mu4Kjyi3pReEhdD0DzJxUkMzvweYvcjw17B67Rd9gZ7nBNWCytrzV3cFjciVmZfcNohbEDN5psXvELKf7mCMoPW16Key9wcBpCiTTTMcYOh1aMkADu209ZtN3dw8e+h9KPlEXURKD/7z1g8AmFqGgQTjz6V/SnA32BgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VRzyV7wdJay19VgiDPNJFD",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const segs = ['smb', 'mid', 'enterprise'];\n  const result = {};\n  for (const seg of segs) {\n    let cursor = undefined;\n    const ids = [];\n    let pages = 0;\n    do {\n      const args = { segment: seg };\n      if (cursor) args.cursor = cursor;\n      const r = await tools.call('list_customers', args);\n      if (r.isError) return { error: r, seg };\n      for (const c of r.structuredContent.customers) ids.push(c.id);\n      cursor = r.structuredContent.nextCursor;\n      pages++;\n    } while (cursor && pages < 100);\n    let total = 0;\n    const details = [];\n    for (let i = 0; i < ids.length; i += 25) {\n      const batch = ids.slice(i, i + 25);\n      const rs = await Promise.all(batch.map(id => tools.call('get_customer', { id })));\n      for (let j = 0; j < rs.length; j++) {\n        const r = rs[j];\n        if (r.isError) { details.push({ id: batch[j], error: true }); continue; }\n        const c = r.structuredContent;\n        details.push({ id: c.id, segment: c.segment, mrr: c.mrr });\n        total += Number(c.mrr) || 0;\n      }\n    }\n    result[seg] = { count: ids.length, total, segMismatch: details.filter(d => d.segment && d.segment !== seg).length, errors: details.filter(d => d.error).length, nullMrr: details.filter(d => d.mrr == null).length };\n  }\n  return result;\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VRzyV7wdJay19VgiDPNJFD",
+     "content": "{\"status\":\"completed\",\"output\":{\"smb\":{\"count\":73,\"total\":34968,\"segMismatch\":0,\"errors\":0,\"nullMrr\":0},\"mid\":{\"count\":37,\"total\":90188,\"segMismatch\":0,\"errors\":0,\"nullMrr\":0},\"enterprise\":{\"count\":10,\"total\":104350,\"segMismatch\":0,\"errors\":0,\"nullMrr\":0}},\"usage\":{\"wallTimeMs\":13,\"toolCalls\":126,\"outputBytes\":225,\"memoryBytes\":152005}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS1AYKEAgUGAI4AUIIdGhpbmtpbmcSDOGHXO+V3JHVdYGCOhoMOSjSQHmJ688Qg0UzIjAnGP2zvllJ7bJlnoKW37O+7asXn0bBiZ+Plp4/LefbWqpRkC68Mo5whtKroRL5c/oq8QWbYJtV99kvNDe+OjqczhDx8dcWbCHvMHf0nwuZKmeKEm2wr3RKHthsvXC1Z0/NjRJoGjWN1+W/IrStL1GO+Uc9SrgiRtc7eD8QWm3+koF1nS8Vi1kc6NmdR5ITxdeC0fW5iegTXTY4ZPTiazKkBUqVvTBan1zLQPvvF47zb1yHXXVfZ2JXESn6iSEmzObL3KwezSNByaN/r+qcYcJIINz1YqWqwaY3uejtompmEI7ohWaZZC6oZ/G7iJpCrderjZQT2gkPQbdi1dN2g2goUV11nia2XN5jqEsfq6Mc/uaslMTQRIu0DZYlMrhjZifyHudsucK/3ifnZMLqDJ51TPlWPS5KQH5l33rPjOPb9qW/7pWYAn+JxP7lGMSEbVsk9zjhCO6rnmz6unGfiFa+w3JVxskzLzLL4lkSIieExbkJLWmBV6ctF9PBn3okp9JpIp0nTDv3uCiNoeg3wdOBV3y5uDUGex+gAIX5XrLSLvN0/R8CrZiYNcV1eCrpsKlMuIg2SvG70ji1LpY8SnGp5asrqiAq9BLgLntfGO5kZrxRdHdZ6t9zDsMA0OpwKnhyj0qe4jmyzpASyK12+8ddxnHv4UPgj0zAYdvZeadICCT6WttfMNcpCPYgkAAkF1JPAN7ylf7yk/FXX8EIGRD8teedFBGbY+XYsZtPwpQ2q1xrWV0I0Y0yYbAaS4wjp2uaSy3Pjjr6YNT6L9kXF3B9VI6TwB/gwV/4CNmn01zTG4N+BghbwhDzOJYgSF9g2LeXedOvPc/9KbrB6D8hgATFR40J4+NxYFgSINMKXXXgEs7d9fL/OVaV69qfpVfROPEuBFAmCrNSGNpzdK5JVRVoz40GMU3pxdITNOAwxow+EgvDdxVT/e/Y5TnTrsB0i22TZHBSYa1QqSRmHODNWu5hJhsdWjqCPC/tA08dqIYDe5FB0hiXB1E6PiTb1djHfalYH+NPx3znMSfUntsNUyv5nEiipQQf9wDIxKmkn4gVRvaGUtEYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "Total MRR by segment, summed from each customer's `mrr` field across all pages of the segment filter:\n\n- **SMB:** $34,968 across 73 customers\n- **Mid-market:** $90,188 across 37 customers\n- **Enterprise:** $104,350 across 10 customers\n\n```json\n{\"smb\": 34968, \"mid\": 90188, \"enterprise\": 104350}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2904,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 4038,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 4038,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 667,
+    "output_tokens_details": {
+     "thinking_tokens": 83
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const segs = ['smb', 'mid', 'enterprise'];\n  const result = {};\n  for (const seg of segs) {\n    let cursor = undefined;\n    const ids = [];\n    let pages = 0;\n    do {\n      const args = { segment: seg };\n      if (cursor) args.cursor = cursor;\n      const r = await tools.call('list_customers', args);\n      if (r.isError) return { error: r, seg };\n      for (const c of r.structuredContent.customers) ids.push(c.id);\n      cursor = r.structuredContent.nextCursor;\n      pages++;\n    } while (cursor && pages < 100);\n    let total = 0;\n    const details = [];\n    for (let i = 0; i < ids.length; i += 25) {\n      const batch = ids.slice(i, i + 25);\n      const rs = await Promise.all(batch.map(id => tools.call('get_customer', { id })));\n      for (let j = 0; j < rs.length; j++) {\n        const r = rs[j];\n        if (r.isError) { details.push({ id: batch[j], error: true }); continue; }\n        const c = r.structuredContent;\n        details.push({ id: c.id, segment: c.segment, mrr: c.mrr });\n        total += Number(c.mrr) || 0;\n      }\n    }\n    result[seg] = { count: ids.length, total, segMismatch: details.filter(d => d.segment && d.segment !== seg).length, errors: details.filter(d => d.error).length, nullMrr: details.filter(d => d.mrr == null).length };\n  }\n  return result;\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 13,
+    "toolCalls": 126,
+    "outputBytes": 225,
+    "memoryBytes": 152005
+   }
+  },
+  {
+   "ms": 1559,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 854,
+    "cache_read_input_tokens": 4038,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 854,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 193,
+    "output_tokens_details": {
+     "thinking_tokens": 64
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "smb": 34968,
+  "mid": 90188,
+  "enterprise": 104350
+ },
+ "prompt": "How much monthly recurring revenue does each of our three customer segments bring in, in total? Answer with keys \"smb\", \"mid\" and \"enterprise\" (whole USD)."
+}

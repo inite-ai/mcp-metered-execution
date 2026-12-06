@@ -62,6 +62,16 @@ Model claude-opus-5-5; 144 episodes.
 | program | 0.0 | 1.0 | 0.0 | 25.7 | 0.0 | 375.8 |
 | hybrid | 0.3 | 1.0 | 0.1 | 51.2 | 1.1 | 1102.8 |
 
+### Each arm against tool search, case by case
+
+12 cases (a question in one wording). Success difference in percentage points; cost as a ratio of means per case. Intervals are 95% by bootstrap over cases.
+
+| arm | cases better | cases worse | success difference, pp | cost, × search (median case) | cost ratio, 95% |
+|---|---:|---:|---:|---:|---:|
+| direct | 1 | 0 | 2.8 (0.0 to 8.3) | 1.12 | 1.01 to 1.64 (geometric mean) |
+| program | 2 | 0 | 5.6 (0.0 to 13.9) | 0.30 | 0.22 to 0.69 (geometric mean) |
+| hybrid | 2 | 0 | 5.6 (0.0 to 13.9) | 0.57 | 0.29 to 0.65 (geometric mean) |
+
 ### Episodes that were wrong or did not finish
 
 - direct t05_top5_smb_overdue #1: wrong customers

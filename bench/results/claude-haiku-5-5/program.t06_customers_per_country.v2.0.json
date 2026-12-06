@@ -1,0 +1,144 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t06_customers_per_country",
+  "kind": "fanout",
+  "rep": 0,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 2,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4027,
+  "inputTokens": 6,
+  "cacheReadTokens": 4023,
+  "cacheWriteTokens": 4509,
+  "outputTokens": 490,
+  "costUsd": 0.0008494549999999999,
+  "modelMs": 3043,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 5,
+  "searches": 0,
+  "toolResultChars": 202
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Give me a count of customers for every country we have customers in. Answer with one key per two-letter country code that has customers, each a count."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSkAYKEAgUGAI4AUIIdGhpbmtpbmcSDGY/zZhzeSe/BxcBLxoM/9/2/kU0GFkfqamCIjD6n5khlj5UfMM4cTiHLBoFf4k0DyTQ5z3Ydky+jpe3GIF4c7h0euBfie75DXTTeIgqrQUumW4f1WDHu/NU7HE1dgIHQocucFxDg5j/fS7dVG92ZiuMkUD17R8NHsIuZrOmkCDfXtXIFgARfJYKmf5fAI8yCm5KRshIDLfLq0pePG88ne//CACgY7Ls40bgfC1adKbMLGJOFsE6W0fBtXC4/gfaqdI9kW/Cg/ArPoA9lbnS20BpQ7uqtSSUJQ9KJMjJM6TnApfS6ia0LSJwkdNV/4nddoLzsFFItd6+SIdE7Uw1mw4YiRPvl4vb6U172hvFHt8V+IJYFpgg0kEwmpRhrr84ZtwDmrrniQ8orgzfxk0JBae2+YJ/vxfbEbAj5f5AVKPNmi5d9AOYD0gJijcJrQlJWb83zJcArN52xcPwx71OUvUe9x8PtwFhlIvJHvE2bFAzPWCEv11h9qzr/oHpGSdU2NOBA/XC0dmUOsONEa8yxLOd3+elOB8mFOEaUyi5WGFC1izCd2MKrCByMUMH6vucTusI0yQF2ywT1Zpi/R+ld9vUI7sXxweV2mrdUoqV6+8P3pT3virizLg/AhUwWhtgteXHwYbb71ofA2xKid3966sPm3FlAi6bjWKGum7+xEKqpEq3YfwhuMe1UAWFO9B9zsx7Ppc8jjSiBDztC0MJGVmQlS38MoAC5uFXjsEj32kI+z5lgu5RLiT3TCtuJ6jFyiY6Zl7LxsI2rlbJRQHTAuFzAiy786UAvvTgM+m4M+u7FE3Or2/qKHiH7uRNV//o6AldiVoq7yQgVkZRXCW61b3ntMjnVojIO7KoNV+nqzUdpHMnFxuALIz5mEqvb50U7V7PpWilG8vzmsSQ+XBwxRxut704RVhmrw/LYPvcvULK0mxRnkMhh/sW5WF2Ng/0R/TxT7VtY/PbzWT6R/ki0qEronGPgxw1dR+YEvOXLb4Oi+Z8PN0WWvzu3YVqGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VqCdwdrJ4m7K6p44eraD9k",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const counts = {};\n  let cursor = undefined;\n  let total = null;\n  let pages = 0;\n  let seen = 0;\n  do {\n    const args = cursor ? { cursor } : {};\n    const r = await tools.call('list_customers', args);\n    if (r.isError) return { error: r, pages, seen };\n    const sc = r.structuredContent;\n    if (total === null) total = sc.total;\n    for (const c of sc.customers) {\n      seen++;\n      const k = c.country;\n      counts[k] = (counts[k] || 0) + 1;\n    }\n    cursor = sc.nextCursor;\n    pages++;\n  } while (cursor && pages < 200);\n  return { counts, total, seen, pages };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VqCdwdrJ4m7K6p44eraD9k",
+     "content": "{\"status\":\"completed\",\"output\":{\"counts\":{\"BR\":25,\"US\":18,\"DE\":20,\"FR\":16,\"JP\":22,\"GB\":19},\"total\":120,\"seen\":120,\"pages\":5},\"usage\":{\"wallTimeMs\":2,\"toolCalls\":5,\"outputBytes\":93,\"memoryBytes\":101237}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSzAUKEAgUGAI4AUIIdGhpbmtpbmcSDALr+Trhc+kI0Ojv6BoMGqyA7G0TWJMSqgMjIjCBMxms85LPNh2/6zPZo9AYkrikLM/jFdaMAkE4BrvauWYwXr7l5CAczDCn8AtC33Mq6QTKGTKJsWJTbBQ15CooqkaHBRf7T25PZ5AaVVG7Gu9DrKtHG7n6cxuu5xZuz3qB5Fh8JMUT945WQ5c0WZ14bxaYw2KCo/KY0n/oW3uEjSQek8sIw02FYxQHvM4rH+KqNoUXCcT3brqAS55yQjLfG3HvrO46TwOfcEOMt+O2INtre1n977KNxRaJHSwsjAsZlN17QlvPMQQm1S3ljwm7d/G6MiOu0PaTH9fvrMNbfz5qyCoyblWC+RLXCey9tMKJBfjnPdjx9mfs4Ztegc48XmdNq+ALcJcg4D37ZMTozezvCP4S81D3gyABdwqg6GWszW7c8gOfaA/CEJYtrmODXmbbuAvsfYFMwmD88OKuXif3fz8DGdwqmf1Hv1H/sCfDEhhYtj5QouyXpCB0d36HA/kDrMJwsX48zjzMtLUcQR8ASfGWv768QgaYgHjcwJ09z+afD5BoIgvCcJnzctQ+3YAiLw2WfhAkII15Q7sUa7xi8eh8sKkTR1W6e497hVAGf0x8OA5d7p4HFR+O7ojZLYm7YixOovozKc7bXzYQDZdX/qJHTB+mVOKdRgpWlYOxPuSCHxoQvZQHOb1nvOEP4mibIpuyvhhRMn9jSexcNgAIOhQ0WuQHmgzbRURuP29dYZszMF1fpZXEd+97FFEf49sqJ8C+nloefbGclDiXQYVltzBCh3HPALuamEATXS8omFqvhC4e8ALOrvVYuOQhB6S21o046lBqf9n1nSNTTlyAMSRPIIF/LG67raHKh3WTdwDHyKWi025XrE5GV41KJ2zt8eYjj6GxaiaMJbRb3gu9nyvs7R3yKUnS0xgB"
+    },
+    {
+     "type": "text",
+     "text": "Customer counts by country, from 120 customers across 5 pages (the sum matches the reported total):\n\n```json\n{\n  \"BR\": 25,\n  \"US\": 18,\n  \"DE\": 20,\n  \"FR\": 16,\n  \"JP\": 22,\n  \"GB\": 19\n}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2045,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 4023,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 4023,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 365,
+    "output_tokens_details": {
+     "thinking_tokens": 65
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const counts = {};\n  let cursor = undefined;\n  let total = null;\n  let pages = 0;\n  let seen = 0;\n  do {\n    const args = cursor ? { cursor } : {};\n    const r = await tools.call('list_customers', args);\n    if (r.isError) return { error: r, pages, seen };\n    const sc = r.structuredContent;\n    if (total === null) total = sc.total;\n    for (const c of sc.customers) {\n      seen++;\n      const k = c.country;\n      counts[k] = (counts[k] || 0) + 1;\n    }\n    cursor = sc.nextCursor;\n    pages++;\n  } while (cursor && pages < 200);\n  return { counts, total, seen, pages };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 5,
+    "outputBytes": 93,
+    "memoryBytes": 101237
+   }
+  },
+  {
+   "ms": 998,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 486,
+    "cache_read_input_tokens": 4023,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 486,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 125,
+    "output_tokens_details": {
+     "thinking_tokens": 31
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "BR": 25,
+  "US": 18,
+  "DE": 20,
+  "FR": 16,
+  "JP": 22,
+  "GB": 19
+ },
+ "prompt": "Give me a count of customers for every country we have customers in. Answer with one key per two-letter country code that has customers, each a count."
+}

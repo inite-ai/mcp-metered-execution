@@ -82,3 +82,38 @@ test('fan-out tasks really fan out, lookups do not', () => {
   }
   console.log(Object.fromEntries(TASKS.map((t) => [t.id, t.calls(world)])))
 })
+
+test('the other wordings of a question name the same subject and ask for the same keys', async () => {
+  const { promptOf } = await import('../src/tasks.ts')
+  for (const t of TASKS) {
+    const ids = (p: string) => [...p.matchAll(/(?:C-\d{4}|INV-\d{5})/g)].map((m) => m[0]).sort()
+    const asked = (p: string) => p.slice(p.lastIndexOf('Answer with'))
+    const first = promptOf(t, 0, world)
+    for (const v of [1, 2]) {
+      const other = promptOf(t, v, world)
+      assert.notEqual(other, first, `${t.id} v${v}`)
+      assert.deepEqual(ids(other), ids(first), `${t.id} v${v} names another subject`)
+      assert.equal(asked(other), asked(first), `${t.id} v${v} asks for other keys`)
+    }
+  }
+})
+
+test('unrelated tools: the first forty are those of the published run, and none shadows a real tool', async () => {
+  const { ALL_DISTRACTORS, DISTRACTORS, distractors } = await import('../src/catalog.ts')
+  assert.equal(DISTRACTORS.length, 40)
+  assert.deepEqual(distractors(40), DISTRACTORS)
+  assert.equal(ALL_DISTRACTORS.length, 200)
+  const names = [...ALL_DISTRACTORS.map((d) => d.name), ...executorFor(world).defs.map((d) => d.name)]
+  assert.equal(new Set(names).size, names.length)
+})
+
+test('a tool call takes the latency asked for, directly and inside a program', async () => {
+  const x = executorFor(world, [], 40)
+  const t0 = Date.now()
+  await x.host.get('get_customer')!.call({ id: world.customers[0]!.id }, new AbortController().signal)
+  assert.ok(Date.now() - t0 >= 38, 'direct')
+  const t1 = Date.now()
+  const r = await x.run(`export default async ({ tools }) => { await tools.call('get_customer', { id: '${world.customers[0]!.id}' }); await tools.call('get_customer', { id: '${world.customers[1]!.id}' }); return 1 }`)
+  assert.equal(r.status, 'completed')
+  assert.ok(Date.now() - t1 >= 76, 'nested')
+})

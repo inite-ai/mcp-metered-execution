@@ -1,0 +1,171 @@
+{
+ "row": {
+  "arm": "hybrid",
+  "task": "t03_open_tickets",
+  "kind": "lookup",
+  "rep": 1,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 0,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 3693,
+  "inputTokens": 8,
+  "cacheReadTokens": 4863,
+  "cacheWriteTokens": 1595,
+  "outputTokens": 261,
+  "costUsd": 0.00037930500000000003,
+  "modelMs": 2679,
+  "directCalls": 1,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 304
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Customer C-0001: how many of their support tickets have not been closed or resolved yet, that is, have status open? Answer with key \"count\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01Hpzb5YE5TNCnj6LqQ42Vbk",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "support tickets for customer",
+      "limit": 10
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01Hpzb5YE5TNCnj6LqQ42Vbk",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "tool_search_tool_bm25"
+       }
+      ]
+     }
+    },
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSxgUKEAgUGAI4AUIIdGhpbmtpbmcSDLJ/ERfG+Bt12bigwBoMlkTNIZgEpriAoEhWIjCl57X/AgeFB/cGRwXnXDxG2QLcWLv4cbey922MuNaPpmIUwYlJ4HXFRwRsUmVqwbMq4wR+LTtpC3/H5uRP2Ror+eSMSU5i6cUvzLoL7trS8Eu5d/2gkZ8aGGMTwXpeXDaP13sGBEwkjApV10c1r2nYKHpt7+ZhyekHQHUgL1f4v+adXjkniUIJKB9YMCVL0ezeMduyvb5VgvoQDAwGjPbtwaXc9zjI9sK7JGzttgxGLozZkfEVFSkm4Ntuytcy1AuMpy7fb1OzGbGF5qWpJXvWIjz6d8rzJhAJz001f9fIhS6P8Ojryf1kHc5A1iCWk+A94nj6nnPn0LfNdbRAlQzmIGPTnHC2W9wMvu8fC2NzF7t6c3m7eVkjrPVlf1wbmrQyJRkQBZFTM3XGd2mBBW61BVpk5+9aIlgu8olGr/UCeFMWCc+geXHjeSAn7ODenuTyPALT2sOPXDQLjMriZtewOkL42KThVZyabTbUovRl0QABlieK/rJrok6R2RW52z7ReUoA/kMWzDL0NtMIn9jpZCJirLdBvakdmUqlH72vjxZVm8nWGyB9UT1HxbcwrH6l+QURyt6gD8o33i7Gg6Chg85wHDwrPHnxygV84Fv2jdI5m3WSuwseXmyso0N0u3NYZgYrvPVosb08Plg8cD1lSOwwJwHPAyP+g6PBuOeQTKfuXk85ayL3JJGQ9JZqjW8+2KsFmX4JWDEZaIfY/9cepvXeHUQ6XBbZXMWipeNd277UVf5YIbxloakK25XMlKJQOGD+BHaMc/rLFeXw7AR6XK1CUqAh6c0AocYrRMqYkKXpOOqezicWcQsm+v1lscaGLXa0NCf10bB/AeeHwzeOjRj80DQGbemiJDE09LJbrFNKTi+yWhgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JvkZR9CuwMPv4bnXCmAbXF",
+     "name": "list_tickets",
+     "input": {
+      "customerId": "C-0001",
+      "status": "open"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JvkZR9CuwMPv4bnXCmAbXF",
+     "content": "{\"tickets\":[{\"id\":\"T-0002\",\"customerId\":\"C-0001\",\"subject\":\"Something we noticed\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-10-02\"},{\"id\":\"T-0004\",\"customerId\":\"C-0001\",\"subject\":\"Need help with this\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-09-15\"}],\"nextCursor\":null,\"total\":2}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0001 has 2 support tickets with status open (T-0002 and T-0004). The filtered list returned no further pages.\n\n```json\n{\"count\": 2}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1816,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1335,
+    "cache_read_input_tokens": 2352,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1335,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 203,
+    "output_tokens_details": {
+     "thinking_tokens": 44
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 863,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 260,
+    "cache_read_input_tokens": 2511,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 260,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 58,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "count": 2
+ },
+ "prompt": "Customer C-0001: how many of their support tickets have not been closed or resolved yet, that is, have status open? Answer with key \"count\"."
+}

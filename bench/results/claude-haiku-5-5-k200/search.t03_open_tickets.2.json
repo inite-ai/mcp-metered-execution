@@ -1,0 +1,166 @@
+{
+ "row": {
+  "arm": "search",
+  "task": "t03_open_tickets",
+  "kind": "lookup",
+  "rep": 2,
+  "template": 0,
+  "distractors": 200,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 0,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 2627,
+  "inputTokens": 8,
+  "cacheReadTokens": 3383,
+  "cacheWriteTokens": 1312,
+  "outputTokens": 228,
+  "costUsd": 0.00031263,
+  "modelMs": 3225,
+  "directCalls": 1,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 304
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "How many open support tickets does customer C-0001 have? Answer with key \"count\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSzQUKEAgUGAI4AUIIdGhpbmtpbmcSDCQirI9md1Ktf1M1FxoMlkE4Ph9KKI+7h1qxIjCNZPvrziob8+j4zIf93VRnE1ZjMdCwchAfrxelNT8LPXUYjnFp8t+JAcxSh9Q+4MUq6gTnRlbEwX/T3ZvPDoNO3TP5oYwbFMjI0KZahtzc4GpFXvG+hDmXl/PJTslDa4rQmDxESUbbDSuWtUlH+ROXJvhKo6E0QX+/x+NXaj0DVeY2PkW8WpKteFU1w1BbR5h+YzLPkEQpauzKsc2ym2bdppUsawatpC2m30rhNYrQuBC7nq/mzYSVNxyErlSVVka2lsB9ZjfoLXI4C+fIJ8aJvYpgkkjpz+rR1+wtAHuIZnmngTIV6CzGq/hyz0xw9hSSuW9dmz7ca2KQM8ElN/7q6Pipuf2k8Zw8HlmREgVcTT8o7t7Z5P5FO6VfsCnOUWrwEuY3Ggcm12kp+OicWQSlSOzWMLapfUAkLW16Yk/z7b836JD+dze4LJF22oniCwsypI4suWjEQiyL51kun5fjvBnNgAqhV7baNjV+SN7N5AAtsYU+0vnknmRqia0pbVAxNOP+iWaE5RHCc5OACAFxeXvcEBMhb/27onqrxV5TA69laIwUz5w78flplS6EqHEdnMt9kCYGgLtBgbKJzDHKbvcToKg1lLlFAgBPwleDO/p+WzZicpL4qSGvRsQQxykuLWh0qnA3k0A9l590NtbOURsPXnSHBy4WbFkBJDRoZeG9tVskQtyNGpNK/ZoYDnH0opEbGC7bXIHAYktqvdJqbyro4XI6mYFELnP/t4ibXICZ4cmdmZixX3713lIc2RYRh03XVQHyWDDSx4GfdWv0VDonCp9tmyPK9GUHjti+PnC2cEL8dkS+iFig7Mz5odlRVeNZA982DCP8DixY891TjEGDJZD1B7hNR0aPVdKb3S5UZmVlzvIJfJvPXfsYAQ=="
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01AgASTd6XCQae63Rqd4ffU3",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "support tickets for customer open"
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01AgASTd6XCQae63Rqd4ffU3",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012e18ALpskCJfjz7E2jAwTT",
+     "name": "list_tickets",
+     "input": {
+      "customerId": "C-0001",
+      "status": "open"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012e18ALpskCJfjz7E2jAwTT",
+     "content": "{\"tickets\":[{\"id\":\"T-0002\",\"customerId\":\"C-0001\",\"subject\":\"Something we noticed\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-10-02\"},{\"id\":\"T-0004\",\"customerId\":\"C-0001\",\"subject\":\"Need help with this\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-09-15\"}],\"nextCursor\":null,\"total\":2}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0001 has 2 open support tickets (T-0002 and T-0004).\n\n```json\n{\"count\": 2}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2240,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1097,
+    "cache_read_input_tokens": 1524,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1097,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 184,
+    "output_tokens_details": {
+     "thinking_tokens": 46
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 985,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 215,
+    "cache_read_input_tokens": 1859,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 215,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 44,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "count": 2
+ },
+ "prompt": "How many open support tickets does customer C-0001 have? Answer with key \"count\"."
+}

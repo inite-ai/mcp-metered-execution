@@ -1,0 +1,140 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t08_most_line_items",
+  "kind": "fanout",
+  "rep": 2,
+  "template": 0,
+  "distractors": 200,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 3,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 14265,
+  "inputTokens": 6,
+  "cacheReadTokens": 28522,
+  "cacheWriteTokens": 1625,
+  "outputTokens": 431,
+  "costUsd": 0.000704445,
+  "modelMs": 2690,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 9,
+  "searches": 0,
+  "toolResultChars": 2393
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which invoice of customer C-0003 has the most line items, and what is its amount? Answer with keys \"invoiceId\" and \"amount\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQShAYKEAgUGAI4AUIIdGhpbmtpbmcSDCL13o1YzY54UiVJrxoMfQH3ipPUZoZNR02XIjACccvorz+tfOIouLF9vNHikoumLLxTlW7lQVXlVKgZB/6E0DK6To7K6p2se61QPiIqoQVhTYIs+B3tGyxjv1i+kO4hkwuU3Tg2pFEaGcNB61G4J2mZ3xWpYrwS+MLCj5HAyp6eiKmCK1a66DnSN+335gZLpM3cLQKSwRkgbWpypO47sHYvSyEJumMUYSehxsU2ioF/L7BTEuZIJsDaKIanWYPMD+l3aEjmpM6jNf8u0gBQAzw+MyFRRHXcC9j3Nc5Nxrc01aU148+fkfdZUt6ye+g0YrKZu/0PNwC6lbka6Vnr2j/vaNoUmPnjUMVmUP+WmQErngZyu7xlLOKhhJKh52mM/ggfbFtTup9pb0W6M4QCdn3zRDgrsXC2csR1cMnTbeQDJchLTbnh//JKPQvn9nx5YxWF++mP5u3c5nHGqp0uJxG2dJAXuQhvsI5LTq4UrKQl8QrEzbgcXa8rY+QN46jMuKmrEHvuzRQj6JVt+biIRyUGyNfRZrVWPBn0flHQjBIBxfokNzriCmhIbJy4KXxhPjphkkXKsLu8Gf520SXImQCzpdml/KCN7ciIc9ikYLoNS/JOI6kyJvmF6F3ySoRE0QkrIFQunG8/8UvIrTFGBRGG7bAu081ko8hdTg5bzGwb83KZii2KSG+LluAHmKdRYplRsutQBbLCaJD4ABZ40UVh66npw3LkhsPub461oNmPiJ1y/XLSj0IqKZBBb55+M7gxW+fgnh+Cgs2pECa44O/fUIhl4H5DD+Fis8PFTWpgchpRmqIGNeVlt26/NmZ8I/Z9M9nEb/Q3bmRJoysfwHSu/EnSS0lpcJgQkJNMDzP/+4SpXPQmWgEZoK3hDMZGJxGXtYXavd7+kzrmAiCn3CfiGtXXr/kk9zid+XqFqDCBL2BHCtbnQYmg25YCpGsAdAcOdlCdUNyF0+Fo6uQqRE8fAGKE9HFXKeagyvhot2w5GAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01TcRXsN8MSUSaFraRFGwUC3",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const r = await tools.call('list_invoices', { customerId: 'C-0003' });\n  if (r.isError) return { error: r };\n  const invoices = r.structuredContent.invoices;\n  const details = await Promise.all(invoices.map(inv => tools.call('get_invoice', { id: inv.id })));\n  return details.map(d => d.structuredContent ?? d);\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TcRXsN8MSUSaFraRFGwUC3",
+     "content": "{\"status\":\"completed\",\"output\":[{\"id\":\"INV-00011\",\"customerId\":\"C-0003\",\"amount\":6446,\"status\":\"paid\",\"dueDate\":\"2026-09-12\",\"paidDate\":\"2026-10-05\",\"lineItems\":[{\"sku\":\"AUDIT-LOG\",\"qty\":2,\"unitPrice\":129},{\"sku\":\"AUDIT-LOG\",\"qty\":17,\"unitPrice\":364}]},{\"id\":\"INV-00012\",\"customerId\":\"C-0003\",\"amount\":656,\"status\":\"overdue\",\"dueDate\":\"2026-05-17\",\"paidDate\":null,\"lineItems\":[{\"sku\":\"SEAT\",\"qty\":2,\"unitPrice\":328}]},{\"id\":\"INV-00013\",\"customerId\":\"C-0003\",\"amount\":26950,\"status\":\"paid\",\"dueDate\":\"2026-02-21\",\"paidDate\":\"2026-02-19\",\"lineItems\":[{\"sku\":\"AUDIT-LOG\",\"qty\":20,\"unitPrice\":307},{\"sku\":\"SUPPORT-PLUS\",\"qty\":9,\"unitPrice\":361},{\"sku\":\"STORAGE-100\",\"qty\":17,\"unitPrice\":395},{\"sku\":\"SEAT\",\"qty\":18,\"unitPrice\":247},{\"sku\":\"SSO\",\"qty\":20,\"unitPrice\":320}]},{\"id\":\"INV-00014\",\"customerId\":\"C-0003\",\"amount\":11580,\"status\":\"paid\",\"dueDate\":\"2026-09-30\",\"paidDate\":\"2026-09-21\",\"lineItems\":[{\"sku\":\"SEAT\",\"qty\":16,\"unitPrice\":42},{\"sku\":\"STORAGE-100\",\"qty\":20,\"unitPrice\":393},{\"sku\":\"ONBOARDING\",\"qty\":3,\"unitPrice\":386},{\"sku\":\"STORAGE-100\",\"qty\":10,\"unitPrice\":189}]},{\"id\":\"INV-00015\",\"customerId\":\"C-0003\",\"amount\":14988,\"status\":\"overdue\",\"dueDate\":\"2026-08-23\",\"paidDate\":null,\"lineItems\":[{\"sku\":\"SSO\",\"qty\":6,\"unitPrice\":108},{\"sku\":\"SSO\",\"qty\":3,\"unitPrice\":274},{\"sku\":\"SSO\",\"qty\":15,\"unitPrice\":359},{\"sku\":\"SSO\",\"qty\":19,\"unitPrice\":243},{\"sku\":\"AUDIT-LOG\",\"qty\":12,\"unitPrice\":161},{\"sku\":\"SANDBOX\",\"qty\":4,\"unitPrice\":396}]},{\"id\":\"INV-00016\",\"customerId\":\"C-0003\",\"amount\":5014,\"status\":\"paid\",\"dueDate\":\"2026-05-16\",\"paidDate\":\"2026-05-12\",\"lineItems\":[{\"sku\":\"AUDIT-LOG\",\"qty\":2,\"unitPrice\":38},{\"sku\":\"ONBOARDING\",\"qty\":14,\"unitPrice\":280},{\"sku\":\"SANDBOX\",\"qty\":3,\"unitPrice\":134},{\"sku\":\"SUPPORT-PLUS\",\"qty\":14,\"unitPrice\":44}]},{\"id\":\"INV-00017\",\"customerId\":\"C-0003\",\"amount\":1616,\"status\":\"overdue\",\"dueDate\":\"2026-04-10\",\"paidDate\":null,\"lineItems\":[{\"sku\":\"STORAGE-100\",\"qty\":5,\"unitPrice\":185},{\"sku\":\"SSO\",\"qty\":4,\"unitPrice\":79},{\"sku\":\"SSO\",\"qty\":1,\"unitPrice\":375}]},{\"id\":\"INV-00018\",\"customerId\":\"C-0003\",\"amount\":8202,\"status\":\"paid\",\"dueDate\":\"2026-04-19\",\"paidDate\":\"2026-04-26\",\"lineItems\":[{\"sku\":\"API-1M\",\"qty\":8,\"unitPrice\":338},{\"sku\":\"API-1M\",\"qty\":2,\"unitPrice\":351},{\"sku\":\"STORAGE-100\",\"qty\":12,\"unitPrice\":379},{\"sku\":\"STORAGE-100\",\"qty\":4,\"unitPrice\":62}]}],\"usage\":{\"wallTimeMs\":3,\"toolCalls\":9,\"outputBytes\":2282,\"memoryBytes\":102126}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS/QYKEAgUGAI4AUIIdGhpbmtpbmcSDOTMXrznX86r8G79PBoM5UrChT3E4z+q6I7GIjCJ4hxUkaAFbzzPS4VY3IzgCQ20rdwJ+lUJ0ht6lUCrZ/uL5i0/dx5/rO7A/92j9eEqmgZh4CZZSkQ+XBE9ArSqfaEbKcao0Bvcl3KshevNxQuIZJ+ch4W2GmSsw+7elkmNRPE+m/y5+SKed8aQmPaxaYegxrdNut792DHJ2h3GCrtYHbjp3A/IT5G19MvSBDhcTH9tr7zmmrk94pgf/gAOYc7I05etjWc5RkD5U6SslstXOdZowmYwhuzq9kEGQlG+Rw9PqgsViS1cvTIDFRYTLketHuv4K75Z2ZBMY/kA5pzV1GHTHwskat4ndUoPrCvPjo41ncdiDGFb+vT/MACHmwrzJ6eFmA3WfZrxgUwigtQjWoegKpa9K+klXul5a2LF2v8uldoBXzS36AN6sQGcUd5gVa2aosvfUfB5IkYLVm/vwgHvN0rkfYR2VbQBry1y/zN6vZRf3PrGxujOLh/sUGLFOATbbvCeKiSo09DHA+dhd4oZb+JUb6bgYq5yYNR7l0DSm+dyJBAuCyd3HzwgobHpdhOn9Hva4tXT07D/VoEz+vb3we/MSx2hbTwG3PaDuJbQbR/4aPjaA1Kh2bqY9EhecOEAPVc/WgZKpU202hn7KoXJGDbg8Ps5bmQqJogpPe09eR38ZBE8/DhpZaPKQB7ulsNfcax6ylIyJ0827SlaOIdDCNMjIU516r4vhlXyg+dHRXhzji3zepYqDSTVPt2vDXgm9Hf16O49VmrZFI1fdNO1DqIYK+SleWLJEm7O8GgbIvky0fc4TNUYtKBjQF9wTfkeAFSdlYkYVrKW+c0ETMHOTaKoummhQNCJK+xVs76dmXw/fm8Zzmx3GLE6dRm7etUa2Qg+zL8PscBVbQ66B2ewic7mi4kIxizQ/gpA0ezfH7gj6SnBpKLagk+tZ+uxdTMpb0diK/7ieZVfcMEBvqQ8iO1fKnKouejlpvpkthMKOLXEPE9hOY9FREyldpbCl6He+xx+4hrLZ0kDXcvDDJOkvaDt72DaCgkY6boqZrkQq5NT7LwPp3Nh0bUMA5oDPBsBfqm0Doj44SpBfLGep9QfF5jSXbh5v8YmWTXMvtVpBAENB3Lz/KgxgdcO8pzGbQo68QzrLdu3ihgB"
+    },
+    {
+     "type": "text",
+     "text": "Invoice INV-00015 has the most line items for customer C-0003, with 6. Its amount is 14988 USD.\n\n```json\n{\"invoiceId\": \"INV-00015\", \"amount\": 14988}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1483,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14261,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+     "thinking_tokens": 56
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const r = await tools.call('list_invoices', { customerId: 'C-0003' });\n  if (r.isError) return { error: r };\n  const invoices = r.structuredContent.invoices;\n  const details = await Promise.all(invoices.map(inv => tools.call('get_invoice', { id: inv.id })));\n  return details.map(d => d.structuredContent ?? d);\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 3,
+    "toolCalls": 9,
+    "outputBytes": 2282,
+    "memoryBytes": 102126
+   }
+  },
+  {
+   "ms": 1207,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1625,
+    "cache_read_input_tokens": 14261,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1625,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 188,
+    "output_tokens_details": {
+     "thinking_tokens": 118
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "invoiceId": "INV-00015",
+  "amount": 14988
+ },
+ "prompt": "Which invoice of customer C-0003 has the most line items, and what is its amount? Answer with keys \"invoiceId\" and \"amount\"."
+}

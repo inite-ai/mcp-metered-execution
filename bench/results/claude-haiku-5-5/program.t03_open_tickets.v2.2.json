@@ -1,0 +1,134 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t03_open_tickets",
+  "kind": "lookup",
+  "rep": 2,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 2,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4031,
+  "inputTokens": 6,
+  "cacheReadTokens": 8054,
+  "cacheWriteTokens": 502,
+  "outputTokens": 414,
+  "costUsd": 0.00035088999999999997,
+  "modelMs": 2765,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 1,
+  "searches": 0,
+  "toolResultChars": 250
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Customer C-0001: how many of their support tickets have not been closed or resolved yet, that is, have status open? Answer with key \"count\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSxQYKEAgUGAI4AUIIdGhpbmtpbmcSDFLhID3u6WRmnPyuUhoMQGs8n5HkU7XcfKHNIjCRk9U2B7NuDZTC3s71JO6YQ13abtTAMISZVFH7t8FeWdLgO0RAwUs3rbvh8bDXdugq4gVuhDNL83tEpiH4BALHIkt8I49D75gw6X6jtznRUyZlkuWNNLlkFw/j0aTJu84vgWNjX3fdpWfh7BuLkErO26eyWPeu1OFEnpp1H0BWiO4K6kRBRO9wYQlAW5haJHntvlh9QmDhpFZlz33Q0tUQVNhab21maypMOXhmEd+0zedoj0uDp3R4wZMGK1DkwRjniXvVt/fkjnF7b7CQ1vsIfVzhNUDixe4u++9VAYPqBA9UwAcDWSj9ZSUGWExlqWqeLUjeXUaYG57dHO28L3HGZwu8Tn+gJD0Gi6Nuz0AgkO20US1lShwF2QWhCUtay7qIHB2fq2AT0pxMzNzANNpgnM6Zdw9KFmxkCrZ5yaOLQ730xUvzqPGsg/Dm9n8nje0sb50aR9poRU5cjVn4QwtlvNEGU/2GxNeRJm30stJvo0eR7CtjQCZPEDg4WXU4c7SZwwIXTx/2elNn4q1dSWq4SbZPJVf73TBaFfpEEF9SC6NQSsZv1WSwb2eJhZRhjHyWgMYOosFctHcFZO3H3XBMckf3N+KVpgeJL/TSGhQZVWKXN6ozfr6OXBAsCQy4ZbA6VKqJMiYX4GymTQQgIm6CzEuJ7R6qKo1jUSgnl/Nj70KYKPiF6yjWK8qbqEeODeayhLstxWNp0PmznKy5JPkwwhDG5Lyw8X9IuNNQl/UT+xwnJhYzkYWsYX1Ra7qF+K3cheFKIJyVa+yLq8mkScZFSX/kGXBUDQ1OzVO3iaB6TkaoJmtKmhKVwB7h/l594BqoeFVMMt3u5GoZe9bCwOPj+gNHwlNOx4wqykap5ABvclUe+XOfOiHUgt/kEFTX8XiVZYEFt93e0ldqu4lf9C/hQaU7BLesvnvBfIsRn95neAWIW1v+PtzfJtsqhgayVcXsz2SuT0iQc3R4SV4KLW3a383dfhjPXhMhmWjLL6qPOicyya5Ne0Fv3HCSkp5W0uSANsg8gqxz3rJflmFLsWz5oS1/oDwYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HfAwFt5SfBqD28KchoCfLS",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  let all = [];\n  let cursor = undefined;\n  let total = null;\n  do {\n    const args = { customerId: \"C-0001\", status: \"open\" };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call(\"list_tickets\", args);\n    if (r.isError) return { error: r.structuredContent ?? r };\n    all = all.concat(r.structuredContent.tickets);\n    total = r.structuredContent.total;\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  return { count: all.length, total, tickets: all.map(t => ({ id: t.id, status: t.status, customerId: t.customerId })) };\n}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HfAwFt5SfBqD28KchoCfLS",
+     "content": "{\"status\":\"completed\",\"output\":{\"count\":2,\"total\":2,\"tickets\":[{\"id\":\"T-0002\",\"status\":\"open\",\"customerId\":\"C-0001\"},{\"id\":\"T-0004\",\"status\":\"open\",\"customerId\":\"C-0001\"}]},\"usage\":{\"wallTimeMs\":1,\"toolCalls\":1,\"outputBytes\":141,\"memoryBytes\":94690}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0001 has 2 support tickets with status open (T-0002 and T-0004).\n\n```json\n{\"count\": 2}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1978,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4027,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 368,
+    "output_tokens_details": {
+     "thinking_tokens": 81
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  let all = [];\n  let cursor = undefined;\n  let total = null;\n  do {\n    const args = { customerId: \"C-0001\", status: \"open\" };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call(\"list_tickets\", args);\n    if (r.isError) return { error: r.structuredContent ?? r };\n    all = all.concat(r.structuredContent.tickets);\n    total = r.structuredContent.total;\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  return { count: all.length, total, tickets: all.map(t => ({ id: t.id, status: t.status, customerId: t.customerId })) };\n}",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 1,
+    "toolCalls": 1,
+    "outputBytes": 141,
+    "memoryBytes": 94690
+   }
+  },
+  {
+   "ms": 787,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 502,
+    "cache_read_input_tokens": 4027,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 502,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 46,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "count": 2
+ },
+ "prompt": "Customer C-0001: how many of their support tickets have not been closed or resolved yet, that is, have status open? Answer with key \"count\"."
+}

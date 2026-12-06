@@ -65,6 +65,81 @@ console.log(
     }),
   ),
 )
+// --- What a run with more than one wording, or with tool latency, adds -------------------------
+
+const templates = [...new Set(rows.map((r) => r.template ?? 0))].sort()
+if (templates.length > 1) {
+  console.log('\n### Correct by wording of the question\n')
+  console.log('The same twelve questions in each wording. The last column is the worst wording: the figure to quote.\n')
+  console.log(
+    table(
+      ['arm', ...templates.map((t) => `wording ${t}`), 'worst'],
+      ARM_ORDER.map((arm) => {
+        const per = templates.map((t) => {
+          const g = rows.filter((r) => r.arm === arm && (r.template ?? 0) === t)
+          return { ok: g.filter((r) => r.status === 'ok' && r.correct).length, n: g.length }
+        })
+        const worst = per.reduce((a, b) => (b.n && b.ok / b.n < a.ok / a.n ? b : a))
+        return [arm, ...per.map((p) => `${p.ok}/${p.n}`), `${worst.ok}/${worst.n}`]
+      }),
+    ),
+  )
+}
+
+/**
+ * Paired by case: a case is one question in one wording. Each arm is compared with `search` on the
+ * same case, so a difference is not an effect of which questions an arm happened to get right.
+ */
+{
+  const cases = [...new Set(rows.map((r) => `${r.task}|${r.template ?? 0}`))].sort()
+  const of = (arm: string, c: string) => rows.filter((r) => r.arm === arm && `${r.task}|${r.template ?? 0}` === c && r.status === 'ok')
+  const rate = (g: Row[]) => (g.length ? g.filter((r) => r.correct).length / g.length : NaN)
+  // A seeded generator, so that the interval printed for a set of episodes is always the same.
+  let seed = 20261206
+  const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0), seed / 2 ** 32)
+  const interval = (xs: number[]) => {
+    const means = Array.from({ length: 2000 }, () => mean(xs.map(() => xs[Math.floor(rand() * xs.length)]!))).sort((a, b) => a - b)
+    return [means[50]!, means[1949]!]
+  }
+  console.log('\n### Each arm against tool search, case by case\n')
+  console.log(`${cases.length} cases (a question in one wording). Success difference in percentage points; cost as a ratio of means per case. Intervals are 95% by bootstrap over cases.\n`)
+  console.log(
+    table(
+      ['arm', 'cases better', 'cases worse', 'success difference, pp', 'cost, × search (median case)', 'cost ratio, 95%'],
+      ARM_ORDER.filter((a) => a !== 'search').map((arm) => {
+        const both = cases.filter((c) => of(arm, c).length && of('search', c).length)
+        const diff = both.map((c) => 100 * (rate(of(arm, c)) - rate(of('search', c))))
+        const ratio = both.map((c) => mean(of(arm, c).map((r) => r.costUsd)) / mean(of('search', c).map((r) => r.costUsd))).sort((a, b) => a - b)
+        const [dLo, dHi] = interval(diff)
+        const [rLo, rHi] = interval(ratio.map(Math.log)).map(Math.exp)
+        return [
+          arm,
+          String(diff.filter((d) => d > 0).length),
+          String(diff.filter((d) => d < 0).length),
+          `${mean(diff).toFixed(1)} (${dLo!.toFixed(1)} to ${dHi!.toFixed(1)})`,
+          ratio[Math.floor(ratio.length / 2)]!.toFixed(2),
+          `${rLo!.toFixed(2)} to ${rHi!.toFixed(2)} (geometric mean)`,
+        ]
+      }),
+    ),
+  )
+}
+
+if (rows.some((r) => (r.latencyMs ?? 0) > 0)) {
+  console.log(`\n### With tools that take ${rows[0]!.latencyMs} ms a call\n`)
+  console.log(
+    table(
+      ['arm', 'model time, s', 'waiting for tools, s', 'together, s'],
+      ARM_ORDER.map((arm) => {
+        const g = rows.filter((r) => r.arm === arm && r.status === 'ok')
+        const m = mean(g.map((r) => r.modelMs)) / 1000
+        const t = mean(g.map((r) => r.toolMs ?? 0)) / 1000
+        return [arm, m.toFixed(1), t.toFixed(1), (m + t).toFixed(1)]
+      }),
+    ),
+  )
+}
+
 const bad = rows.filter((r) => r.status !== 'ok' || !r.correct)
 if (bad.length) {
   console.log('\n### Episodes that were wrong or did not finish\n')

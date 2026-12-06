@@ -1,0 +1,290 @@
+{
+ "row": {
+  "arm": "hybrid",
+  "task": "t09_days_to_pay_fr",
+  "kind": "fanout",
+  "rep": 2,
+  "template": 1,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 3,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 3,
+  "firstPromptTokens": 5079,
+  "inputTokens": 10,
+  "cacheReadTokens": 10898,
+  "cacheWriteTokens": 3865,
+  "outputTokens": 1028,
+  "costUsd": 0.001107105,
+  "modelMs": 6616,
+  "directCalls": 2,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 6,
+  "searches": 2,
+  "toolResultChars": 1022
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Consider customers in the mid segment whose country is FR, and only their invoices with status paid. For each, take the paid date minus the due date in days (negative when paid early). How many such invoices are there and what is the mean of those day counts? Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01JqpfmD5BtA3WfjyK9Vzj3g",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "customers invoices list segment country status",
+      "limit": 10
+     }
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01E7zMC1kHDN19CzfZ53ZjwS",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "invoice paid date due date",
+      "limit": 10
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01JqpfmD5BtA3WfjyK9Vzj3g",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "mail_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "calendar_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "deploy_list"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "hr_list"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01E7zMC1kHDN19CzfZ53ZjwS",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       }
+      ]
+     }
+    },
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQShAYKEAgUGAI4AUIIdGhpbmtpbmcSDIltp8ui4QZeOh2REBoM1Rn8oARV0jM56kTHIjCycJnnH/ahoc1pwIBIQh2+nkMY2yk4g4QSSie3nm5cRQAFLLKH1L0jhTTmOW5su2IqoQVFJCQAMhPYnoLXjiYwCO1OmVVCQz9aPkt+5Virh0U18qfqmOd68M3sPwuoLHQVusitNr108KlTk+H01tKXc/vm7psMAzkMF52FWWpeuEw2sOGW9GyyO6yHCKGpfu7wMR2IbBl0gGSeWGu1+sBDOFEXoF+dnxLjWpMQBTJZsQhcIWQQMbj3A+M330DTChcCNTBWCUUGp/mVGhRNaB95x6+uHB6qXAsarUWPVnkTPb8I9TQcPi1mW1+NuRFK+Vym5PmEu6vjOAkNchkWisvPjCB4+ckGWyeaKDHyTmrChlkltzcoyNy/vy8FVMNKcgfTCvTSgix0ILTVAbLyUUGynCNRtAVk5ztVojegUgBz+4CslS6mCs4Px99TUOK5JebtcBFf0tWHTVzWziPpmzHrTyEHSs2leTSgF2yuPTOA2LHaAfhkoipeedLP9mrzoLbmol9LSXD71XBtqXOH28OMlidmPx2Uf5mtzM82dI48Lvyrp9QIzZJEGQPMXdQa+Omt9XUN9Tms0SmqzfNJGf4fsk82F9+1akRzFs5GSXSir3NxeYlxw5MjLMTxfbhAJ0btQs/sTkInnwS4h1Lx32jlqJOGGVuVZmTyIAkbd16FgAi6x5A0Lr7LnZsS2NAOQLIetfQlBkMvmt9EkqXs4Kb8z2o1PJAPTPwHres0FuFli8mzak+wG4Y6xmpqzJgZRH+vJiyl0W1PoQzqZDj4ftf4x/QRVCRPdonwbDpM3qbwt/dWYlUdUGNcjV/c6nfEFQ+hdWU0rWLpMcAcUbBKBnL6M/MU7YG14ymUh3/lpJtf/NibNBCuakprcSIREz6Axj9crSbJWzkM8XkcUQYk38rRiV2IKb7OqwTj5vbtCNzdezdxYzFLGtnxg00mhMjBNWD9v9cBGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Geaop8rRC19ExoJBNQGkwH",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  let cursor = undefined; const custs = [];\n  do {\n    const args = { segment: \"mid\", country: \"FR\" };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call(\"list_customers\", args);\n    if (r.isError) return { error: r.content };\n    custs.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const diffs = []; const perCust = [];\n  for (const c of custs) {\n    const r = await tools.call(\"list_invoices\", { customerId: c.id, status: \"paid\" });\n    if (r.isError) { perCust.push({ id: c.id, err: true }); continue; }\n    const inv = r.structuredContent.invoices;\n    perCust.push({ id: c.id, n: inv.length });\n    for (const i of inv) {\n      if (i.status !== \"paid\" || !i.paidDate || !i.dueDate) continue;\n      const d = (Date.parse(i.paidDate) - Date.parse(i.dueDate)) / 86400000;\n      diffs.push(d);\n    }\n  }\n  const mean = diffs.reduce((a, b) => a + b, 0) / diffs.length;\n  return { customers: custs.length, invoices: diffs.length, avgDays: Math.round(mean * 10) / 10, raw: mean, perCust };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Geaop8rRC19ExoJBNQGkwH",
+     "content": "{\"status\":\"completed\",\"output\":{\"customers\":5,\"invoices\":19,\"avgDays\":1.9,\"raw\":1.9473684210526316,\"perCust\":[{\"id\":\"C-0051\",\"n\":6},{\"id\":\"C-0100\",\"n\":3},{\"id\":\"C-0101\",\"n\":1},{\"id\":\"C-0111\",\"n\":4},{\"id\":\"C-0116\",\"n\":5}]},\"usage\":{\"wallTimeMs\":3,\"toolCalls\":6,\"outputBytes\":190,\"memoryBytes\":103439}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSxgcKEAgUGAI4AUIIdGhpbmtpbmcSDK4GLTQWc16HiNsszBoMxtrYEujA4iAxMZznIjAhIWOizC7dN5r/eG+UDvCA1XQMTmsy983Kkl1A06K3bByihUjEfcnGl772WEIDs8Yq4wb4f3QQ08dLEgKRD/pcOvU+CNr71+E8YLzOoRm3F5YPi4S5relzp5J2ysKh8P0Pdxtelzf0Y4d/8qoMyicQQIIgW/Y8LdW0Sf2I0jLFsjidd+m1YaKdGeQ8nehPDHR07vvWTsL2DM00S9s2tpidn8ohBjhy18QJgaHfbld+MQEiU9RjeTyPcjqHrd8m50Kk3510498amTd/OuoJyi4E93eONLCMUuly9NyFxNutHdyom9Kabeu5kYRF73NETBskSZIAosIf7H2owRH3qGDbXxW4ntx2HynyxAP6rPbrNFP/gMgfjySsGhC34MvbCw/jmVil3AbwW82t2FM+bUgXnd8Rz3mZaKro0gTxcvoRmV8eIgBGTlvgJxujg6lZoYIkZqWooFtU5bKBPyK6bYoGEZpazBP+QnpCZ0uDPwZ+Kh0nGVabjsj7Jd+uzTke3yN+/iDER4Q+ylpHtAJEphgBtJAjdBb/W7Rq+M2J+hN5KOWxSXwVs/QRwfY01iTvSr344CDOD2h/W1t74ZdB5rvdPrx3tH9RSmEMqEnM1QkO1H3V2OXZ23FchlRzDvJSMdEe4OAqhb+S00w87QRsT/QPDyNzVhE0BZ3d4/bXChgZBk7f6CVd5WyqGht4a5zj6EwsQI2e7usMELVgSxFcWzOi6RaKeV78z6MyqPLroyZ8KFDVzxh+Zbc2aEUtshGa8oJNwxqM5XSq1TtJsmdDxaA1ADFQRANbFvfacvdo7u3FaiNJCmaW4lJ4hjVJCRvzWME+LwY0E5bYUttGBayL0DVNF2wETCin7c4Jsl8laGwqAgQDChooV5nNw2U9UXz4fyFK4Na/QMzk35dfWjV7q3c68rmnzkRjCLMq3/ohhehtYEp56O2My/Wy7F1RryCiWY7TOMkGGHUpAHznbS1skBBwqDHNlKcNL1k/DkFTAzN1F9u6dYJSJmilIyhz6zfxuHM1cFYiFX9BPjxpENEQqgT/s2t6k3Y37NCYSnGqB89mLWP4Ux3gznbOqZWL/+P0JiTs8Vju0KX5WvxKZNJkHm/WD8iTh/YODP2ccmjrODF/pGi9FTYKXRjBeaLQlTeEF4NRR8D+cpEke/0cSaQ3Ur6OFMUUohKjQ7RPpwyiPWsZMaWF8NqHHhVrfveibeYlzxWZCLSJkAoYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WpJDFg1WaG6XezTry3Er29",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0051"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01LKrLUZRnCzqBFVZL7yz8BS",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0116"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WpJDFg1WaG6XezTry3Er29",
+     "content": "{\"id\":\"C-0051\",\"name\":\"Hamarzo Labs\",\"segment\":\"mid\",\"country\":\"FR\",\"plan\":\"scale\",\"mrr\":2288,\"owner\":\"Priya Nair\",\"signupDate\":\"2025-03-21\",\"notes\":\"Procurement requires a purchase order number on each document we send. Asked twice about data residency and was sent the standard answer. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LKrLUZRnCzqBFVZL7yz8BS",
+     "content": "{\"id\":\"C-0116\",\"name\":\"Neroist Group\",\"segment\":\"mid\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":1614,\"owner\":\"Ines Ortega\",\"signupDate\":\"2023-12-08\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer. Asked twice about data residency and was sent the standard answer.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Five customers match (mid segment, country FR). Across them there are 19 paid invoices, and the mean of (paid date − due date) over those invoices is about 1.95 days, which rounds to 1.9.\n\n```json\n{\"invoices\": 19, \"avgDays\": 1.9}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 3793,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 2589,
+    "cache_read_input_tokens": 2484,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 2589,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 743,
+    "output_tokens_details": {
+     "thinking_tokens": 56
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  let cursor = undefined; const custs = [];\n  do {\n    const args = { segment: \"mid\", country: \"FR\" };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call(\"list_customers\", args);\n    if (r.isError) return { error: r.content };\n    custs.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const diffs = []; const perCust = [];\n  for (const c of custs) {\n    const r = await tools.call(\"list_invoices\", { customerId: c.id, status: \"paid\" });\n    if (r.isError) { perCust.push({ id: c.id, err: true }); continue; }\n    const inv = r.structuredContent.invoices;\n    perCust.push({ id: c.id, n: inv.length });\n    for (const i of inv) {\n      if (i.status !== \"paid\" || !i.paidDate || !i.dueDate) continue;\n      const d = (Date.parse(i.paidDate) - Date.parse(i.dueDate)) / 86400000;\n      diffs.push(d);\n    }\n  }\n  const mean = diffs.reduce((a, b) => a + b, 0) / diffs.length;\n  return { customers: custs.length, invoices: diffs.length, avgDays: Math.round(mean * 10) / 10, raw: mean, perCust };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 3,
+    "toolCalls": 6,
+    "outputBytes": 190,
+    "memoryBytes": 103439
+   }
+  },
+  {
+   "ms": 1565,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 752,
+    "cache_read_input_tokens": 3831,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 752,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 191,
+    "output_tokens_details": {
+     "thinking_tokens": 91
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 1258,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 524,
+    "cache_read_input_tokens": 4583,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 524,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 94,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "invoices": 19,
+  "avgDays": 1.9
+ },
+ "prompt": "Consider customers in the mid segment whose country is FR, and only their invoices with status paid. For each, take the paid date minus the due date in days (negative when paid early). How many such invoices are there and what is the mean of those day counts? Answer with keys \"invoices\" (how many paid invoices) and \"avgDays\" (rounded to one decimal)."
+}

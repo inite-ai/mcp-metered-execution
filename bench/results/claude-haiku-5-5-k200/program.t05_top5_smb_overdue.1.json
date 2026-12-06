@@ -1,0 +1,145 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t05_top5_smb_overdue",
+  "kind": "fanout",
+  "rep": 1,
+  "template": 0,
+  "distractors": 200,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 10,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 14282,
+  "inputTokens": 6,
+  "cacheReadTokens": 28556,
+  "cacheWriteTokens": 1009,
+  "outputTokens": 906,
+  "costUsd": 0.000865285,
+  "modelMs": 4358,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 76,
+  "searches": 0,
+  "toolResultChars": 574
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which five customers in the smb segment have the highest total amount of overdue invoices? Answer with key \"customers\": their ids, highest total first. If two totals are equal, the smaller id comes first."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS+QgKEAgUGAI4AUIIdGhpbmtpbmcSDKP1rH6FeeTo37XWsxoMyuTLndyOXTSPeqj6IjBgVE9NWNQy+HPQZKxVMOWSqhBoWPPTZgeQaJ1P3a/E4VAivGGcUbOTN49MMgnWUs0qlgiw/C0BmoY9A+i5MXQro6znUbbTLUuLrf6NWZxGkbEScmzbdJndjLM8fxcr7LdkMeiYzUJQcpkfUAsoVC2Vfzjy8/VinRz8BhGCA1yfzZkFfGT0VWFOJh3imJEOfLPs90mkmoo5KVrtCUykYRbMC6jBZtYpCCeMcV6aN9CX6smxSYWbfib1bMhegWy9sCpyAd7Uv1uGyqELtKWJmPeXzsWHAoizNhszDKUytrAsI7FNNhzOVoYSqAOy2rllBQ8mcTQ6cd5VnEs4kPghwpq4XG3bkA8eDWM1fOFMgqJrC5+pztRsflRjKREOkKMb2aePlJSBfTFiwvLzYd0xI8dTixCmfn9MvEFAv5YzvSkbdAHJNSdT0unqxEJnvE46EOlDb9ryAJm3rzzvyJhNtzAsoA2+uqcrRlFqokGH3AZo5U2OHG5RKb2KR1AJZjyK3LqIGg5i4ZN2V96q8O/mpRKu+FbsZkqW2qS5VYMTXXKKX1kkUWYX7Z8uEJE2P1k/ojxrOUnMuuqTMvGc/draXVDXImDZM5ksU9BeZDjmrcaNFPfCECWyvubMtgnwv9WreD71vsg5G4CGMKctr7JeoRfMKB8m3266DtqhZ7bMAiFSan+Zum2VYu9Um3xLmLgxGSVM822n/O/PV9f6wduisTPbh+Z1IQfZzTXdnwGTkGezm20EzWb0lPArQLUKKsOVQwxQur53IqbFoI0lzHMEuQAtV7E3//iG1p0Q/6LsRlquaWzASxw/d57XzrZ32Aqj17dH4bYB//wfKzVG8TbXghuZ73EA/r8VDtUYhTDBlVPdG5G9yRn2LGf4Z2i3u3YvIQzmUQuC6ACDjJRQEr8uif4flWfpaSe5+0inb3GFkn5f4FpTok+7yIzgcKmCnMS+uAj0GDLiWQiQwqj88k+2plD4wRwZR8P0kEf3QHgesToEDqCuQ1FuqYKtge/UYhKH1PJKCjdluV6Z0oyTSPqfJeXtHnKDxr6JXTEdRQ99TIBQgTeLPWqiLeeW3fWMvd7pcZypFZSlhm2RL+5LOtOTW1cws7UN4CCEnh4NAg1ThKTzeDJHI7g2w6ApfJXGJFBjHrVXDjrsSuA6l3u/iw0fpBi4niUkfBtdvu82iqvdhQKri0yFgkODzRMxr5x1iNBQUmOj+1iEB1vBveukvD8FQi3K8ejEUgPVgwSuBGGOKCC3MzKDpAuJPHAW3t8IE+1ko2TfNPa3f0M2bu5gn0jpOm5/L+9S2E9GVS2YPcfEOUTsOQ2H0H07VYNhkF12Mf6JFGG2+WEPY1SaoYHmVZ8oAPh1dyqrXAWfkv4JhgcfpNPKr4GFWA2ET6GmyduWF+iD43v4VCXeEQ7y2EVer9qKhxPV26Kchl+34SHYQnKWqXguN8Tq4sKZCwFCnRgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PgQFpaJExKyt8Sed2tYfmT",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  let pages = 0;\n  do {\n    const args = { segment: 'smb' };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call('list_customers', args);\n    if (r.isError) return { error: 'list_customers failed', r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n    pages++;\n  } while (cursor && pages < 100);\n\n  const totals = await Promise.all(customers.map(async (c) => {\n    const r = await tools.call('list_invoices', { customerId: c.id, status: 'overdue' });\n    if (r.isError) return { id: c.id, error: true };\n    const inv = r.structuredContent.invoices || [];\n    const overdue = inv.filter(i => i.status === 'overdue');\n    const total = overdue.reduce((s, i) => s + i.amount, 0);\n    return { id: c.id, total, count: overdue.length, returned: inv.length };\n  }));\n\n  const errors = totals.filter(t => t.error);\n  const sorted = totals.filter(t => !t.error).sort((a, b) => b.total - a.total || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\n  return { customerCount: customers.length, errors: errors.length, top: sorted.slice(0, 8) };\n}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PgQFpaJExKyt8Sed2tYfmT",
+     "content": "{\"status\":\"completed\",\"output\":{\"customerCount\":73,\"errors\":0,\"top\":[{\"id\":\"C-0069\",\"total\":39610,\"count\":5,\"returned\":5},{\"id\":\"C-0078\",\"total\":37517,\"count\":3,\"returned\":3},{\"id\":\"C-0006\",\"total\":36877,\"count\":6,\"returned\":6},{\"id\":\"C-0114\",\"total\":35022,\"count\":4,\"returned\":4},{\"id\":\"C-0037\",\"total\":32948,\"count\":3,\"returned\":3},{\"id\":\"C-0052\",\"total\":32348,\"count\":4,\"returned\":4},{\"id\":\"C-0077\",\"total\":31368,\"count\":3,\"returned\":3},{\"id\":\"C-0002\",\"total\":30225,\"count\":4,\"returned\":4}]},\"usage\":{\"wallTimeMs\":9,\"toolCalls\":76,\"outputBytes\":463,\"memoryBytes\":176711}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS5gUKEAgUGAI4AUIIdGhpbmtpbmcSDL0mDoLyCb02RRJjTRoMmfl3ceirsAEeCIoDIjAVqNU4zZwC4jp65Oq5SypZmcpxJ1aAJopA23cOw7ceMxOAzAY/UQE4q7cwt/4b55IqgwXtVGmbyJ5vYxEWZ7aiojGq2S/yTTMfnrr2olQb2L12mxorhSgxZjYkGTP45cW17VhfFvVfExh6g/LzxXhEL3kwnem+XVG+WkiN0HuCEnQ07I+ldNVYiowpe/wGCq5gqjXdjmsP/8TQhNAqft8KiABIokmm6uMHWefhrM9o7kdX0B/dIQkbBQQLBad+4NFhWPXVcllBMDa2Gh5mYwvAv6rE5PTpS/SXThOHrt89nTq7rr+DE0/eOF5xyV6bFcf8ykBdcfmwDkqcLHyWHEsFrYP64cUwr1/H3qQQzSwDxlNcNYPMfwagWn5uZG4A6FMNtkRplEjAZEW8c+0uiJqdPPD6IjnOzSuY7qPqNfsokb85PSPQrN/2KrFycDgOHmZSEJI0jDHz6gSlfrNbFagkaUNlRKQGt2Q2z6kY9+Ybaqk0BVteTfQfmz73WfZ490lw8ht1DXfZJ4WbbgV2JnasVVu68UpwsRxs+mpaRsBKEJyC/TYn5npLGFdwdYEPYFqnRJqsXPHDqsmwmpcM8v1qWAWJ1bGZj2f76xuU4a4GJOH8RwEVQSBInLRLWpotmP4XdiGum704ho5Meo12lmDOERUhv5zPaumnSvB+QvG84c5t7/EQ6V8srdWrdPGAwMBGLothSMz0vKT5B0aSMYY5bqee+LUi9qGFD/EU1jYLFWZLHVBjgpF2pJhh2epND+/OW4F4k/7vnXC15DfJ66j10KiQ7weME+soVq3VYel1iCLGzKlCHBF0Tc7D9C5PQ4nsZJbCvfw9JZ+Seh4bWHO6SnA3m56tHQe5o+dyb5oXFwvdrso9qIBwf2dQlMd6Z3hqh9P0D3NcSBrYIMfbvxJmS5YJNuygGAE="
+    },
+    {
+     "type": "text",
+     "text": "The five smb customers with the highest total overdue invoice amounts are C-0069 ($39,610), C-0078 ($37,517), C-0006 ($36,877), C-0114 ($35,022) and C-0037 ($32,948). I checked all 73 smb customers, and none of the top five totals are tied.\n\n```json\n{\"customers\": [\"C-0069\", \"C-0078\", \"C-0006\", \"C-0114\", \"C-0037\"]}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 3085,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 14278,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 717,
+    "output_tokens_details": {
+     "thinking_tokens": 183
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  let pages = 0;\n  do {\n    const args = { segment: 'smb' };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call('list_customers', args);\n    if (r.isError) return { error: 'list_customers failed', r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n    pages++;\n  } while (cursor && pages < 100);\n\n  const totals = await Promise.all(customers.map(async (c) => {\n    const r = await tools.call('list_invoices', { customerId: c.id, status: 'overdue' });\n    if (r.isError) return { id: c.id, error: true };\n    const inv = r.structuredContent.invoices || [];\n    const overdue = inv.filter(i => i.status === 'overdue');\n    const total = overdue.reduce((s, i) => s + i.amount, 0);\n    return { id: c.id, total, count: overdue.length, returned: inv.length };\n  }));\n\n  const errors = totals.filter(t => t.error);\n  const sorted = totals.filter(t => !t.error).sort((a, b) => b.total - a.total || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\n  return { customerCount: customers.length, errors: errors.length, top: sorted.slice(0, 8) };\n}",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 9,
+    "toolCalls": 76,
+    "outputBytes": 463,
+    "memoryBytes": 176711
+   }
+  },
+  {
+   "ms": 1273,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1009,
+    "cache_read_input_tokens": 14278,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1009,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 189,
+    "output_tokens_details": {
+     "thinking_tokens": 42
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "customers": [
+   "C-0069",
+   "C-0078",
+   "C-0006",
+   "C-0114",
+   "C-0037"
+  ]
+ },
+ "prompt": "Which five customers in the smb segment have the highest total amount of overdue invoices? Answer with key \"customers\": their ids, highest total first. If two totals are equal, the smaller id comes first."
+}

@@ -1,0 +1,196 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t04_overdue_de",
+  "kind": "fanout",
+  "rep": 2,
+  "template": 0,
+  "distractors": 0,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 5,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 3,
+  "firstPromptTokens": 1424,
+  "inputTokens": 8,
+  "cacheReadTokens": 4711,
+  "cacheWriteTokens": 2600,
+  "outputTokens": 854,
+  "costUsd": 0.00079991,
+  "modelMs": 5066,
+  "directCalls": 0,
+  "programs": 2,
+  "programFailures": 0,
+  "nestedCalls": 23,
+  "searches": 0,
+  "toolResultChars": 3777
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "What is the total amount of overdue invoices across all customers in Germany (DE), and how many overdue invoices is that? Answer with keys \"total\" (whole USD) and \"invoices\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS0wYKEAgUGAI4AUIIdGhpbmtpbmcSDDNo4oAKKBwsFXybsRoMYYxMZ6c2YC2R6GoFIjDo9+cfVukCk4wRvKPhYcBcDnXNBQnwbcTIrJ1i0mSFyLzsry56SQY+t9PcQdTeTtMq8AWpLWBtkbSLEmyv4GnwOuyP0EB1y8a/+88ZXez3lJMG+dFduQRamteC/hmaoQ60OdYMqCOPPw1IBW6L6lkns60c9+BJE+zLFjfYEbrILVGVQdkKhWvdD+2JYWyHwL517u1P3Ee9+BbhdrVs8OXeYNQ6OSHkXmLXcMog5oA9OzzrSW+OZEFUceP80aS9JRFkUtK6SLDzlxBnDfpQJLAqdiAK5uP/r7Bri9Pm06/TeK96FEqE+ww+7h/uzHm2JjRM+sGzlJObJOs7BJMx+n9lRcDanYBW/PRbUnuV0TXeJqT0uNx0UCR217Ljp+8hn1OsVROThRbI7kQdmfFrwbv1/H9j5tK36/k6XQoItLI+MQneTKVZBhoeVpAQAjXh+X33luJeGah/gWM/fEj6mZbI9rhfgJQm2uXWeEBSFQGOjLiQU0kefp6C/bLomjJkrH1DFDUctDz2nEWKV9JzMjyRxbu2WYdzQiYYlu63Dl7lvGuQAKfs+wSR9ek3qnH98xGkRqGgjcdMvsPPeFzV7LIU5uh/8JnyBAbm+clDE39Hiz46EVM79SkX/mK6Df68VKtCOoxT9p2Grmb9HHAmydnAtdLv2PkoPidaFVZmrf7sS6rP0DVjCZkdthKEqiROMmOrzUBF4xq1/S4jKgOeL1SH2/38tiGuaOzTggDCJkivrgM1kYz0YY2CqxOnNCy8nGZrU4ySW2Vp8UASOUFvDSaPFXSQt5zvS7svyHAkvM8k1/VWm8m2znTqgXNWzHF8TPbAnxilIRinJPmtEVSbmByq22PAPvUY+igHFh97Fx/9dEYBqbQsojqZmUsmk9X3cWPt3HSXQQCdy28S2rOjyNXX57nR6Ip5MxWT9dSbIwQJnZvzztU2PMuS0q4e2+5QBkYplLeKAlTX+AQAaj/FzcXn8xJt/Kt2R5YIEDyXcikSPdYcHaR7ySRfnGqR413emSsbA3UgUCMzlTVRoi96OpwYUIT+P1qEZdpP5wdGBEpMh00M4RgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01ACUK1kNene28QQZnym8rNH",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const samples = {};\n  for (const c of ['DE', 'Germany']) {\n    const r = await tools.call('list_customers', { country: c });\n    samples[c] = { total: r.structuredContent?.total, first: r.structuredContent?.customers?.slice(0,3), err: r.isError };\n  }\n  return samples;\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01ACUK1kNene28QQZnym8rNH",
+     "content": "{\"status\":\"completed\",\"output\":{\"DE\":{\"total\":20,\"first\":[{\"id\":\"C-0004\",\"name\":\"Hamquiar Group\",\"country\":\"DE\"},{\"id\":\"C-0007\",\"name\":\"Tavqui Logistics\",\"country\":\"DE\"},{\"id\":\"C-0018\",\"name\":\"Pelol Freight\",\"country\":\"DE\"}],\"err\":false},\"Germany\":{\"total\":0,\"first\":[],\"err\":false}},\"usage\":{\"wallTimeMs\":1,\"toolCalls\":2,\"outputBytes\":252,\"memoryBytes\":99858}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01HhfFp67YUSEGXAeiydfK1t",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = null;\n  do {\n    const r = await tools.call('list_customers', cursor ? { country: 'DE', cursor } : { country: 'DE' });\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = await Promise.all(customers.map(c => tools.call('list_invoices', { customerId: c.id, status: 'overdue' })));\n  const invoices = [];\n  results.forEach((r, i) => {\n    if (r.isError) invoices.push({ err: customers[i].id });\n    for (const inv of r.structuredContent?.invoices || []) invoices.push({ cust: customers[i].id, ...inv });\n  });\n  const valid = invoices.filter(i => !i.err);\n  return { customerCount: customers.length, count: valid.length, total: valid.reduce((s, i) => s + i.amount, 0), statuses: [...new Set(valid.map(i => i.status))], errs: invoices.filter(i => i.err), list: valid };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HhfFp67YUSEGXAeiydfK1t",
+     "content": "{\"status\":\"completed\",\"output\":{\"customerCount\":20,\"count\":30,\"total\":216571,\"statuses\":[\"overdue\"],\"errs\":[],\"list\":[{\"cust\":\"C-0004\",\"id\":\"INV-00020\",\"amount\":4766,\"status\":\"overdue\",\"dueDate\":\"2026-01-16\",\"paidDate\":null},{\"cust\":\"C-0004\",\"id\":\"INV-00021\",\"amount\":2543,\"status\":\"overdue\",\"dueDate\":\"2026-01-29\",\"paidDate\":null},{\"cust\":\"C-0004\",\"id\":\"INV-00022\",\"amount\":3300,\"status\":\"overdue\",\"dueDate\":\"2026-07-07\",\"paidDate\":null},{\"cust\":\"C-0018\",\"id\":\"INV-00095\",\"amount\":7218,\"status\":\"overdue\",\"dueDate\":\"2026-03-12\",\"paidDate\":null},{\"cust\":\"C-0033\",\"id\":\"INV-00168\",\"amount\":12984,\"status\":\"overdue\",\"dueDate\":\"2026-08-10\",\"paidDate\":null},{\"cust\":\"C-0033\",\"id\":\"INV-00170\",\"amount\":11271,\"status\":\"overdue\",\"dueDate\":\"2026-07-12\",\"paidDate\":null},{\"cust\":\"C-0033\",\"id\":\"INV-00171\",\"amount\":1577,\"status\":\"overdue\",\"dueDate\":\"2026-03-08\",\"paidDate\":null},{\"cust\":\"C-0034\",\"id\":\"INV-00174\",\"amount\":3974,\"status\":\"overdue\",\"dueDate\":\"2026-08-31\",\"paidDate\":null},{\"cust\":\"C-0048\",\"id\":\"INV-00239\",\"amount\":17997,\"status\":\"overdue\",\"dueDate\":\"2026-01-07\",\"paidDate\":null},{\"cust\":\"C-0048\",\"id\":\"INV-00240\",\"amount\":7419,\"status\":\"overdue\",\"dueDate\":\"2026-03-09\",\"paidDate\":null},{\"cust\":\"C-0048\",\"id\":\"INV-00241\",\"amount\":11569,\"status\":\"overdue\",\"dueDate\":\"2026-07-25\",\"paidDate\":null},{\"cust\":\"C-0067\",\"id\":\"INV-00325\",\"amount\":7475,\"status\":\"overdue\",\"dueDate\":\"2026-07-13\",\"paidDate\":null},{\"cust\":\"C-0073\",\"id\":\"INV-00356\",\"amount\":8799,\"status\":\"overdue\",\"dueDate\":\"2026-01-27\",\"paidDate\":null},{\"cust\":\"C-0073\",\"id\":\"INV-00357\",\"amount\":1125,\"status\":\"overdue\",\"dueDate\":\"2026-06-18\",\"paidDate\":null},{\"cust\":\"C-0073\",\"id\":\"INV-00359\",\"amount\":9105,\"status\":\"overdue\",\"dueDate\":\"2026-04-13\",\"paidDate\":null},{\"cust\":\"C-0075\",\"id\":\"INV-00369\",\"amount\":8449,\"status\":\"overdue\",\"dueDate\":\"2026-01-12\",\"paidDate\":null},{\"cust\":\"C-0075\",\"id\":\"INV-00370\",\"amount\":11518,\"status\":\"overdue\",\"dueDate\":\"2026-01-20\",\"paidDate\":null},{\"cust\":\"C-0078\",\"id\":\"INV-00385\",\"amount\":9697,\"status\":\"overdue\",\"dueDate\":\"2026-10-27\",\"paidDate\":null},{\"cust\":\"C-0078\",\"id\":\"INV-00386\",\"amount\":8643,\"status\":\"overdue\",\"dueDate\":\"2026-06-02\",\"paidDate\":null},{\"cust\":\"C-0078\",\"id\":\"INV-00387\",\"amount\":19177,\"status\":\"overdue\",\"dueDate\":\"2026-06-09\",\"paidDate\":null},{\"cust\":\"C-0081\",\"id\":\"INV-00400\",\"amount\":520,\"status\":\"overdue\",\"dueDate\":\"2026-10-18\",\"paidDate\":null},{\"cust\":\"C-0081\",\"id\":\"INV-00401\",\"amount\":5222,\"status\":\"overdue\",\"dueDate\":\"2026-08-01\",\"paidDate\":null},{\"cust\":\"C-0090\",\"id\":\"INV-00440\",\"amount\":4314,\"status\":\"overdue\",\"dueDate\":\"2026-05-25\",\"paidDate\":null},{\"cust\":\"C-0090\",\"id\":\"INV-00444\",\"amount\":2560,\"status\":\"overdue\",\"dueDate\":\"2026-09-29\",\"paidDate\":null},{\"cust\":\"C-0094\",\"id\":\"INV-00461\",\"amount\":1797,\"status\":\"overdue\",\"dueDate\":\"2026-08-24\",\"paidDate\":null},{\"cust\":\"C-0096\",\"id\":\"INV-00472\",\"amount\":6476,\"status\":\"overdue\",\"dueDate\":\"2026-07-30\",\"paidDate\":null},{\"cust\":\"C-0096\",\"id\":\"INV-00474\",\"amount\":3249,\"status\":\"overdue\",\"dueDate\":\"2026-07-29\",\"paidDate\":null},{\"cust\":\"C-0105\",\"id\":\"INV-00522\",\"amount\":4028,\"status\":\"overdue\",\"dueDate\":\"2026-01-21\",\"paidDate\":null},{\"cust\":\"C-0105\",\"id\":\"INV-00523\",\"amount\":10042,\"status\":\"overdue\",\"dueDate\":\"2026-04-27\",\"paidDate\":null},{\"cust\":\"C-0105\",\"id\":\"INV-00524\",\"amount\":9757,\"status\":\"overdue\",\"dueDate\":\"2026-09-20\",\"paidDate\":null}]},\"usage\":{\"wallTimeMs\":4,\"toolCalls\":21,\"outputBytes\":3304,\"memoryBytes\":113304}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS6wYKEAgUGAI4AUIIdGhpbmtpbmcSDGr6JDbRHCBc0npU8xoMB8HuHyGRoJGpUTNiIjCkv8JAzx8fzFokygN+3voe+cIEd/Ac3gC6++icxvb04HXmqGwaIdsBo0d2PZA8UO8qiAZK5+klCt8PBo0Xo84USL7S0dnt5C2/M2Kuhfn8zRVZOHzEKZqXUiOrTfxz5C3eghrUpTXZCbGztq9hKA+cOA5yntYIk4I4ZYki80URudOP3F5sYJXv/S0PWxLp2INKu0hdAWiibMYoxbnyaC8Vl59SCOTWwaQd4VAfuLYNIcJ/o5NAEW0AOytWSRY4LHdOOIZU5c3HdyqdISxCqtoG2wsAv4APKfHC3Gqgl1ADdXT6DHWNY3UF/z/VRGLZFKKC4Ieu5ztwOHIy+8dboYuJilqDl3rg7/N85OiyBz6vCziC3E8vHBgrpl6D34sx29pQNDBaDr+cN1Q82t0eBiORNmHe/wQbLT7X144W87icMtZfyKz5MES8YUGNt8o20bcqtzJbaSmBZ21orQbTkBJsdS0I6+FuxiIT1HZhg1Ebb4AuMN9IgvMBFsQuy9z806WNObLbHt/98yfu9L0bpKX/cI2yFBj/7ZdODc9ToMTMr8GC34uI3Wy1023T8jFSaznKAQ95d3WJuKmNYQVgdTrEZI2A84EnYJly2IeqGEC4WKlHVf9JGIKV7RE6BC/yiUYWSWmp7ZQCFvq3dcod+XExTMHhJYA3HorKpEVFaKLFjDeRzRhJjyF/y8ZQPVAhN5QXi4GIopE+X12r0uj2Ooi4XS+dITyX/GJxjq41wZiiM5KuMOHCq8DlvfMKcvZGV9BnOtLTV3m5VBou0LWNzhiZfQeEIBweUSjtO7gG8I7ZvKiaam3oQNY/pN6PF10Op8ZC1kPvWwW+KSX5m/tda+P40I1POIaZdRjMk1lYbstQPmb0KSuw9EaoNbZYc4TfzbmK/95HsS6xbB/U6ZaAIHbo8qfFYVdSFKrPo9gLSZcxWjLVeu/x5bREsTJNNRUg31VCv10MgxY/xNU57Qu5G470OTZM/10g8hbsqgTOQrJ7iPSpqFmm0SFW+QwpvIq8hfZk3BtHrEIf9rpnJafvsGlDz2C50EmAtDvsexC+LzVZ/JIqqeBnPl133nBZXwRL87B1JkwTkzbtpr0YRBgB"
+    },
+    {
+     "type": "text",
+     "text": "Across the 20 German (DE) customers, there are 30 overdue invoices totaling $216,571.\n\n```json\n{\"total\": 216571, \"invoices\": 30}\n```\n\nI used the country code `DE`; the name \"Germany\" returns no customers. The overdue status came straight from the invoice lookup."
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1626,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1420,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 258,
+    "output_tokens_details": {
+     "thinking_tokens": 88
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const samples = {};\n  for (const c of ['DE', 'Germany']) {\n    const r = await tools.call('list_customers', { country: c });\n    samples[c] = { total: r.structuredContent?.total, first: r.structuredContent?.customers?.slice(0,3), err: r.isError };\n  }\n  return samples;\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 1,
+    "toolCalls": 2,
+    "outputBytes": 252,
+    "memoryBytes": 99858
+   }
+  },
+  {
+   "ms": 1952,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 451,
+    "cache_read_input_tokens": 1420,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 451,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 425,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = null;\n  do {\n    const r = await tools.call('list_customers', cursor ? { country: 'DE', cursor } : { country: 'DE' });\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = await Promise.all(customers.map(c => tools.call('list_invoices', { customerId: c.id, status: 'overdue' })));\n  const invoices = [];\n  results.forEach((r, i) => {\n    if (r.isError) invoices.push({ err: customers[i].id });\n    for (const inv of r.structuredContent?.invoices || []) invoices.push({ cust: customers[i].id, ...inv });\n  });\n  const valid = invoices.filter(i => !i.err);\n  return { customerCount: customers.length, count: valid.length, total: valid.reduce((s, i) => s + i.amount, 0), statuses: [...new Set(valid.map(i => i.status))], errs: invoices.filter(i => i.err), list: valid };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 4,
+    "toolCalls": 21,
+    "outputBytes": 3304,
+    "memoryBytes": 113304
+   }
+  },
+  {
+   "ms": 1488,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2149,
+    "cache_read_input_tokens": 1871,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 2149,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+     "thinking_tokens": 73
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "total": 216571,
+  "invoices": 30
+ },
+ "prompt": "What is the total amount of overdue invoices across all customers in Germany (DE), and how many overdue invoices is that? Answer with keys \"total\" (whole USD) and \"invoices\"."
+}

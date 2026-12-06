@@ -7,6 +7,7 @@
  */
 import type Anthropic from '@anthropic-ai/sdk'
 import { DISTRACTORS, signature } from './catalog.ts'
+
 import type { ToolDef } from './data.ts'
 import { BUDGET } from './executor.ts'
 
@@ -35,9 +36,10 @@ const programTool = (listing: string): Anthropic.Messages.Tool => ({
   input_schema: { type: 'object', properties: { program: { type: 'string', description: 'The source of the ES module.' } }, required: ['program'], additionalProperties: false },
 })
 
-export function toolsFor(arm: Arm, real: ToolDef[]): Anthropic.Messages.ToolUnion[] {
-  // Real tools are spread through the catalog, not grouped at one end.
-  const all = [...DISTRACTORS.slice(0, 20), ...real, ...DISTRACTORS.slice(20)]
+export function toolsFor(arm: Arm, real: ToolDef[], around: ToolDef[] = DISTRACTORS): Anthropic.Messages.ToolUnion[] {
+  // Real tools sit in the middle of the catalog, not at one end.
+  const half = Math.floor(around.length / 2)
+  const all = [...around.slice(0, half), ...real, ...around.slice(half)]
   const search = { type: 'tool_search_tool_bm25_20251119', name: 'tool_search_tool_bm25' } as const
   switch (arm) {
     case 'direct':

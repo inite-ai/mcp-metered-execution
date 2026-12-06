@@ -1,0 +1,130 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t01_plan_and_mrr",
+  "kind": "lookup",
+  "rep": 0,
+  "template": 0,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": false,
+  "toolMs": 21,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4025,
+  "inputTokens": 8344,
+  "cacheReadTokens": 0,
+  "cacheWriteTokens": 0,
+  "outputTokens": 161,
+  "costUsd": 0.0009149000000000001,
+  "modelMs": 1820,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 1,
+  "searches": 0,
+  "toolResultChars": 474
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "What plan is customer C-0042 on, and what is its MRR? Answer with keys \"plan\" and \"mrr\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_018bQTfVqFdATaThiR31haEt",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => { const r = await tools.call('get_customer', { id: 'C-0042' }); return r.structuredContent ?? r; };"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018bQTfVqFdATaThiR31haEt",
+     "content": "{\"status\":\"completed\",\"output\":{\"id\":\"C-0042\",\"name\":\"Olur Media\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":1775,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-12-16\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"},\"usage\":{\"wallTimeMs\":20,\"toolCalls\":1,\"outputBytes\":364,\"memoryBytes\":94677}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer C-0042 (Olur Media) is on the **growth** plan with an MRR of **$1,775**.\n\n```json\n{\"plan\": \"growth\", \"mrr\": 1775}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 973,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4025,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 98,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => { const r = await tools.call('get_customer', { id: 'C-0042' }); return r.structuredContent ?? r; };",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 20,
+    "toolCalls": 1,
+    "outputBytes": 364,
+    "memoryBytes": 94677
+   }
+  },
+  {
+   "ms": 847,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 4319,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 63,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "plan": "growth",
+  "mrr": 1775
+ },
+ "prompt": "What plan is customer C-0042 on, and what is its MRR? Answer with keys \"plan\" and \"mrr\"."
+}

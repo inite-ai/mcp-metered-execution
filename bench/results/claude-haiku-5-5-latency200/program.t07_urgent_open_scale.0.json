@@ -1,0 +1,145 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "t07_urgent_open_scale",
+  "kind": "fanout",
+  "rep": 0,
+  "template": 0,
+  "distractors": 40,
+  "latencyMs": 200,
+  "cache": true,
+  "toolMs": 612,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 4033,
+  "inputTokens": 6,
+  "cacheReadTokens": 4029,
+  "cacheWriteTokens": 6178,
+  "outputTokens": 809,
+  "costUsd": 0.00121764,
+  "modelMs": 3880,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 35,
+  "searches": 0,
+  "toolResultChars": 3484
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which open tickets with urgent priority belong to customers on the scale plan? Answer with key \"tickets\": the ticket ids, in any order."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSnwcKEAgUGAI4AUIIdGhpbmtpbmcSDIILDyNY8pXLR+VDcRoMfhAounh9rqq/FbGKIjBxdth4NnrJmQ3LTH4MW0eznXhc5RF4GmuXc150viI9Et4I3/tatzQOUI7huishSRIqvAYpDZ3W5oAM3vo0sCjQkft+YT2jCe9/qBhSD6z70LilGNE/rnnKApHB1+1f4xu5E8qOkGH2OYSQPWWzPyj4WiZKggRvKB/YfcijqbKWKE7h1hT+ikzInO8Q/rQUGnM9/jOExm1teJjjQrS7lwpdvCJJL+jheylv2E0dPhRgzY849dDky9FuQ+yFN9rjhw2t0auo8M71P6CQ6hYi2pj4oaYtoK21f4B9pAioQ23VnP2IINgc1F0zu/1lqNM5FN8cQcSRGYTfF7DdukI8EhsLtzJBamqDGJr/KW7jzG92ORNNHRXyo+bfhkO2hVN9+hE1Ad3F9sYzX1yvhAbVgfy+3oJBS+G2Oo2gcSg9ntmFNGCZxvJpA1Eo7wrxjFwnP6swAqFdMT8GXrEsXNNvJku8P2LfYeAKnSBCmZYGTF1ml5SjnBBrF1AdU34jvtOIs4b48IFTbhqE0I/W/Lz8FZvPMd0sJfzCWkwpiS7GB38bvTDprmi6qiZVmw5K8neIS0POOwyAeUN0rLU/Fk4i+K+wqzt4dU7hHjxR2cDRQEewHMQap1PZ1rwYwTd66fs/w9DjhdeiEKzrHh9POXfUsPlwB473dXrL+vkWtwD7IXjvausDZc2luJV3DJaD3ETJbN6UkB+HNuGieOScnK5EDS1l9UH0pYRHJquMWFco6ca81asZLKYm0aT+6XNsx+8w+BBITifLtsFyN4mtp96jo396BWu/2VKj3lW7JKm7Mq1rJC7GIcic6VnI7tYM648a0AZHCHI2dCSEdKITLBuGDeAad/84fHn/6Id7yQMUjIRtTbKZ9bnkvg30SrP8vL172gUDvTuCLNKhF96beGYDtGnOowtNWDC3RPHAcrgy8792H6ZaWW4ZcFnTmPl4TincJdlTuu9l1QfmmquGKIeFWbK+fSjrWgYNx2yld4rrpZzM7pXdWjr93MsI2b+YqEP3I0YyO1e73fssdiIX4yG93WjAnXBvE9TJjG6yeYkfva/VcyMJ03PYOLAVNqBAsTjoiSYPt7dIUdjwzMW8CDMk6hg+9nxEwtH//6+P2D9BGH1FoessUoVKg0K7Wm8lCD8GEtjvevaIN6MjmsQwNZqaXyQYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DRkroowrbf3EiEkUTqXX68",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  let tickets = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_tickets', { status: 'open', priority: 'urgent', ...(cursor ? { cursor } : {}) });\n    if (r.isError) return { error: r };\n    tickets.push(...r.structuredContent.tickets);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const custIds = [...new Set(tickets.map(t => t.customerId))];\n  const custs = {};\n  await Promise.all(custIds.map(async id => {\n    const r = await tools.call('get_customer', { id });\n    custs[id] = r.isError ? { error: true } : r.structuredContent;\n  }));\n  return {\n    tickets: tickets.map(t => ({ id: t.id, customerId: t.customerId, status: t.status, priority: t.priority })),\n    plans: Object.fromEntries(custIds.map(id => [id, custs[id].plan ?? custs[id]])),\n  };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DRkroowrbf3EiEkUTqXX68",
+     "content": "{\"status\":\"completed\",\"output\":{\"tickets\":[{\"id\":\"T-0012\",\"customerId\":\"C-0004\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0023\",\"customerId\":\"C-0008\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0024\",\"customerId\":\"C-0009\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0026\",\"customerId\":\"C-0009\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0027\",\"customerId\":\"C-0009\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0036\",\"customerId\":\"C-0013\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0045\",\"customerId\":\"C-0016\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0049\",\"customerId\":\"C-0017\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0053\",\"customerId\":\"C-0019\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0063\",\"customerId\":\"C-0022\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0070\",\"customerId\":\"C-0024\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0075\",\"customerId\":\"C-0026\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0081\",\"customerId\":\"C-0028\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0088\",\"customerId\":\"C-0029\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0094\",\"customerId\":\"C-0032\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0095\",\"customerId\":\"C-0033\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0111\",\"customerId\":\"C-0037\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0120\",\"customerId\":\"C-0041\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0132\",\"customerId\":\"C-0048\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0153\",\"customerId\":\"C-0057\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0174\",\"customerId\":\"C-0067\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0175\",\"customerId\":\"C-0067\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0179\",\"customerId\":\"C-0070\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0188\",\"customerId\":\"C-0074\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0191\",\"customerId\":\"C-0075\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0192\",\"customerId\":\"C-0077\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0193\",\"customerId\":\"C-0079\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0199\",\"customerId\":\"C-0080\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0201\",\"customerId\":\"C-0081\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0210\",\"customerId\":\"C-0084\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0221\",\"customerId\":\"C-0089\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0234\",\"customerId\":\"C-0096\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0235\",\"customerId\":\"C-0096\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0269\",\"customerId\":\"C-0110\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0280\",\"customerId\":\"C-0117\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0284\",\"customerId\":\"C-0119\",\"status\":\"open\",\"priority\":\"urgent\"},{\"id\":\"T-0286\",\"customerId\":\"C-0120\",\"status\":\"open\",\"priority\":\"urgent\"}],\"plans\":{\"C-0004\":\"starter\",\"C-0008\":\"starter\",\"C-0009\":\"starter\",\"C-0013\":\"starter\",\"C-0016\":\"scale\",\"C-0017\":\"growth\",\"C-0019\":\"starter\",\"C-0022\":\"starter\",\"C-0024\":\"growth\",\"C-0026\":\"starter\",\"C-0028\":\"starter\",\"C-0029\":\"starter\",\"C-0032\":\"growth\",\"C-0033\":\"growth\",\"C-0037\":\"starter\",\"C-0041\":\"starter\",\"C-0048\":\"starter\",\"C-0057\":\"starter\",\"C-0067\":\"starter\",\"C-0070\":\"starter\",\"C-0074\":\"starter\",\"C-0075\":\"scale\",\"C-0077\":\"starter\",\"C-0079\":\"starter\",\"C-0080\":\"scale\",\"C-0081\":\"growth\",\"C-0084\":\"starter\",\"C-0089\":\"growth\",\"C-0096\":\"starter\",\"C-0110\":\"scale\",\"C-0117\":\"growth\",\"C-0119\":\"growth\",\"C-0120\":\"scale\"}},\"usage\":{\"wallTimeMs\":612,\"toolCalls\":35,\"outputBytes\":3370,\"memoryBytes\":139137}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQStQcKEAgUGAI4AUIIdGhpbmtpbmcSDIV87pSGhhYM9ogJsRoMiZxqW55n9wkiq9/uIjCvsyieIZWQbPg+gPSZ22vNyBVlt2vsK+hhxyUf7f2PPD2/V4ftRVkfrPndRAZk0z8q0gZEY4CFfpTGDuzPyxMIHWPVsWplH0Yx5SjVuq+6xp+SVyd+tCGhtgQeTgfijaw2KmAZ3h06vB6rKwxOoyk93ihp4jsvcCpbn6XBUXJ/+snKmYqPTHv+pe9yMTygrdbqQ1bZ4v+DPbRevT+ugnZcwyRAbs3uFNZ4tscAHtzb9C6vkhhk6evZUFHzr5xHxf+ZWkKyDnF0Da+gvPN66vs56G5Yew87Vw2g+o7YrVZYzYEa5sbowwp/AJzNte4qNf4EnKNKGZCtcVvSoAu/99JwXy3G0CVbyhCLX2mqQNZEfqrU58U/33MaWp73euEEV0JLBvDTI/7bprRZk+OdfvUUVCKyS2yxIGHvcIz0SRdzMqm47hL/Dp4q1B9srpp/HfZxHnWTyT9HLuN4DScO5Vz/1Q5Ft7t7V2w4Xz/uUmUlGVR+VD8jFt7ki/4C+9AUCrpgoGhaIbmc6MzCQd8V/UX4z1lfpxhYf2MrsciWeHqueBcDa+iIIsg3v0UpP8KnWiXKs20h3ihDcwKnbxqIAFgOATbvvqGvElfGSLLvM853DlAliWMvd2I5hNoW+Ki/CuDDCN5RDiMort+Q8BLXlsI9TLLl+KF7U6ytgXakl+4oh0c0q/UBxorrLDPEwlISJOTjscU8mrAXCcP+Hf5ND38UXWLuYMjv41EfspiDwQ+Mtr/km+yXYlayRORoRr5xLu9yg1Wxzh8DkS3vvQYqbGBKIZGxJWvXsGoPKQ4Fn/fEXTGx+Iy1xRYS59KSOvAh0dkD7UYxxmUMEXdOq2jAi0xx0hwkp+dy80RZB8nH8fi/p7zxx/rpofor/LyAPVe+CB99ZdDrvygvocBFrQpMahptWoGur3USEQUMwOlamKg/axdcHAA1exgeUTpt+eGKXI6Xo1C/yusZJNJeh56RPzOrA/mvakeXeLQKOwumd9+m4BPk7xnKUasxFj3S2/U1Kv/IUMEbFiRIb77/A9+CAUZylZph8wHJ/s2/V3FXG2+y6AqSr8oG+06YHfbl1S7GGE5MAt4jsOyB8OLGVOT9sdtgA+HdgOXMn2EuH4fQTPX9PrVIdVMwgC01Wr35ZjRfNaNcW0bA2jIbi9y+sutBXpvUgbNG9GyphJNNYSiS5xY+geJgS2CcGAE="
+    },
+    {
+     "type": "text",
+     "text": "Five open urgent tickets belong to customers on the scale plan: T-0045 (C-0016), T-0191 (C-0075), T-0199 (C-0080), T-0269 (C-0110) and T-0286 (C-0120).\n\nI paged through all open urgent tickets (35 in total), then looked up each distinct customer's plan.\n\n```json\n{\"tickets\": [\"T-0045\", \"T-0191\", \"T-0199\", \"T-0269\", \"T-0286\"]}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2299,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 4029,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 4029,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 514,
+    "output_tokens_details": {
+     "thinking_tokens": 110
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  let tickets = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_tickets', { status: 'open', priority: 'urgent', ...(cursor ? { cursor } : {}) });\n    if (r.isError) return { error: r };\n    tickets.push(...r.structuredContent.tickets);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const custIds = [...new Set(tickets.map(t => t.customerId))];\n  const custs = {};\n  await Promise.all(custIds.map(async id => {\n    const r = await tools.call('get_customer', { id });\n    custs[id] = r.isError ? { error: true } : r.structuredContent;\n  }));\n  return {\n    tickets: tickets.map(t => ({ id: t.id, customerId: t.customerId, status: t.status, priority: t.priority })),\n    plans: Object.fromEntries(custIds.map(id => [id, custs[id].plan ?? custs[id]])),\n  };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 612,
+    "toolCalls": 35,
+    "outputBytes": 3370,
+    "memoryBytes": 139137
+   }
+  },
+  {
+   "ms": 1581,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2149,
+    "cache_read_input_tokens": 4029,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 2149,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 295,
+    "output_tokens_details": {
+     "thinking_tokens": 138
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "tickets": [
+   "T-0045",
+   "T-0191",
+   "T-0199",
+   "T-0269",
+   "T-0286"
+  ]
+ },
+ "prompt": "Which open tickets with urgent priority belong to customers on the scale plan? Answer with key \"tickets\": the ticket ids, in any order."
+}

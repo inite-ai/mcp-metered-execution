@@ -72,18 +72,63 @@ The data ([`src/data.ts`](src/data.ts)) is synthetic and seeded: 120
 customers, their invoices and tickets. Nothing in it can be answered from
 memory, and every episode sees the same world.
 
+## When the conditions change
+
+Run after the result above, on Haiku 5.5 only, to see which of its
+conditions the result depends on. Every row is 12 questions × 3 repetitions
+× 4 arms unless it says otherwise; cost is USD per question. The whole set
+cost $1.78. Full tables: `results/claude-haiku-5-5*.md`.
+
+| condition | direct | search | program | hybrid |
+|---|---:|---:|---:|---:|
+| three wordings of each question, correct in the worst wording | 32/36 | 36/36 | 35/36 | 35/36 |
+| three wordings, cost | 0.0029 | 0.0026 | 0.0007 | 0.0008 |
+| no unrelated tools (6 tools in all), cost | 0.0021 | 0.0024 | 0.0005 | 0.0007 |
+| 200 unrelated tools, cost | 0.0053 | 0.0026 | 0.0012 | 0.0008 |
+| prompt caching off, cost | 0.0060 | 0.0039 | 0.0012 | 0.0014 |
+| tools take 200 ms a call: model time + waiting for tools, s | 10.3 | 11.3 | 5.0 | 7.3 |
+
+Compared with tool search on the same case (a question in one wording), cost
+ratio as a geometric mean with a 95% bootstrap interval over cases:
+
+| run | cases | program | hybrid | direct |
+|---|---:|---:|---:|---:|
+| Opus 5.5, published wording | 12 | 0.22 to 0.69 | 0.29 to 0.65 | 1.01 to 1.64 |
+| Haiku 5.5, three wordings | 36 | 0.34 to 0.59 | 0.40 to 0.67 | 1.21 to 1.47 |
+| Haiku 5.5, 200 unrelated tools | 12 | 0.49 to 1.61 | 0.27 to 0.71 | 2.28 to 5.04 |
+
+What this adds to the result:
+
+- **The saving does not come from the catalog being large.** With six tools
+  and nothing else, a program still costs a quarter of direct calls: what is
+  saved is tool results passing through the model, not definitions.
+- **A program tool that lists every tool in its description stops being cheap
+  as the catalog grows.** At 200 unrelated tools its first prompt is 14,268
+  tokens against 3,457 for tool search, and its interval against search
+  includes 1. The hybrid arm, which finds tools by search and then writes a
+  program, keeps its cost at any catalog size. That is the arrangement to
+  recommend, and the one the extension assumes: discovery is not its job.
+- **The wording of a question matters less than the arm.** No arm lost more
+  than four answers of 36 in its worst wording; direct calls lost the most.
+- **Success differences are not resolved.** Every interval on success contains
+  zero or nearly so. With 36 cases this benchmark cannot show a difference in
+  correctness smaller than about 20 points, and does not claim one. The claim
+  is about cost and round trips at equal correctness.
+- **With slow tools a program waits longer for them and still finishes
+  sooner**, because it saves more model time than it spends waiting.
+
 ## How to read it, and what it does not show
 
-- **Tools here answer in microseconds.** Against a real server every call
-  inside a program still costs its latency, and every direct call costs it
-  too; the arms would move apart or together depending on whether the client
-  or the server is closer to the data. Model time is the only time reported.
+- **Tools in the main run answer in microseconds**, and model time is the only
+  time it reports. The 200 ms row above is one latency, the same for every
+  tool and for both sides; a real server is not that even.
 - **Prompt caching was on in every arm**, and between 61% and 86% of input
   tokens were cache reads. Without it the direct arms cost several times more
   and the gap is wider. Cost uses list prices on the date of the run; the
   cache-read price used for Haiku 5.5 is a tenth of its input price.
-- **Twelve tasks, three repetitions, two models from one vendor, one
-  language.** Standard deviations are in the full tables and are large for the
+- **Twelve tasks in three wordings, three repetitions, two models from one
+  vendor, one language.** The other wordings, catalog sizes, latency and
+  caching were run on the cheaper model only. Standard deviations are in the full tables and are large for the
   direct arms because the tasks differ in size, not because runs differ.
 - **The program arm is the reference executor called in-process**, not
   `execution/run` over a transport. The transport is tested separately in
@@ -104,6 +149,7 @@ memory, and every episode sees the same world.
 npm install
 npm test                                   # the harness, on known-good and known-bad answers
 ANTHROPIC_API_KEY=... npm run bench -- --model claude-opus-5-5 --reps 3
+# what a run can vary: --templates 0,1,2  --distractors 200  --latency 200  --cache off  --dry
 npm run report -- results/claude-opus-5-5
 ```
 

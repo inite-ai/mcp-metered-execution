@@ -1,0 +1,166 @@
+{
+ "row": {
+  "arm": "search",
+  "task": "t02_invoice_due",
+  "kind": "lookup",
+  "rep": 0,
+  "template": 0,
+  "distractors": 40,
+  "latencyMs": 200,
+  "cache": true,
+  "toolMs": 201,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 2518,
+  "inputTokens": 8,
+  "cacheReadTokens": 3296,
+  "cacheWriteTokens": 1222,
+  "outputTokens": 223,
+  "costUsd": 0.00029801,
+  "modelMs": 2967,
+  "directCalls": 1,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 378
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "When is invoice INV-00311 due, and what is its status? Answer with keys \"dueDate\" (YYYY-MM-DD) and \"status\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSngUKEAgUGAI4AUIIdGhpbmtpbmcSDDHiyqQ9B8+cj+uOCRoMjZD6CRuVCfwENIYHIjA87eNszzPn7SLXdLjA4DA4BTQrXYk+pbD0dwxTE1CouyaI214UvXJZyTJ60766+1oquwTpaN5pcvWtdjj0UqaoKAx1fp0s+t3Ma/T/oiciDxxkbrY1D98LILasYyRJZri3DNefp3bv/Z8SM+6Nbp4lrymcwMj02XpbZOA/FvFIqcgs23oQ+IhoNTF1G4TYiBS8Iuk1TphuCzYU6UcmGVvcDC+jyeuwC5+orcZ9vN2R30LlQPG9WeLy96DvMCt4gfx/1+Q9PJXugtxIv4S/PRvxvro7I8RAXc+1lO4/55OwKpulTPIpyUFf2fXlgKkB/ArQuDHeP3AOIuGNsYK4C6s92BY72bzSbhWrlnV1YJqvLe8uJGNSpwB4xUgJLshoOQTnUxFlyGJuwKJ1kzPOYpXwN7tE8TiywjcRTonwzMkkpdOERZBK8pZW7bvqHtrlDmnaEWploBMFYY+B2/1GZ1ej0lS/OID2PmvUp8+J3/fkF/SLubsER/+pJWJ2tQOtk2t4P6/qCjD4e/zScCSKwibY/Dp6kJwC4cf3bXdSn8onT+D5IyVYdMjWP0F99BtXlekGx0C5XiwvvRIjmLmkPQRJxI2fN28Gp9JQKqRZu4ijhNyV/UHZ2IoI/m7m90AWAH3Uje0XCHGJdYBE/nAG7DRTJHLa4aBz0g5J4y7kXFj3Poq7ALBlDHTxqQv9K4l9RPW7PICrLvNxgUiFQLXzHYex+aCv2C8yBY4FStIIG0RTAbfPNl//FfXVxNttzMddygjXpOTTugE6X1eCXCj25+OIxfMGepK8GQFUS+JO0jbAklE81RQUciN/4Lee00SlGAE="
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01KrNGyrR95X4gLZVxJw3bHd",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "get invoice by ID"
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01KrNGyrR95X4gLZVxJw3bHd",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "mail_get"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QnnohuH6X83AkhkCKwCYaU",
+     "name": "get_invoice",
+     "input": {
+      "id": "INV-00311"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QnnohuH6X83AkhkCKwCYaU",
+     "content": "{\"id\":\"INV-00311\",\"customerId\":\"C-0064\",\"amount\":11371,\"status\":\"paid\",\"dueDate\":\"2026-01-08\",\"paidDate\":\"2026-01-29\",\"lineItems\":[{\"sku\":\"SSO\",\"qty\":18,\"unitPrice\":149},{\"sku\":\"SEAT\",\"qty\":11,\"unitPrice\":347},{\"sku\":\"API-1M\",\"qty\":9,\"unitPrice\":106},{\"sku\":\"API-1M\",\"qty\":7,\"unitPrice\":101},{\"sku\":\"STORAGE-100\",\"qty\":15,\"unitPrice\":77},{\"sku\":\"SEAT\",\"qty\":8,\"unitPrice\":257}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Invoice INV-00311 was due on 2026-01-08. Its status is \"paid\": it was paid on 2026-01-29, three weeks after the due date.\n\n```json\n{\"dueDate\": \"2026-01-08\", \"status\": \"paid\"}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 2160,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 944,
+    "cache_read_input_tokens": 1568,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 944,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 141,
+    "output_tokens_details": {
+     "thinking_tokens": 26
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 807,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 278,
+    "cache_read_input_tokens": 1728,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 278,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 82,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "dueDate": "2026-01-08",
+  "status": "paid"
+ },
+ "prompt": "When is invoice INV-00311 due, and what is its status? Answer with keys \"dueDate\" (YYYY-MM-DD) and \"status\"."
+}

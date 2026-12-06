@@ -1,0 +1,196 @@
+{
+ "row": {
+  "arm": "hybrid",
+  "task": "t05_top5_smb_overdue",
+  "kind": "fanout",
+  "rep": 2,
+  "template": 0,
+  "distractors": 200,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 14,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 2,
+  "firstPromptTokens": 3675,
+  "inputTokens": 8,
+  "cacheReadTokens": 4863,
+  "cacheWriteTokens": 5128,
+  "outputTokens": 1229,
+  "costUsd": 0.00130493,
+  "modelMs": 6902,
+  "directCalls": 0,
+  "programs": 1,
+  "programFailures": 0,
+  "nestedCalls": 76,
+  "searches": 1,
+  "toolResultChars": 5511
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Which five customers in the smb segment have the highest total amount of overdue invoices? Answer with key \"customers\": their ids, highest total first. If two totals are equal, the smaller id comes first."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS5wUKEAgUGAI4AUIIdGhpbmtpbmcSDPlsioqExMpNpKlBaRoMbpoz5ZfPDTbkZt7GIjBe+MM4jLG5tUu5K2MxLHn1XPJB/Z2MDo2odGprcmjvMHid7BBaWUKZB/pDYE3q8oAqhAXaCBitfJ1jtc67NRACBGYDuuIArq/F7GERC4mJkWmYgDDEDpgSqu5CqXr2ocgkEfKT8ojSaoImTaCHAkgliqMEl+eadmR4bZczbkG79U4NuK3h1W5qP7Q/EqveUuRrex+5Z6MrY6yRmKRG5NZcT47+k4Wp4RMbphPG2irxka/hw0NWshqfaKxmY1+VBr6VthUASNT8wO3lIi3qekayUCtH1mDkkmXGE+6NovEPfuU7SCvZc7qDzgwUAgujznGxy228PsoF/v680QvN1sEqaZ45VOG3k6ZO8RWVCr8u+OzjRVTf0At0uE5zgcSFDW/odZCj8JRqw05mFP6Rmx7h6kkE2CU0aGvPw3JfiBm2T7OAEuDN8/DoRVGZn2EVvu6XmZhQ9v8q4zrotDBaJ6tsLlXcIhMmH7C6lnK1neC7/v3Jx6qnkjP+cHFJI/oGET/D7l0ievaS/OVHcSQG6pq37sOx4BExP4JxRvEayCrR8YAlDDu0iaexNDjL8wKBF2o5uEUZZP6eH+iGiTgsLHkUTdCu+Ejvrlq6gsTvrJ3qwTA4YPsv1+n5KQE5PNes6sviXqGtliJvnpmadbK19OjlKz0SU7JVftln2ET9pmMRVvqKuyIbiHIDRHh5L1E0cpauoS7NZ+0vptQPU660Y7YIwbDqh5Jkk1Aq3wpQAbdjUqK83byVVypriCs+IGmoD0FuRlN8G2zVU9o1tdA9Gzcz/2VOuThIXbqQBdc1P1PkSS5TJxerxUhskcdn9iU7MgQaiUhpK2ue0dqL/jwx6stOgoT6w8WxKM1ypKKThduNtVXRmUD+zw/nocTsLBFBJhiGIA1RkiqRkBLFramEtChCPf3w8rIkjRgB"
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_019vZ4Cjzd5MorJWzhr3NZSz",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "customers invoices overdue smb segment",
+      "limit": 10
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_019vZ4Cjzd5MorJWzhr3NZSz",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       }
+      ]
+     }
+    },
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSugkKEAgUGAI4AUIIdGhpbmtpbmcSDDzofV19CBLYLg5jkBoMHGesLsexpp3DaZ6yIjB4+eCWxnpgNzNJdHdROP7PIE8cwOaEIQsTIoLh1d/3ibIHQ62PNLKsAeyuhKP/zX0q1wg0qVTB4x/fIBmfHLirLA7eQxT78KeDiHeF+tK2TI2YbpmN+wtJ3/PI9BAB4ZDnnB5JbGGKV9eFbNL1Hi62kCzp+3dpR5bEJnAseCqYpwLQl8Jup7h5dsUOA/LpAzbHj6o+SImOcI09JcVQHbPZ7qXRIARZNrzO5QDeV0e+ShSy5hk5ssyAhB+HCzvJ6f1u68z/hdwP69a8SDWTj+Catxalsi/uK66Nw/a0MqBZ1GnKGry+G4t5pVfBJtPzQi2su8Xqm8uh+I7LslWhoEWIOcbZh4ZswXyZl66e+RHm15s7zgodAePf8BEg2EWBjZ5hkNq3hd/Z+eeZGGawUogFpa3eHD978nM2J9d4mdfB1RsrJOPPLa9DPQs10cz2JQ2lhqib3tG2wH0rVSbJmOrT0KlhY8Ypam+kWVWkgQw+VpHYjCS7oNhp3k8zM9/qU0A3v0bE8okjU+kW8/va6mZwfAiQ+c6eYitj3xCe75aqFnPW+c6/qlg4HY+NdqC6h2r4Kzib6cve/Akvufrcd6DuaCTbGh8L6ulMUBv9HNIew+n2ZBbxKOPKUky3UZWurF/tCbiR5VPUHSCcEMIh5WrzjYXZyqZ7XCG7EKu0EUGfmnP+gv1m4ic9wFp8uikx2GdRTClMZ4DLBXydJVQX1kmRdBUqe6vHXBY4fenF2Irc9GBHxce3SZ2ZmqOR/3RKz+ukB3HD3kv6yooA30KJlIi1RsSk546dDj6kMRwsTV0qn1qoStVogEHmZIyt0h/qtZYznVg7S4t23nIg8IKY9RFgwkWTZtWme713YkKcgNAxcl/cZTlM+pKxDInHpABSBvTWeidit8JUeMHPb/I5r+s+y4ZpHf1/bFASVY9f2ZVf6M7FYclVQQIcZmlxBgU63Pyqtv6dpjIYTAAwAA7z8saAITH2FaGlTtnxVfm+VcJhkXZqDxTiMJJVpmtnBE5no25K1ut17IMtu0SRjAWlSPQjAUWieJX58fHqUCiBv3RVpyNtbzb7HdIJBNaMt4S/qyXAerCak7eTgAtpr8Tivmqrv9L4gcB1qQBOsXaNAr7ofRjDTs99s0CBwt7PMQf7KHKcM4TkyQ8uMLuhbSSkDozGyzZjfw6++VCxcwSL3Hj1FeZyctNG5A+/UVB4+IWcz42QOG4XbxkdGWTXynEbsE5+Q5PhY9TaIjF2z7uFBbpfICdZXvnNAo9kJqUduxpH6nw6gFvvap4+NvqMBf3+HJItHNPi6FJQaHmoDxrmQNGDG0ON7QpRKwN2qQhnrSoZEhj8q4PBgze0H8/S7WfU1D/akD6Yu5T/hXU81XO1U0PU3HohfRuavu6yHOb7o3azBFM8WW+krTDKuMIn0rYrY53vOC62irJ4nQxFV4P6NfNu1+zvDbZ8YUV7x43a1TKqvyVJnBM8ZYLVTwkmEjMplw5PUCQ9fYkZo672q32YqaUYT+3bwh8vOyF0Uixx5F7OXW2hXC0bD/7Hwoy3GAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0141aZAJzY23Yd3y5McnAZT5",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  let customers = [];\n  let cursor = undefined;\n  do {\n    const args = { segment: \"smb\" };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call(\"list_customers\", args);\n    if (r.isError) return { error: r.structuredContent };\n    customers.push(...r.structuredContent.customers.map(c => c.id));\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = [];\n  for (const id of customers) {\n    const r = await tools.call(\"list_invoices\", { customerId: id });\n    if (r.isError) { results.push({ id, error: true }); continue; }\n    const inv = r.structuredContent.invoices;\n    const overdue = inv.filter(i => i.status === \"overdue\");\n    const pastDueOpen = inv.filter(i => i.status === \"open\" && i.dueDate < \"2026-11-01\");\n    results.push({\n      id,\n      overdueTotal: overdue.reduce((s, i) => s + i.amount, 0),\n      overdueCount: overdue.length,\n      pastDueOpenTotal: pastDueOpen.reduce((s, i) => s + i.amount, 0),\n    });\n  }\n  return { count: customers.length, results };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0141aZAJzY23Yd3y5McnAZT5",
+     "content": "{\"status\":\"completed\",\"output\":{\"count\":73,\"results\":[{\"id\":\"C-0001\",\"overdueTotal\":500,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0002\",\"overdueTotal\":30225,\"overdueCount\":4,\"pastDueOpenTotal\":0},{\"id\":\"C-0003\",\"overdueTotal\":17260,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0005\",\"overdueTotal\":1979,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0006\",\"overdueTotal\":36877,\"overdueCount\":6,\"pastDueOpenTotal\":0},{\"id\":\"C-0007\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0009\",\"overdueTotal\":16072,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0011\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0013\",\"overdueTotal\":14709,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0014\",\"overdueTotal\":10236,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0017\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0018\",\"overdueTotal\":7218,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0019\",\"overdueTotal\":11266,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0022\",\"overdueTotal\":11114,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0025\",\"overdueTotal\":20273,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0028\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0029\",\"overdueTotal\":25445,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0030\",\"overdueTotal\":14253,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0031\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0032\",\"overdueTotal\":13860,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0033\",\"overdueTotal\":25832,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0035\",\"overdueTotal\":21979,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0037\",\"overdueTotal\":32948,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0038\",\"overdueTotal\":10784,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0039\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0041\",\"overdueTotal\":10654,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0043\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0044\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0045\",\"overdueTotal\":8433,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0046\",\"overdueTotal\":9642,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0047\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0052\",\"overdueTotal\":32348,\"overdueCount\":4,\"pastDueOpenTotal\":0},{\"id\":\"C-0055\",\"overdueTotal\":5330,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0057\",\"overdueTotal\":7672,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0059\",\"overdueTotal\":9028,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0060\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0061\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0062\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0063\",\"overdueTotal\":5673,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0065\",\"overdueTotal\":2218,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0067\",\"overdueTotal\":7475,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0068\",\"overdueTotal\":780,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0069\",\"overdueTotal\":39610,\"overdueCount\":5,\"pastDueOpenTotal\":0},{\"id\":\"C-0070\",\"overdueTotal\":29526,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0072\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0074\",\"overdueTotal\":18180,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0077\",\"overdueTotal\":31368,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0078\",\"overdueTotal\":37517,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0079\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0082\",\"overdueTotal\":5233,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0083\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0084\",\"overdueTotal\":3588,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0086\",\"overdueTotal\":4825,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0087\",\"overdueTotal\":12178,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0088\",\"overdueTotal\":10142,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0089\",\"overdueTotal\":1336,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0092\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0095\",\"overdueTotal\":3936,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0096\",\"overdueTotal\":9725,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0097\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0098\",\"overdueTotal\":5891,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0102\",\"overdueTotal\":1937,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0103\",\"overdueTotal\":18547,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0105\",\"overdueTotal\":23827,\"overdueCount\":3,\"pastDueOpenTotal\":0},{\"id\":\"C-0106\",\"overdueTotal\":8980,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0107\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0108\",\"overdueTotal\":10598,\"overdueCount\":2,\"pastDueOpenTotal\":0},{\"id\":\"C-0109\",\"overdueTotal\":5741,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0112\",\"overdueTotal\":0,\"overdueCount\":0,\"pastDueOpenTotal\":0},{\"id\":\"C-0114\",\"overdueTotal\":35022,\"overdueCount\":4,\"pastDueOpenTotal\":0},{\"id\":\"C-0117\",\"overdueTotal\":5055,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0118\",\"overdueTotal\":10976,\"overdueCount\":1,\"pastDueOpenTotal\":0},{\"id\":\"C-0119\",\"overdueTotal\":11147,\"overdueCount\":1,\"pastDueOpenTotal\":0}]},\"usage\":{\"wallTimeMs\":13,\"toolCalls\":76,\"outputBytes\":5398,\"memoryBytes\":113792}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSgQgKEAgUGAI4AUIIdGhpbmtpbmcSDNaTNdpXkEomVx4zaRoMaOokcAKIsvmh2CQVIjCRD1RC4JFFGvEDE7lcpQtQjrizqzXC4KDfjbGiJLEMnSse3MBwz5LUhcoGCT9Di8AqngfZbI0uEdI2dzekaNIbVuGTwhxr3rcjiix/1/DrE++/Kmk3MdjtNnjY9Zjq11EV+hh/zETk4hI19EjBmzhXGClEGFiXntroJw0GIuhqvyVOjOMW8Ygo8zMwcUH2maARSZcLwe3oOC4WawoKPFBD78tLgLQ9G+t5LzKf71e6r4JO5AE6uI95PSxdEpfKuikwM5Z0WaK557LcTk/ujJeKdULqQbNf9oxKl6mbfFqp7QqqSeisLU7dbusyBaH0/s3TMVfiV/zvl3Jq756btWEvHQBGeecuHd5ZimoD+OjZSv++5cDXkQL9zzz9DJsW9r6axgMtFZyRKBIKcIJ8wkPl2wkhacYE9ODEUS1MAwuYTuU6HxSiYf2MNmJHjt1hz5CJXVpz/kMctCF6nklc91pLV8MwiE/hc9mE3xpHZcTV4zyaE2Wy+CtotE+NyiG+G2P+jfC+pBHNPVErdJxUHepjOsAUHGPwF2NSO5IOHhtWdjssKMueC7QbvSgGefiPVZNJiocsaF3O7/puzeK9ZMvDL9X0J+iVpNK7Y2sIOM4x+jtYJCIKTdYmhcd668zOn7AUXIYSlMQlsc3cFttA97zzygH1w4d/u030Dku/ZYADtCGezW1BKgu1mrXRfTgbPnkWBcVqlTNHF+38lG2v7j8fHSdFWnHu7nlbFpgU+81JNAMB4WvmS7QYYRg9Pwu19+Bkcd7Swmw4TCpBLOxL9EKREQwaqyCJuCYMqYLX/4kI/0iu6zI4IMh7rQALHwsgrjWwVw3cvnblcz1Dgo8JRGpeiNkDYcebgN/48O7PyIdya28bMhF9nTWrT+mdLMlaS0+5vf6DRccpVN4YCbMPs/e83BD6UgHIaC5+FQwxqYL8jqBqSNAx4FSwD6s0RAH6IONEMaDAWLZrIdiJd1mmIyl0pq8c+OO6ZxmW7JtxsuUN3aNJJL/MnfXjXOzphxHYrJHtjLWTHwpETOBhPg+djg97RgoXApeb4m2W3HJf29gx/37bGDMjayhpZv3jpp+VPEP0oh7WNtAn3DUvrBq1bNEBqZ583NWCMC7D4Ob0KQ/HcFwh9Rpyd2snj7OGfGsj+Uc6NK5NFEMxJCFeSF5yavbhrAX+ugCbR3P2eBv/AU8XC5B+sI8UX4rUw9wT7E8aJEOxOXPIqKW6/j/alKjdcW4dFVzW+tFX1P4C6QghWXKd4b8Vqfe3AB1Khv0t3zJtPt4sr23w/GMdXN34ye2Q4Nq0ihgB"
+    },
+    {
+     "type": "text",
+     "text": "Five smb customers have the largest totals of invoices with status \"overdue\":\n\n1. C-0069: $39,610 (5 invoices)\n2. C-0078: $37,517 (3 invoices)\n3. C-0006: $36,877 (6 invoices)\n4. C-0114: $35,022 (4 invoices)\n5. C-0037: $32,948 (3 invoices)\n\nI checked all 73 smb customers. No open invoices were past their due date, so counting only the \"overdue\" status changes nothing. The sixth place, C-0052 at $32,348, is close but below C-0037.\n\n```json\n{\"customers\": [\"C-0069\", \"C-0078\", \"C-0006\", \"C-0114\", \"C-0037\"]}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 4201,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 1281,
+    "cache_read_input_tokens": 2388,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1281,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 796,
+    "output_tokens_details": {
+     "thinking_tokens": 229
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  let customers = [];\n  let cursor = undefined;\n  do {\n    const args = { segment: \"smb\" };\n    if (cursor) args.cursor = cursor;\n    const r = await tools.call(\"list_customers\", args);\n    if (r.isError) return { error: r.structuredContent };\n    customers.push(...r.structuredContent.customers.map(c => c.id));\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = [];\n  for (const id of customers) {\n    const r = await tools.call(\"list_invoices\", { customerId: id });\n    if (r.isError) { results.push({ id, error: true }); continue; }\n    const inv = r.structuredContent.invoices;\n    const overdue = inv.filter(i => i.status === \"overdue\");\n    const pastDueOpen = inv.filter(i => i.status === \"open\" && i.dueDate < \"2026-11-01\");\n    results.push({\n      id,\n      overdueTotal: overdue.reduce((s, i) => s + i.amount, 0),\n      overdueCount: overdue.length,\n      pastDueOpenTotal: pastDueOpen.reduce((s, i) => s + i.amount, 0),\n    });\n  }\n  return { count: customers.length, results };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 13,
+    "toolCalls": 76,
+    "outputBytes": 5398,
+    "memoryBytes": 113792
+   }
+  },
+  {
+   "ms": 2701,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3847,
+    "cache_read_input_tokens": 2475,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 3847,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 433,
+    "output_tokens_details": {
+     "thinking_tokens": 197
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "customers": [
+   "C-0069",
+   "C-0078",
+   "C-0006",
+   "C-0114",
+   "C-0037"
+  ]
+ },
+ "prompt": "Which five customers in the smb segment have the highest total amount of overdue invoices? Answer with key \"customers\": their ids, highest total first. If two totals are equal, the smaller id comes first."
+}

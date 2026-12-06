@@ -1,0 +1,285 @@
+{
+ "row": {
+  "arm": "hybrid",
+  "task": "t12_billing_complaint",
+  "kind": "reading",
+  "rep": 2,
+  "template": 1,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 0,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 3,
+  "firstPromptTokens": 4493,
+  "inputTokens": 10,
+  "cacheReadTokens": 9276,
+  "cacheWriteTokens": 3112,
+  "outputTokens": 494,
+  "costUsd": 0.00072976,
+  "modelMs": 4466,
+  "directCalls": 5,
+  "programs": 0,
+  "programFailures": 0,
+  "nestedCalls": 0,
+  "searches": 1,
+  "toolResultChars": 1586
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Customer C-0008 has several support tickets. In exactly one of them the customer says the amount they were billed is wrong. Find it. Answer with key \"ticketId\"."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS5gQKEAgUGAI4AUIIdGhpbmtpbmcSDMVKR8UTMnUkDyO4khoM86hR6cCj39HwoZ3qIjDx8z5JiboR4BsOCD1PYzggc1yVXLLJ7Pv5RD7RVxnDQ5zR1vmk/T1qtH+gJ9KvwZkqgwQo8/DpOszdlzyhhM55Nxdw7UtZc7d2Ih8IdW//41pgrHlJNFKnnN2ku/dhh+9U7gXXwxhj2r51N9MDY+BpBunDKYPJt1USxeoynw7rScldd1AGbABiCc6LjaXBGZKmET4tJSr0dR74F+k5w8O1dZJnRal5Yknz4qwrNuRJcN8Uh9wKDD8pSdEsIKJEZqeHnExH/skMBk3u5Zdqz3/GkU/ap0JtoZmoYaDVCwBVUwBMjYbMKi16NDMLADArJyrVsw0DwkkUaA80vug2PjKmEZ/gyJsr5UHzKWd1RHUMaWxv/6tjaIZvjAukSFbTj5mVimFYU7f8y2F6VYX5RgkowLt3orNmFtOPign3KMhA3u/1OMCem6AeAFg/xZxGQwtWuOBwthK+PpxVhI+J67wAPCxpikYqFgb3plh+BjMv1xK0OAgVOukVeB2HzzpG3ETSBbljkv0+sivN2qh4HKpO7FXwwewgRgHcTtxsbAkxd6VPAIOynuq+CEeEriQsxtXOmGBcEn7uLUm+w+dG76GjPeYTTBFeDoeUFVOkqYnxRHSv/ovKh3o+HJ7QWc6/FOd9htQRyQPFhjTVzcM82OZmd3wQhkmgoJl9sv260UDimTpquIIUWcqrju8khONu7AX4Q+9DosHIJrotMwr2ow+N3/MD4foLXKBupeFmAmr4z7hPHjL7RhgB"
+    },
+    {
+     "type": "server_tool_use",
+     "id": "srvtoolu_01YEpDu87XvccwqUa9gXfJns",
+     "name": "tool_search_tool_bm25",
+     "input": {
+      "query": "support tickets by customer ID",
+      "limit": 10
+     }
+    },
+    {
+     "type": "tool_search_tool_result",
+     "tool_use_id": "srvtoolu_01YEpDu87XvccwqUa9gXfJns",
+     "content": {
+      "type": "tool_search_tool_search_result",
+      "tool_references": [
+       {
+        "type": "tool_reference",
+        "tool_name": "get_ticket"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_tickets"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_customer"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_invoices"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "list_customers"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "tool_search_tool_bm25"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "get_invoice"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "mail_get"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "calendar_get"
+       },
+       {
+        "type": "tool_reference",
+        "tool_name": "deploy_get"
+       }
+      ]
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017bne5y31xU8o3enM3xEmMb",
+     "name": "list_tickets",
+     "input": {
+      "customerId": "C-0008"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017bne5y31xU8o3enM3xEmMb",
+     "content": "{\"tickets\":[{\"id\":\"T-0020\",\"customerId\":\"C-0008\",\"subject\":\"Request\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-10-07\"},{\"id\":\"T-0021\",\"customerId\":\"C-0008\",\"subject\":\"Something we noticed\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-09-26\"},{\"id\":\"T-0022\",\"customerId\":\"C-0008\",\"subject\":\"Following up\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-04-20\"},{\"id\":\"T-0023\",\"customerId\":\"C-0008\",\"subject\":\"Question from our team\",\"priority\":\"urgent\",\"status\":\"open\",\"createdAt\":\"2026-04-29\"}],\"nextCursor\":null,\"total\":4}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01B4oQtgY7jVfQYRyyysMbfu",
+     "name": "get_ticket",
+     "input": {
+      "id": "T-0020"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YFX1fiP7LiYTrvUAyHGfTo",
+     "name": "get_ticket",
+     "input": {
+      "id": "T-0021"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KdQdUb1FSsrMSjYK1BW6ij",
+     "name": "get_ticket",
+     "input": {
+      "id": "T-0022"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RhUKFavxALhypnc72J7czF",
+     "name": "get_ticket",
+     "input": {
+      "id": "T-0023"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01B4oQtgY7jVfQYRyyysMbfu",
+     "content": "{\"id\":\"T-0020\",\"customerId\":\"C-0008\",\"subject\":\"Request\",\"body\":\"It would help us a lot if reports could be scheduled for a time of day we choose. Is that planned?\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-10-07\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YFX1fiP7LiYTrvUAyHGfTo",
+     "content": "{\"id\":\"T-0021\",\"customerId\":\"C-0008\",\"subject\":\"Something we noticed\",\"body\":\"The amount taken from our account is higher than last month although nothing changed on our side. Can someone explain the difference and refund what is not owed?\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-09-26\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KdQdUb1FSsrMSjYK1BW6ij",
+     "content": "{\"id\":\"T-0022\",\"customerId\":\"C-0008\",\"subject\":\"Following up\",\"body\":\"A new colleague cannot sign in although the invitation was accepted. The page returns to the sign-in form every time.\",\"priority\":\"normal\",\"status\":\"open\",\"createdAt\":\"2026-04-20\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RhUKFavxALhypnc72J7czF",
+     "content": "{\"id\":\"T-0023\",\"customerId\":\"C-0008\",\"subject\":\"Question from our team\",\"body\":\"The dashboard shows yesterday twice and skips today. Reloading does not help and two colleagues see the same thing.\",\"priority\":\"urgent\",\"status\":\"open\",\"createdAt\":\"2026-04-29\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSkQYKEAgUGAI4AUIIdGhpbmtpbmcSDN/R+Kuck63/C55FfRoMQen/l9VtCxnOIPalIjD4Qh72DP2+TVMd6Wa72p4Ml9VLkOCh0s/TetQvyvMtYfr8WO4DgcDwI7xMoAi5GEoqrgWm/K/trpQwNgc0nH590wNvDzSvUSawSKE5JgMm5+KKv/NPUDSxh0oMFuPYYWHq7ny0CySHDkbnSLrXC+wDnWGnARPCmG0+7WlJfE0ezG5ln2ElyKlsuJKygPybZhL6txJe06X//UlB6ywMywx5qrS3H1vZp3i0HH+bznHYjvBK5ZWR0I41S5ZixbmBzCUGpeunmsIBACiA6g0pnHCw0KmN/I6cpVM82ctvWRJcK6LdcCiqLcY13V28DVzlhfaYmd21Wo7hU9UYrzTx0jg47jflkPJqLxpdr3GcCdYizUAUyJ2GP2vW8aSdWT/2pjHT0mI464tgW6K4doJsn98Ior2y4bFavzp2cQX6Enq0EUWI4XRouGvmThjuyN+UqVuR8UHZA/UJ69rq1WHcToDAN7Rlq9pBfMtS6ekNWGejQ6D8lJdRPi2li59F1UPx9gdyRCXE5t9PzKI+Nwi1t6rmtC9CK2tOsMlQZrhIRk5ZYJmq9KEWVJn9DuwSV5Wj/OQB/XFAbdHqjNvnvcp5wHYp2YxSZEvRQg0DRqFjfXXMIey9i0mI0IjdJ4GZc3ilCrzN61kADHUlsHjXLmWrUpkmFMUADiyGctf8OkCvBrF3xJRlDpy7++gCOw+abrXGx4/hdmLB8MEBNFOv5nvQlFQIROh2v8SU07Wd4lWU1qXjffUDuzmIiCyN55sK0UQB6ndegtig5cbHMb3c5CCnZjXY8znlet5C703er+MfUgsG2+irOlgxALL0PyUSPiHKF1d1B9wj22WeEi7nZWj0P6J1905AuB/gzaWogQKLqXvOSJ5L46DyRN/6tR2btzIuM1Nukqs3vh828q74gZsdZ480WhS8VzOaEpbqPzTwH57X08Y5otnf3WbzJCvIZd5wyEtwjgcgD4cSRQkOhpY9OjUvaBgB"
+    },
+    {
+     "type": "text",
+     "text": "Ticket T-0021 is the one. The customer writes that the amount taken from their account is higher than last month with nothing changed on their side, and asks for an explanation and a refund of the difference. The other three tickets cover a feature request, a sign-in problem, and a dashboard date display issue.\n\n```json\n{\"ticketId\": \"T-0021\"}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 1795,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 2115,
+    "cache_read_input_tokens": 2372,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 2115,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 150,
+    "output_tokens_details": {
+     "thinking_tokens": 10
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    }
+   }
+  },
+  {
+   "ms": 1253,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 302,
+    "cache_read_input_tokens": 3301,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 302,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 199,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "ms": 1418,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 695,
+    "cache_read_input_tokens": 3603,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 695,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 145,
+    "output_tokens_details": {
+     "thinking_tokens": 31
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "ticketId": "T-0021"
+ },
+ "prompt": "Customer C-0008 has several support tickets. In exactly one of them the customer says the amount they were billed is wrong. Find it. Answer with key \"ticketId\"."
+}
