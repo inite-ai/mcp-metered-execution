@@ -117,6 +117,36 @@ What this adds to the result:
 - **With slow tools a program waits longer for them and still finishes
   sooner**, because it saves more model time than it spends waiting.
 
+## Writes
+
+Three tasks that send payment reminders (`src/writes.ts`), each in three
+wordings, three repetitions, Haiku 5.5, 108 episodes, $0.21. A task is correct
+when exactly the expected reminders went out, each once: judged on what was
+sent, not on what the model reports. Every reminder needs a person's approval
+and the harness grants each one it is asked for. A direct `send_reminder` call
+asks once per reminder. A program cannot send: it prepares the calls, the list
+is approved once, and the harness commits it (`reference/src/prepared.ts`).
+
+| arm | correct | reminders sent | times a person was asked | model round trips | cost, USD |
+|---|---:|---:|---:|---:|---:|
+| direct | 25/27 | 17.5 | 17.5 | 3.7 | 0.0027 |
+| search | 27/27 | 17.7 | 17.7 | 3.7 | 0.0024 |
+| program | 27/27 | 17.7 | 1.0 | 3.1 | 0.0013 |
+| hybrid | 27/27 | 17.7 | 1.9 | 3.0 | 0.0015 |
+
+- **What changes is the number of decisions, not the number of model turns.**
+  A model sends many reminders in one turn as parallel calls, so direct calls
+  take 3.7 round trips, not one per reminder. The person is asked 17.7 times
+  against once, and the one time they see the whole list of exact calls.
+- Cost is about half, as in the read tasks with fan-out.
+- In the hybrid arm the model sometimes sent a reminder directly instead of
+  preparing it (1.1 of 17.7 on average), which is allowed there.
+- Both wrong episodes are direct calls that missed two invoices of the task
+  with a date condition.
+- What this does not measure: a person who reads the list and refuses part of
+  it, a write that fails on commit, and a task that must act on the result of
+  a write. Approval is always given here.
+
 ## How to read it, and what it does not show
 
 - **Tools in the main run answer in microseconds**, and model time is the only
@@ -133,8 +163,8 @@ What this adds to the result:
 - **The program arm is the reference executor called in-process**, not
   `execution/run` over a transport. The transport is tested separately in
   `reference/test/protocol.test.ts`.
-- **Writes are not exercised.** Every tool is read-only, so nothing here
-  measures the grant or the effects part of the receipt.
+- **The twelve questions use read-only tools.** Writes are the separate suite
+  above: three tasks, one write tool, one model.
 - A model that writes a wrong program gets a wrong answer with no intermediate
   result in its context to notice it by. It did not happen in these runs.
 - After the first full pass one task (`t09`) was found to rest on a defect in
@@ -149,6 +179,7 @@ What this adds to the result:
 npm install
 npm test                                   # the harness, on known-good and known-bad answers
 ANTHROPIC_API_KEY=... npm run bench -- --model claude-opus-5-5 --reps 3
+# the write tasks: --suite writes
 # what a run can vary: --templates 0,1,2  --distractors 200  --latency 200  --cache off  --dry
 npm run report -- results/claude-opus-5-5
 ```

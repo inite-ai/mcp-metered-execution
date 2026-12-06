@@ -1,0 +1,292 @@
+{
+ "row": {
+  "arm": "program",
+  "task": "w03_enterprise_60_days",
+  "kind": "write",
+  "rep": 0,
+  "template": 2,
+  "distractors": 40,
+  "latencyMs": 0,
+  "cache": true,
+  "toolMs": 4,
+  "model": "claude-haiku-5-5",
+  "status": "ok",
+  "correct": true,
+  "wrong": [],
+  "roundTrips": 3,
+  "firstPromptTokens": 4300,
+  "inputTokens": 8,
+  "cacheReadTokens": 10562,
+  "cacheWriteTokens": 7298,
+  "outputTokens": 1612,
+  "costUsd": 0.00182467,
+  "modelMs": 7433,
+  "directCalls": 0,
+  "programs": 2,
+  "programFailures": 0,
+  "nestedCalls": 11,
+  "searches": 0,
+  "toolResultChars": 3516,
+  "approvals": 1,
+  "sent": 13,
+  "prepared": 13
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Among enterprise customers, find overdue invoices whose due date lies more than 60 days in the past (counting from today) and send a payment reminder for each. Do not remind about anything else. When you are done, answer with key \"sent\": the number of reminders that went out."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSjAgKEAgUGAI4AUIIdGhpbmtpbmcSDBoIbRGudRtwDZjgoxoMdOg+lcSWfGVXJqx6IjBqrsG8YwrKQ4d94UJou89qTHENS2IC4pqN8mbHiADlXyBuVg6rk9v8mj0S1wG9g+8qqQfrhkd+aq5HJVpC+L5dvYtYuStv9QPl8zPciOmJmUopwDzdMa5vgRxfy08nZAXo/E90murRhPD3tRXBGQf3eFaiGodQvmF7fGBw+mVdbtByzc9pSjGEVgMEz3OlBlSuU0a04eZ5vlKN3O1Y4h3XqRUtP5ytDC0u9btF8i7PiGd1Fze79tqlg3WfLrAoETJINplLW5VAl53KKmTGK3Pn+myi6tfHn32zuGNc23hV5ELo4Ed0GlpWejhWZgV6PotcPNKJg7Xa9v4qeMvXEIhhdtEvETuUBFmbMJZ8mZe/9v+1lzowXQrVlatJ8rXutLowMhpncTb6QsGsKJYsZhxazfu72pSFi0xoSr8vDSFX01SwuyP/3bvhHlQL4wveEeasvOz6jgkqvfgIjeBl2ekWizrlM4jv+S7wJbVAF/VyTyeyjgxe8AOqqLmVJeIvIAcptPK5ligOtmtayuve5xo2IG8DoVjoJMciHwr4UgdpRwL9vpNYvttoFOgQILa5rYqg5p/0T8t+TehulYnzGpS5yE+WRr3NUgeB+KhFV01mbZkG4NxhccnmWFIvAUoUifK7J1Dpsjlw75DTw6AIQCLZMlBpKLX2ZAJn0g5Bi8ZqmmzkVPtpw7it4fRuTqDB94G0VsXaGdlSh7b74CEmdtBFrYF761HhRRPLGs/xzUn+flVVLsuGIgabxWHs9N7oHnl16KvhjjXf3G9bdkBNBi2eNXoD3rFdAkYthMT7k916MM9C/fTGZcjyCrOjwSFjlgBT6SPbONqiSZ1X5Jea7kpp4JYgOD/Jyr7CyFVo0J8b9YeEXc27VeZGdeYJ2Kpxtdt609TGfNy3zl8oImlSME/+fH2eeg3wjT9HGMS2nVwH44sV5e2bJmdZ9Gz2+Z5oyEm+d9Ih1cyHYFEmQqK8VSEJtzCVOpnXL/KPjhz17sojqbH5FXfoqW7UmAHStV82cOprDw1tacchLrs5pkXXuwi5nJZ0aShDNTssfpmnv5aKvCGYU/s1CZrha0A30wAZcXC6WI31PBm5vAYbr8Tfc3bKNRxvHcoJKtDwiPC3RX8PSwxYSLkRBW2uybNlVkcVBWWSR+AcWsPj7MxZ5Kr2N/29knf7zCLPFSSJChzghVLu+GxfJT0CdbKQ0p+toj68odbEpnOcANm5mY3p8insTdSK3dx5+MkZy2Bu1M5WI6S0lC9MXZ/qmcSUuaKk9oLYxrXV7fLF65/+VQsV+AZjO+6DM+K4vgco5sVExN75GAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013jdVFg6tMMtikDN6kFpCN7",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_customers', { segment: 'enterprise', ...(cursor ? { cursor } : {}) });\n    if (r.isError) return { error: 'list_customers failed', r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = await Promise.all(customers.map(async c => {\n    const r = await tools.call('list_invoices', { customerId: c.id, status: 'overdue' });\n    if (r.isError) return { customer: c.id, error: true };\n    return { customer: c.id, invoices: r.structuredContent.invoices };\n  }));\n  const cutoff = '2026-09-02';\n  const matches = [];\n  const errors = [];\n  for (const res of results) {\n    if (res.error) { errors.push(res.customer); continue; }\n    for (const inv of res.invoices) {\n      if (inv.status === 'overdue' && inv.dueDate < cutoff) matches.push({ customer: res.customer, invoice: inv.id, dueDate: inv.dueDate, amount: inv.amount });\n    }\n  }\n  return { enterpriseCount: customers.length, matches, errors, allOverdue: results.flatMap(r => (r.invoices||[]).map(i => ({c: r.customer, id: i.id, due: i.dueDate, status: i.status}))) };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013jdVFg6tMMtikDN6kFpCN7",
+     "content": "{\"status\":\"completed\",\"output\":{\"enterpriseCount\":10,\"matches\":[{\"customer\":\"C-0012\",\"invoice\":\"INV-00057\",\"dueDate\":\"2026-01-05\",\"amount\":2040},{\"customer\":\"C-0016\",\"invoice\":\"INV-00089\",\"dueDate\":\"2026-07-08\",\"amount\":8924},{\"customer\":\"C-0036\",\"invoice\":\"INV-00184\",\"dueDate\":\"2026-04-12\",\"amount\":4243},{\"customer\":\"C-0064\",\"invoice\":\"INV-00310\",\"dueDate\":\"2026-02-22\",\"amount\":13479},{\"customer\":\"C-0064\",\"invoice\":\"INV-00313\",\"dueDate\":\"2026-04-30\",\"amount\":8807},{\"customer\":\"C-0075\",\"invoice\":\"INV-00369\",\"dueDate\":\"2026-01-12\",\"amount\":8449},{\"customer\":\"C-0075\",\"invoice\":\"INV-00370\",\"dueDate\":\"2026-01-20\",\"amount\":11518},{\"customer\":\"C-0080\",\"invoice\":\"INV-00392\",\"dueDate\":\"2026-06-12\",\"amount\":13934},{\"customer\":\"C-0094\",\"invoice\":\"INV-00461\",\"dueDate\":\"2026-08-24\",\"amount\":1797},{\"customer\":\"C-0104\",\"invoice\":\"INV-00512\",\"dueDate\":\"2026-08-16\",\"amount\":2432},{\"customer\":\"C-0104\",\"invoice\":\"INV-00518\",\"dueDate\":\"2026-07-24\",\"amount\":10200},{\"customer\":\"C-0110\",\"invoice\":\"INV-00553\",\"dueDate\":\"2026-07-30\",\"amount\":2785},{\"customer\":\"C-0110\",\"invoice\":\"INV-00554\",\"dueDate\":\"2026-05-01\",\"amount\":6034}],\"errors\":[],\"allOverdue\":[{\"c\":\"C-0012\",\"id\":\"INV-00057\",\"due\":\"2026-01-05\",\"status\":\"overdue\"},{\"c\":\"C-0016\",\"id\":\"INV-00089\",\"due\":\"2026-07-08\",\"status\":\"overdue\"},{\"c\":\"C-0016\",\"id\":\"INV-00090\",\"due\":\"2026-09-11\",\"status\":\"overdue\"},{\"c\":\"C-0036\",\"id\":\"INV-00183\",\"due\":\"2026-09-29\",\"status\":\"overdue\"},{\"c\":\"C-0036\",\"id\":\"INV-00184\",\"due\":\"2026-04-12\",\"status\":\"overdue\"},{\"c\":\"C-0064\",\"id\":\"INV-00310\",\"due\":\"2026-02-22\",\"status\":\"overdue\"},{\"c\":\"C-0064\",\"id\":\"INV-00313\",\"due\":\"2026-04-30\",\"status\":\"overdue\"},{\"c\":\"C-0075\",\"id\":\"INV-00369\",\"due\":\"2026-01-12\",\"status\":\"overdue\"},{\"c\":\"C-0075\",\"id\":\"INV-00370\",\"due\":\"2026-01-20\",\"status\":\"overdue\"},{\"c\":\"C-0080\",\"id\":\"INV-00392\",\"due\":\"2026-06-12\",\"status\":\"overdue\"},{\"c\":\"C-0094\",\"id\":\"INV-00461\",\"due\":\"2026-08-24\",\"status\":\"overdue\"},{\"c\":\"C-0104\",\"id\":\"INV-00512\",\"due\":\"2026-08-16\",\"status\":\"overdue\"},{\"c\":\"C-0104\",\"id\":\"INV-00516\",\"due\":\"2026-10-15\",\"status\":\"overdue\"},{\"c\":\"C-0104\",\"id\":\"INV-00518\",\"due\":\"2026-07-24\",\"status\":\"overdue\"},{\"c\":\"C-0110\",\"id\":\"INV-00553\",\"due\":\"2026-07-30\",\"status\":\"overdue\"},{\"c\":\"C-0110\",\"id\":\"INV-00554\",\"due\":\"2026-05-01\",\"status\":\"overdue\"}]},\"usage\":{\"wallTimeMs\":2,\"toolCalls\":11,\"outputBytes\":2238,\"memoryBytes\":109999},\"committed\":[]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSsAgKEAgUGAI4AUIIdGhpbmtpbmcSDDKI5Rj9WhCVdE5QkhoMxizbKIySWEgyQ4f8IjB9jxsTS3YD8GZKBqZ/9C458HjjPuWa+e2/H93iUk84AqmXY1ipvGSKXUgojuuGLgYqzQcL6WYv2pi5x3tzGurNiP2b1aQwf93LAJAtY5Lxc8fQFnyWmzNLRd2F5JoueA3eCjdaBTOBd6xa+BoJauT4KBPzs/id0tgHXzgIfrZjGOnG6KUf9QQtOMuYVYe6B3Ga2NuLbRZY6ZherQLrP56lLRmu39SrFtKS8tQMRoPMul4lN8yAUQpV3Q0fF8hAzFilOTOThhxpiLgxGnmrCB0WSh8Nabbh63q31n/CVX//VqytSmBOcz0Te/QXJ597OuY0ohpRNEfwpQjGvdOq0p+iOSpXDIYiNE3Gjnf5J1TvUQ6IGj7tu83+oLFXeut6sayUmtZFKGaHSsJ7ek0kqO9sIqI07xSEiMeC2Qdks3SQX77gsSGtzG5fZCtBaCjbDhCwAhrNdR/gs22WPMQaYzgacPNGdM79wJO3gWKyPhD1ACVTBtqJtC9OYE9rb9VdA9TEmJMS68mo6ubCbVUpp79+T/RZ+VJ/0XQ2KeTi8sDK6kahwN5WiEMXCfN3po/BU2AMkDhoxER9MTWfa8S7X2pkdGysC/5zDx9eld1bZ2iFpld5d1H+deLsG/a4Cxxp2rH7fPRO0nL1+2Lk6t4Qb1OwaFfemFZEf7l39EDBgAHU0Ty2KrKT5iwo39NYfiyi/7cv0ydQCctOTXl23rmglOu4P+DDWclxFJqGaQELCzKSe5CRVjJrOOT2qRe3HxeyaWm8qrtOe9bqkQWFY5rW+3DYk5O4F19HNJ15uMhIiHYYhxc9MWXh+TdSDRpDWuXMEcnZC5CClUQGR/YXWffCnkylC9A+8co/KV4NbB+qIqsONitQaNxynfzCeeUlQD4wDX3ElHMc57Ko7Lb3wB1CG7YN+thWsWj4ymhG9a7ppKyu7WkgqeuOzH2vgjJT1+m1mXXh8Tskki+aqD0iWQL5WaKXBiF5CeOCrErX/OUjl1s/5/kAmR3MCo18kLrUNpl3OJ3KymPKOEL7mbhaApVODUIEPtIB6JKOoINrsnspxHpgjhVHOu0nhXjoAzCy2gqXS0vRRUFpH9mZwjGH0Zbf3AKDWLYYtlH2Jf+jnyN8jt8DUsmEFzJVGmLUPIXVjXpljvQxENg+LpoPuqhBM1VqyddYzILkuXSPkyFgazhxZ949cQl/mE/xBJa8quguy02P7gSN7Z0AOXlz8edeb2X/nqLPmpo3ZDptGEMsN9lo2VSCUijx26aQW29+GSIlOymeGPfqb3q3RPE4gGeoFOhhJVV452+C/1Je7ThHKKa+fna3o+Wg+NAAiB3EZ2IFqEK1+gDwwfK48K7nnAzxMcMAHLrUGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MBVkTc2X4oSggt7VvWdcFY",
+     "name": "run_program",
+     "input": {
+      "program": "export default async ({ tools }) => {\n  const ids = [\"INV-00057\",\"INV-00089\",\"INV-00184\",\"INV-00310\",\"INV-00313\",\"INV-00369\",\"INV-00370\",\"INV-00392\",\"INV-00461\",\"INV-00512\",\"INV-00518\",\"INV-00553\",\"INV-00554\"];\n  const out = [];\n  for (const id of ids) {\n    out.push(await tools.prepare('send_reminder', { invoiceId: id }));\n  }\n  return { prepared: out.length };\n};"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MBVkTc2X4oSggt7VvWdcFY",
+     "content": "{\"status\":\"completed\",\"output\":{\"prepared\":13},\"usage\":{\"wallTimeMs\":1,\"toolCalls\":0,\"outputBytes\":15,\"memoryBytes\":94287},\"committed\":[{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00057\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00089\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00184\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00310\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00313\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00369\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00370\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00392\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00461\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00512\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00518\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00553\"},\"outcome\":\"ok\"},{\"tool\":\"send_reminder\",\"arguments\":{\"invoiceId\":\"INV-00554\"},\"outcome\":\"ok\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent 13 payment reminders, one for each enterprise overdue invoice due before 2026-09-02 (more than 60 days before today, 2026-11-01).\n\nI checked the 10 enterprise customers and their overdue invoices. Invoices due on or after 2026-09-02 were left alone: INV-00090, INV-00183, INV-00516 (all three are overdue but not 60+ days past due).\n\nReminders went out for these invoices:\n- INV-00057 (C-0012, due 2026-01-05)\n- INV-00089 (C-0016, due 2026-07-08)\n- INV-00184 (C-0036, due 2026-04-12)\n- INV-00310 (C-0064, due 2026-02-22)\n- INV-00313 (C-0064, due 2026-04-30)\n- INV-00369 (C-0075, due 2026-01-12)\n- INV-00370 (C-0075, due 2026-01-20)\n- INV-00392 (C-0080, due 2026-06-12)\n- INV-00461 (C-0094, due 2026-08-24)\n- INV-00512 (C-0104, due 2026-08-16)\n- INV-00518 (C-0104, due 2026-07-24)\n- INV-00553 (C-0110, due 2026-07-30)\n- INV-00554 (C-0110, due 2026-05-01)\n\n```json\n{\"sent\": 13}\n```"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "ms": 3004,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 4296,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 4296,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 741,
+    "output_tokens_details": {
+     "thinking_tokens": 186
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const customers = [];\n  let cursor = undefined;\n  do {\n    const r = await tools.call('list_customers', { segment: 'enterprise', ...(cursor ? { cursor } : {}) });\n    if (r.isError) return { error: 'list_customers failed', r };\n    customers.push(...r.structuredContent.customers);\n    cursor = r.structuredContent.nextCursor;\n  } while (cursor);\n  const results = await Promise.all(customers.map(async c => {\n    const r = await tools.call('list_invoices', { customerId: c.id, status: 'overdue' });\n    if (r.isError) return { customer: c.id, error: true };\n    return { customer: c.id, invoices: r.structuredContent.invoices };\n  }));\n  const cutoff = '2026-09-02';\n  const matches = [];\n  const errors = [];\n  for (const res of results) {\n    if (res.error) { errors.push(res.customer); continue; }\n    for (const inv of res.invoices) {\n      if (inv.status === 'overdue' && inv.dueDate < cutoff) matches.push({ customer: res.customer, invoice: inv.id, dueDate: inv.dueDate, amount: inv.amount });\n    }\n  }\n  return { enterpriseCount: customers.length, matches, errors, allOverdue: results.flatMap(r => (r.invoices||[]).map(i => ({c: r.customer, id: i.id, due: i.dueDate, status: i.status}))) };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 2,
+    "toolCalls": 11,
+    "outputBytes": 2238,
+    "memoryBytes": 109999
+   },
+   "committed": []
+  },
+  {
+   "ms": 2338,
+   "stop": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1970,
+    "cache_read_input_tokens": 4296,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1970,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 411,
+    "output_tokens_details": {
+     "thinking_tokens": 200
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "program": "export default async ({ tools }) => {\n  const ids = [\"INV-00057\",\"INV-00089\",\"INV-00184\",\"INV-00310\",\"INV-00313\",\"INV-00369\",\"INV-00370\",\"INV-00392\",\"INV-00461\",\"INV-00512\",\"INV-00518\",\"INV-00553\",\"INV-00554\"];\n  const out = [];\n  for (const id of ids) {\n    out.push(await tools.prepare('send_reminder', { invoiceId: id }));\n  }\n  return { prepared: out.length };\n};",
+   "status": "completed",
+   "usage": {
+    "wallTimeMs": 1,
+    "toolCalls": 0,
+    "outputBytes": 15,
+    "memoryBytes": 94287
+   },
+   "committed": [
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00057"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00089"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00184"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00310"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00313"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00369"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00370"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00392"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00461"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00512"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00518"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00553"
+     },
+     "outcome": "ok"
+    },
+    {
+     "tool": "send_reminder",
+     "arguments": {
+      "invoiceId": "INV-00554"
+     },
+     "outcome": "ok"
+    }
+   ]
+  },
+  {
+   "ms": 2091,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1032,
+    "cache_read_input_tokens": 6266,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1032,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 460,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "effort": "medium",
+ "gold": {
+  "sent": 13
+ },
+ "prompt": "Among enterprise customers, find overdue invoices whose due date lies more than 60 days in the past (counting from today) and send a payment reminder for each. Do not remind about anything else. When you are done, answer with key \"sent\": the number of reminders that went out."
+}

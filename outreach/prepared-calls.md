@@ -80,11 +80,15 @@ actions and commits the ones that were agreed.
 
 Built in the reference implementation of `ai.inite/metered-execution`
 (`reference/src/prepared.ts`, eight tests): `tools.prepare` inside the
-program, `prepared` in the receipt, `execution/commit`.
+program, `prepared` in the receipt, `execution/commit`. The same is offered as
+three ordinary tools for clients that cannot declare an extension.
 
-A task of thirty writes then costs one model turn and one decision over
-thirty exact actions, where direct calls cost thirty turns and thirty prompts.
-That comparison is not measured yet.
+Measured on three tasks that send reminders (Haiku 5.5, 108 episodes,
+`bench/README.md`): with direct calls a person is asked 17.7 times per task,
+with a program once, for the whole list of exact calls; all 27 program
+episodes sent exactly the expected reminders; cost is about half. Model round
+trips barely differ (3.7 against 3.1), because a model sends many writes in
+one turn. The gain is in decisions, not in turns.
 
 ## What is not solved
 

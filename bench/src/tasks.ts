@@ -9,7 +9,7 @@ import { TODAY, type World } from './data.ts'
 type Field = 'exact' | 'set' | 'ordered' | { tolerance: number }
 export interface Task {
   id: string
-  kind: 'lookup' | 'fanout' | 'reading'
+  kind: 'lookup' | 'fanout' | 'reading' | 'write'
   /** Nested calls a straightforward solution makes. */
   calls: (w: World) => number
   prompt: (w: World) => string

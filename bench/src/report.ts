@@ -36,7 +36,7 @@ const HEAD = ['correct', 'unfinished', 'model round trips', 'first prompt, token
 console.log(`Model ${rows[0]?.model}; ${rows.length} episodes.\n`)
 console.log('### All tasks\n')
 console.log(table(['arm', ...HEAD], ARM_ORDER.map((arm) => [arm, ...summary(rows.filter((r) => r.arm === arm))])))
-for (const kind of ['lookup', 'fanout', 'reading']) {
+for (const kind of ['lookup', 'fanout', 'reading'].filter((k) => rows.some((r) => r.kind === k))) {
   console.log(`\n### ${kind}\n`)
   console.log(table(['arm', ...HEAD], ARM_ORDER.map((arm) => [arm, ...summary(rows.filter((r) => r.arm === arm && r.kind === kind))])))
 }
@@ -65,6 +65,21 @@ console.log(
     }),
   ),
 )
+if (rows.some((r) => r.kind === 'write')) {
+  console.log('\n### Writes: what went out, and how often a person was asked\n')
+  console.log('Correct means exactly the expected reminders went out, each once. Every approval asked for was granted. A direct call asks once per reminder; a program asks once for the list it prepared.\n')
+  console.log(
+    table(
+      ['arm', 'correct', 'reminders sent', 'of them prepared by a program', 'times a person was asked', 'model round trips', 'cost, USD'],
+      ARM_ORDER.map((arm) => {
+        const g = rows.filter((r) => r.arm === arm && r.status === 'ok')
+        const all = rows.filter((r) => r.arm === arm)
+        return [arm, `${g.filter((r) => r.correct).length}/${all.length}`, ...[g.map((r) => r.sent ?? 0), g.map((r) => r.prepared ?? 0), g.map((r) => r.approvals ?? 0), g.map((r) => r.roundTrips)].map((xs) => mean(xs).toFixed(1)), mean(g.map((r) => r.costUsd)).toFixed(4)]
+      }),
+    ),
+  )
+}
+
 // --- What a run with more than one wording, or with tool latency, adds -------------------------
 
 const templates = [...new Set(rows.map((r) => r.template ?? 0))].sort()

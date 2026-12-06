@@ -36,7 +36,16 @@ const programTool = (listing: string): Anthropic.Messages.Tool => ({
   input_schema: { type: 'object', properties: { program: { type: 'string', description: 'The source of the ES module.' } }, required: ['program'], additionalProperties: false },
 })
 
-export function toolsFor(arm: Arm, real: ToolDef[], around: ToolDef[] = DISTRACTORS): Anthropic.Messages.ToolUnion[] {
+/** The write suite: the same tools and one that changes something. */
+export const SYSTEM_WRITES = `You work on a company's customers, invoices and support tickets through the tools. Nothing about them is public, so look it up. Today is 2026-11-01. A person approves every action that changes something before it happens.
+
+Do what is asked. Finish with one JSON object in a \`\`\`json block, using exactly the keys the request asks for.`
+
+const PREPARE_RULES = `
+
+A tool that changes something (send_reminder) cannot be called from a program. Instead, \`await tools.prepare('send_reminder', { ...arguments })\` records that exact call and changes nothing yet. When the program has finished, a person is shown the list of prepared calls once, and the approved calls are made exactly as recorded. The result then also has \`committed\`: [{tool, arguments, outcome}], one entry per call that was made.`
+
+export function toolsFor(arm: Arm, real: ToolDef[], around: ToolDef[] = DISTRACTORS, writes = false): Anthropic.Messages.ToolUnion[] {
   // Real tools sit in the middle of the catalog, not at one end.
   const half = Math.floor(around.length / 2)
   const all = [...around.slice(0, half), ...real, ...around.slice(half)]
@@ -47,8 +56,8 @@ export function toolsFor(arm: Arm, real: ToolDef[], around: ToolDef[] = DISTRACT
     case 'search':
       return [search, ...all.map((t) => ({ ...t, defer_loading: true }))]
     case 'program':
-      return [programTool(`\n\nTools a program can call:\n${all.map((t) => '- ' + signature(t)).join('\n')}`)]
+      return [programTool(`${writes ? PREPARE_RULES : ''}\n\nTools a program can ${writes ? 'use' : 'call'}:\n${all.map((t) => '- ' + signature(t)).join('\n')}`)]
     case 'hybrid':
-      return [search, programTool(`\n\nA program can call any tool that tool search finds, by the same name and with the same arguments.`), ...all.map((t) => ({ ...t, defer_loading: true }))]
+      return [search, programTool(`${writes ? PREPARE_RULES : ''}\n\nA program can ${writes ? 'use' : 'call'} any tool that tool search finds, by the same name and with the same arguments.`), ...all.map((t) => ({ ...t, defer_loading: true }))]
   }
 }

@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { TODAY, buildWorld } from '../src/data.ts'
 import { executorFor } from '../src/executor.ts'
+import { toolsFor } from '../src/arms.ts'
 import { SOLUTIONS } from '../src/solutions.ts'
 import { TASKS, extractAnswer, wrongFields } from '../src/tasks.ts'
+import { WRITE_SOLUTIONS, WRITE_TASKS, wrongSends } from '../src/writes.ts'
 
 const world = buildWorld()
 const INPUTS: Record<string, (p: string) => unknown> = {
@@ -116,4 +118,39 @@ test('a tool call takes the latency asked for, directly and inside a program', a
   const r = await x.run(`export default async ({ tools }) => { await tools.call('get_customer', { id: '${world.customers[0]!.id}' }); await tools.call('get_customer', { id: '${world.customers[1]!.id}' }); return 1 }`)
   assert.equal(r.status, 'completed')
   assert.ok(Date.now() - t1 >= 76, 'nested')
+})
+
+test('write tasks: the reference programs prepare exactly the expected reminders, and nothing goes out before the commit', async () => {
+  for (const t of WRITE_TASKS) {
+    const x = executorFor(world, [], 0, true)
+    const targets = t.targets(world)
+    assert.ok(targets.length >= 5, `${t.id}: ${targets.length} targets`)
+    const r = await x.run(WRITE_SOLUTIONS[t.id]!(world))
+    assert.equal(r.status, 'completed', `${t.id}: ${JSON.stringify(r.error)}`)
+    assert.deepEqual(x.sent, [], `${t.id}: sent before the commit`)
+    assert.equal(r.receipt.usage.toolCalls + r.receipt.prepared!.length, t.calls(world), `${t.id}: stated call count`)
+    const committed = await x.commit(r)
+    assert.ok(committed.every((c) => c.outcome === 'ok' && !c.replayed))
+    assert.deepEqual(wrongSends(x.sent, targets), [], t.id)
+    await x.commit(r)
+    assert.deepEqual(wrongSends(x.sent, targets), [], `${t.id}: a second commit sent nothing more`)
+  }
+  // The third task leaves some overdue enterprise invoices alone: reminding about all of them is wrong.
+  assert.ok(WRITE_TASKS[2]!.targets(world).length < world.invoices.filter((i) => i.status === 'overdue' && world.customers.find((c) => c.id === i.customerId)!.segment === 'enterprise').length)
+})
+
+test('write tasks: a program cannot send, a direct call can, and the grader sees missing, extra and repeated reminders', async () => {
+  const x = executorFor(world, [], 0, true)
+  const id = WRITE_TASKS[0]!.targets(world)[0]!
+  const r = await x.run(`export default async ({ tools }) => { try { await tools.call('send_reminder', { invoiceId: '${id}' }) } catch (e) { return e.code } }`)
+  assert.equal(r.output, 'prepare_only')
+  assert.deepEqual(x.sent, [])
+  assert.equal((await x.host.get('send_reminder')!.call({ invoiceId: id }, new AbortController().signal)).isError, undefined)
+  const paid = world.invoices.find((i) => i.status === 'paid')!.id
+  assert.equal((await x.host.get('send_reminder')!.call({ invoiceId: paid }, new AbortController().signal)).isError, true)
+  assert.deepEqual(x.sent, [id])
+  assert.deepEqual(wrongSends(['a', 'a', 'c'], ['a', 'b']), ['missing 1', 'extra 1', 'sent twice 1'])
+  assert.deepEqual(wrongSends([], ['a']), ['missing 1'])
+  assert.equal(toolsFor('direct', x.defs, [], true).length, 7)
+  assert.equal(toolsFor('direct', executorFor(world).defs, []).length, 6, 'the question suite has no write tool')
 })

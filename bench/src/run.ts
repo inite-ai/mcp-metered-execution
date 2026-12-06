@@ -9,15 +9,17 @@
  *   --distractors 40    how many unrelated tools surround the six real ones (0 to 200)
  *   --latency 0         milliseconds every tool call takes, direct or inside a program
  *   --cache on          `off` sends no cache_control, so every request is priced as fresh input
+ *   --suite writes      the three tasks that send reminders (src/writes.ts) in place of the twelve questions
  *   --dry               print the episodes that would run and the size of the tool definitions, and call no model
  */
 import Anthropic from '@anthropic-ai/sdk'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { ARMS, PROGRAM_TOOL, SYSTEM, toolsFor, type Arm } from './arms.ts'
+import { ARMS, PROGRAM_TOOL, SYSTEM, SYSTEM_WRITES, toolsFor, type Arm } from './arms.ts'
 import { ALL_DISTRACTORS, distractors } from './catalog.ts'
 import { buildWorld } from './data.ts'
 import { executorFor } from './executor.ts'
 import { TASKS, extractAnswer, promptOf, wrongFields, type Task } from './tasks.ts'
+import { WRITE_TASKS, wrongSends, type WriteTask } from './writes.ts'
 
 const arg = (name: string, fallback: string) => {
   const i = process.argv.indexOf('--' + name)
@@ -26,9 +28,10 @@ const arg = (name: string, fallback: string) => {
 const MODEL = arg('model', 'claude-opus-5-5')
 const EFFORT = arg('effort', 'medium') as 'low' | 'medium' | 'high'
 const REPS = Number(arg('reps', '3'))
-const OUT = arg('out', `results/${MODEL}`)
+const WRITES = arg('suite', 'questions') === 'writes'
+const OUT = arg('out', `results/${MODEL}${WRITES ? '-writes' : ''}`)
 const arms = arg('arms', ARMS.join(',')).split(',') as Arm[]
-const tasks = TASKS.filter((t) => arg('tasks', '').split(',').some((p) => t.id.startsWith(p)))
+const tasks = (WRITES ? WRITE_TASKS : TASKS).filter((t) => arg('tasks', '').split(',').some((p) => t.id.startsWith(p)))
 const MAX_ROUND_TRIPS = 60
 const MAX_EPISODE_MS = 15 * 60_000
 const CONCURRENCY = Number(arg('concurrency', '4'))
@@ -83,17 +86,23 @@ export interface Row {
   nestedCalls: number
   searches: number
   toolResultChars: number
+  /** The write suite. How often a person was asked: once per direct write call, once per program that prepared calls. */
+  approvals?: number
+  /** Reminders that went out, and how many of them a program had prepared. */
+  sent?: number
+  prepared?: number
 }
 
 async function episode(arm: Arm, task: Task, rep: number, template: number): Promise<{ row: Row; messages: Anthropic.Messages.MessageParam[]; calls: unknown[] }> {
-  const x = executorFor(world, AROUND, LATENCY_MS)
-  const tools = toolsFor(arm, x.defs, AROUND)
+  const x = executorFor(world, AROUND, LATENCY_MS, WRITES)
+  const tools = toolsFor(arm, x.defs, AROUND, WRITES)
   const messages: Anthropic.Messages.MessageParam[] = [{ role: 'user', content: promptOf(task, template, world) }]
   const calls: unknown[] = []
   const row: Row = {
     arm, task: task.id, kind: task.kind, rep, template, distractors: AROUND.length, latencyMs: LATENCY_MS, cache: CACHE, toolMs: 0, model: MODEL, status: 'ok', correct: false, wrong: Object.keys(task.fields),
     roundTrips: 0, firstPromptTokens: 0, inputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0, costUsd: 0, modelMs: 0,
     directCalls: 0, programs: 0, programFailures: 0, nestedCalls: 0, searches: 0, toolResultChars: 0,
+    ...(WRITES ? { approvals: 0, sent: 0, prepared: 0 } : {}),
   }
   const started = Date.now()
   let finalText = ''
@@ -115,12 +124,18 @@ async function episode(arm: Arm, task: Task, rep: number, template: number): Pro
         } else {
           row.nestedCalls += r.receipt.usage.toolCalls ?? 0
           if (r.status !== 'completed') row.programFailures++
-          text = JSON.stringify({ status: r.status, output: r.output, error: r.error, usage: r.receipt.usage })
-          calls.push({ program: input.program, status: r.status, usage: r.receipt.usage, error: r.error })
+          // The person is shown the prepared calls of a finished program once, and says yes.
+          const list = r.status === 'completed' ? (r.receipt.prepared ?? []) : []
+          if (list.length) row.approvals = (row.approvals ?? 0) + 1
+          const committed = (list.length ? await x.commit(r) : []).map((c, i) => ({ tool: c.tool, arguments: list[i]!.arguments, outcome: c.outcome }))
+          row.prepared = (row.prepared ?? 0) + committed.length
+          text = JSON.stringify({ status: r.status, output: r.output, error: r.error, usage: r.receipt.usage, ...(WRITES ? { committed } : {}) })
+          calls.push({ program: input.program, status: r.status, usage: r.receipt.usage, error: r.error, ...(WRITES ? { committed } : {}) })
         }
       }
     } else {
       row.directCalls++
+      if (block.name === 'send_reminder') row.approvals = (row.approvals ?? 0) + 1
       // Through the host map, so that a direct call waits the same latency as a call inside a program.
       const tool = x.host.get(block.name)
       const out = tool ? await tool.call(input, new AbortController().signal) : x.call(block.name, input)
@@ -136,7 +151,7 @@ async function episode(arm: Arm, task: Task, rep: number, template: number): Pro
       if (Date.now() - started > MAX_EPISODE_MS) { row.status = 'time_limit'; break }
       const t0 = Date.now()
       const res = await client.messages.create(
-        { model: MODEL, max_tokens: 16000, system: SYSTEM, tools, messages, ...(CACHE ? { cache_control: { type: 'ephemeral' as const } } : {}), output_config: { effort: EFFORT } },
+        { model: MODEL, max_tokens: 16000, system: WRITES ? SYSTEM_WRITES : SYSTEM, tools, messages, ...(CACHE ? { cache_control: { type: 'ephemeral' as const } } : {}), output_config: { effort: EFFORT } },
         { timeout: 5 * 60_000 },
       )
       const ms = Date.now() - t0
@@ -175,7 +190,9 @@ async function episode(arm: Arm, task: Task, rep: number, template: number): Pro
   const p = PRICES[MODEL]
   if (p) row.costUsd = (row.inputTokens * p[0] + row.outputTokens * p[1] + row.cacheReadTokens * p[2] + row.cacheWriteTokens * p[3]) / 1e6
   if (row.status === 'ok') {
-    row.wrong = wrongFields(task, extractAnswer(finalText), task.gold(world))
+    // A write task is judged by what went out, whatever the model says about it.
+    row.wrong = WRITES ? wrongSends(x.sent, (task as WriteTask).targets(world)) : wrongFields(task, extractAnswer(finalText), task.gold(world))
+    row.sent = WRITES ? x.sent.length : undefined
     row.correct = row.wrong.length === 0
   }
   return { row, messages, calls }
@@ -188,7 +205,7 @@ jobs.sort((a, b) => a.rep - b.rep || a.template - b.template || a.task.id.locale
 const fileOf = (j: (typeof jobs)[number]) => OUT + '/' + j.arm + '.' + j.task.id + (j.template ? '.v' + j.template : '') + '.' + j.rep + '.json'
 if (DRY) {
   const todo = jobs.filter((j) => !existsSync(fileOf(j)))
-  const chars = (arm: Arm) => JSON.stringify(toolsFor(arm, executorFor(world, AROUND).defs, AROUND)).length
+  const chars = (arm: Arm) => JSON.stringify(toolsFor(arm, executorFor(world, AROUND, 0, WRITES).defs, AROUND, WRITES)).length
   console.log(jobs.length + ' episodes, ' + todo.length + ' not yet run; ' + AROUND.length + ' unrelated tools, ' + LATENCY_MS + ' ms per tool call, cache ' + (CACHE ? 'on' : 'off') + ', templates ' + TEMPLATES.join(','))
   for (const arm of arms) console.log('  ' + arm.padEnd(8) + ' tool definitions sent: ' + chars(arm).toLocaleString('en-US') + ' chars')
   process.exit(0)
