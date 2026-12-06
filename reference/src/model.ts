@@ -63,7 +63,11 @@ export interface RunParams {
   input?: unknown
   grant: {
     effects?: Effect[]
-    tools: Record<string, { maxCalls?: number; approved?: boolean }>
+    /**
+     * `prepare`: the program may prepare calls of this tool and may not make them. Such a tool
+     * needs no effect class in the grant, because preparing applies nothing.
+     */
+    tools: Record<string, { maxCalls?: number; approved?: boolean; prepare?: boolean }>
   }
   budget?: Record<string, unknown>
   trace?: TraceLevel
@@ -82,6 +86,24 @@ export interface CallRecord {
   cost?: Money
 }
 
+/**
+ * A call a program asked for and did not make: the exact tool and arguments, under a hash. Whoever
+ * holds the receipt decides; `execution/commit` then makes that call, once.
+ *
+ * `terms` has the members of a payment's terms in the Financial Services IG's proposal (#22), all
+ * strings, and `hash` is SHA-256 over their RFC 8785 form: a call with a price and a call that
+ * needs a yes are the same object.
+ */
+export interface PreparedCall {
+  id: string
+  tool: string
+  effect: Effect
+  arguments: Record<string, unknown>
+  terms: { tool: string; argumentsHash: string; executionId: string; amount?: string; currency?: string }
+  hashAlg: 'sha-256-jcs'
+  hash: string
+}
+
 export interface Amounts {
   wallTimeMs: number
   toolCalls: number
@@ -98,6 +120,8 @@ export interface Receipt {
   effects: { applied: number; unknown: number; notApplied: number }
   trace: TraceLevel
   calls?: CallRecord[]
+  /** Calls the program prepared. Always whole, whatever the trace level: they are what is decided on. */
+  prepared?: PreparedCall[]
 }
 
 export interface ExecutionResult {
@@ -163,6 +187,8 @@ export const NUMERIC = ['wallTimeMs', 'toolCalls', 'outputBytes', 'memoryBytes']
 /** What the check before anything runs leaves for the execution: the tools it may call and its limits. */
 export interface Admitted {
   tools: Map<string, HostTool>
+  /** Tools the program may prepare and may not call. */
+  prepareOnly: Set<string>
   limit: Record<(typeof NUMERIC)[number], number>
   costLimit: bigint
   trace: TraceLevel

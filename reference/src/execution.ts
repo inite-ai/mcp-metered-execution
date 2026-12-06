@@ -22,6 +22,7 @@ import {
   type ExecutorSettings,
   type Money,
   type Outcome,
+  type PreparedCall,
   type RunParams,
   type Status,
 } from './model.ts'
@@ -29,11 +30,16 @@ import {
 /** Runs inside the sandbox. `__host` answers a string when it refuses, a promise when it dispatched. */
 const BOOTSTRAP = `
 globalThis.__run = async (main, inputJson) => {
-  const host = __host, remaining = __remaining
+  const host = __host, remaining = __remaining, prepareHost = __prepare
   const tools = Object.freeze({
     call: async (name, args) => {
       const r = host(String(name), JSON.stringify(args === undefined ? {} : args))
       const o = JSON.parse(typeof r === 'string' ? r : await r)
+      if (o.err) { const e = new Error(o.err.message); e.code = o.err.code; throw e }
+      return o.ok
+    },
+    prepare: async (name, args) => {
+      const o = JSON.parse(prepareHost(String(name), JSON.stringify(args === undefined ? {} : args)))
       if (o.err) { const e = new Error(o.err.message); e.code = o.err.code; throw e }
       return o.ok
     },
@@ -54,6 +60,7 @@ const ZERO = BigInt(0)
 
 export class Execution {
   private readonly calls: CallRecord[] = []
+  private readonly prepared: PreparedCall[] = []
   private readonly perTool = new Map<string, number>()
   private readonly inflight = new Set<number>()
   private dispatched = 0
@@ -137,6 +144,7 @@ export class Execution {
         effects,
         trace,
         ...(trace === 'none' ? {} : { calls: calls.map((c) => ({ ...c })) }),
+        ...(this.prepared.length ? { prepared: this.prepared.map((p) => ({ ...p })) } : {}),
       },
     }
   }
@@ -208,6 +216,7 @@ export class Execution {
       return this.over()
     })
     this.keep(vm.newFunction('__host', (nameH: QuickJSHandle, argsH: QuickJSHandle) => this.hostCall(nameH, argsH))).consume((f) => vm.setProp(vm.global, '__host', f))
+    this.keep(vm.newFunction('__prepare', (nameH: QuickJSHandle, argsH: QuickJSHandle) => this.hostPrepare(nameH, argsH))).consume((f) => vm.setProp(vm.global, '__prepare', f))
     this.keep(
       vm.newFunction('__remaining', () =>
         vm.newString(
@@ -221,6 +230,52 @@ export class Execution {
       ),
     ).consume((f) => vm.setProp(vm.global, '__remaining', f))
     vm.unwrapResult(vm.evalCode(BOOTSTRAP, 'bootstrap.js')).dispose()
+  }
+
+  /**
+   * `tools.prepare` from the program: nothing is dispatched. The exact call is written into the
+   * receipt under a hash, and the program gets its id back to return in its output.
+   */
+  private hostPrepare(nameH: QuickJSHandle, argsH: QuickJSHandle): QuickJSHandle {
+    const { vm } = this
+    const refuse = (code: string, message: string) => vm.newString(JSON.stringify({ err: { code, message } }))
+    if (this.over()) return refuse('ended', 'The execution has ended.')
+    const name = vm.getString(nameH)
+    let args: Record<string, unknown>
+    try {
+      const parsed: unknown = JSON.parse(vm.getString(argsH))
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error()
+      args = parsed as Record<string, unknown>
+    } catch {
+      // quiet: the program's own bad arguments, answered to the program
+      return refuse('protocol_error', 'Tool arguments must be a JSON object.')
+    }
+    const tool = this.admitted.tools.get(name)
+    const constraint = own(this.params.grant.tools, name)
+    if (!tool || !constraint) return refuse('permission_denied', `The grant does not name "${name}".`)
+    const used = this.perTool.get(name) ?? 0
+    if (constraint.maxCalls !== undefined && used >= constraint.maxCalls) return refuse('permission_denied', `"${name}" may be called or prepared ${constraint.maxCalls} time(s) in this execution.`)
+    // A receipt is bounded by the budget: no more prepared calls than calls it allows.
+    if (this.prepared.length >= this.admitted.limit.toolCalls) return refuse('permission_denied', `No more than ${this.admitted.limit.toolCalls} calls may be prepared in this execution.`)
+    this.perTool.set(name, used + 1)
+    const costDim = this.settings.dimensions.cost
+    const terms: PreparedCall['terms'] = {
+      tool: name,
+      argumentsHash: sha256(canonicalJson(args)),
+      executionId: this.params.executionId,
+      ...(costDim && tool.price ? { amount: tool.price, currency: costDim.currency } : {}),
+    }
+    const call: PreparedCall = {
+      id: `p${this.prepared.length + 1}`,
+      tool: name,
+      effect: tool.effect,
+      arguments: args,
+      terms,
+      hashAlg: 'sha-256-jcs',
+      hash: sha256(canonicalJson(terms)).slice('sha256:'.length),
+    }
+    this.prepared.push(call)
+    return vm.newString(JSON.stringify({ ok: { prepared: call.id, hash: call.hash } }))
   }
 
   /** `tools.call` from the program: refused with a reason, stopped by the budget, or dispatched and recorded. */
@@ -254,6 +309,7 @@ export class Execution {
     record.effect = tool.effect
     const used = this.perTool.get(name) ?? 0
     if (constraint.maxCalls !== undefined && used >= constraint.maxCalls) return deny('permission_denied', `"${name}" may be called ${constraint.maxCalls} time(s) in this execution.`)
+    if (this.admitted.prepareOnly.has(name)) return deny('prepare_only', `"${name}" may be prepared in this execution, not called.`)
     if (tool.requiresApproval && !constraint.approved) return deny('approval_required', `"${name}" needs approval the grant does not carry.`)
 
     // Checked before dispatch, so never overshot.

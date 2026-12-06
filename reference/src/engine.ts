@@ -33,24 +33,26 @@ export function capabilityOf(settings: ExecutorSettings): Record<string, unknown
 }
 
 /** The grant against the tools the caller may call: every tool known, every class granted. */
-function admitTools(params: RunParams, settings: ExecutorSettings, resolve: (name: string) => HostTool | undefined): Map<string, HostTool> {
+function admitTools(params: RunParams, settings: ExecutorSettings, resolve: (name: string) => HostTool | undefined): { tools: Map<string, HostTool>; prepareOnly: Set<string> } {
   const granted = params.grant.effects ?? ['read']
   const notOffered = granted.filter((e) => !settings.effects.includes(e))
   if (notOffered.length) throw new ExecutionRejected('effect_not_offered', `Not offered: ${notOffered.join(', ')}.`, { effects: notOffered })
 
   const tools = new Map<string, HostTool>()
+  const prepareOnly = new Set<string>()
   const unknown: string[] = []
   const overreach: { name: string; effect: Effect }[] = []
   for (const name of Object.keys(params.grant.tools)) {
     const t = resolve(name)
     if (!t) unknown.push(name)
+    else if (params.grant.tools[name]!.prepare) (tools.set(name, t), prepareOnly.add(name))
     else if (!granted.includes(t.effect)) overreach.push({ name, effect: t.effect })
     else tools.set(name, t)
   }
   if (unknown.length) throw new ExecutionRejected('unknown_tool', `Unknown tools: ${unknown.join(', ')}.`, { tools: unknown })
   if (overreach.length)
     throw new ExecutionRejected('effect_not_granted', `The grant's effects do not cover: ${overreach.map((t) => `${t.name} (${t.effect})`).join(', ')}.`, { tools: overreach })
-  return tools
+  return { tools, prepareOnly }
 }
 
 /**
@@ -60,7 +62,7 @@ function admitTools(params: RunParams, settings: ExecutorSettings, resolve: (nam
 function admit(params: RunParams, settings: ExecutorSettings, resolve: (name: string) => HostTool | undefined): Admitted {
   if (params.runtime !== 'javascript') throw new ExecutionRejected('unknown_runtime', `Runtime "${params.runtime}" is not offered.`)
   if (Buffer.byteLength(params.program, 'utf8') > settings.maxProgramBytes) throw new ExecutionRejected('program_too_large', `The program exceeds ${settings.maxProgramBytes} bytes.`)
-  const tools = admitTools(params, settings, resolve)
+  const { tools, prepareOnly } = admitTools(params, settings, resolve)
 
   const budget = params.budget ?? {}
   const strangers = Object.keys(budget).filter((k) => !(DIMENSIONS as readonly string[]).includes(k) || (k === 'cost' && !settings.dimensions.cost))
@@ -83,7 +85,7 @@ function admit(params: RunParams, settings: ExecutorSettings, resolve: (name: st
     const want = asked !== undefined ? micros(asked.amount) : micros(costDim.default ?? costDim.max)
     costLimit = want < max ? want : max
   }
-  return { tools, limit, costLimit, trace: params.trace ?? 'digest' }
+  return { tools, prepareOnly, limit, costLimit, trace: params.trace ?? 'digest' }
 }
 
 interface Entry {

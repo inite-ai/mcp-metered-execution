@@ -10,7 +10,7 @@
 | Author(s)   | Mikhail Savchenko (mikefluff.com), INITE                           |
 | Sponsor     | None yet                                                           |
 | Extension   | `ai.inite/metered-execution` (unofficial, vendor-prefixed)         |
-| Revision    | 0.1.0, written against protocol revision `2026-07-28`              |
+| Revision    | 0.2.0 (adds prepared calls, experimental), protocol revision `2026-07-28` |
 
 > **Disclosure.** This draft and its reference implementation were prepared
 > with AI assistance. The Evaluation section says what was measured and what
@@ -457,6 +457,71 @@ refused inside the program with `outcome: "denied"`. The program may catch the
 refusal and continue. The receipt's `calls` then show which tools need
 approval, and the host can ask the user and run again.
 
+### Prepared calls (experimental, revision 0.2.0)
+
+An approval in the grant covers every call a program will make of a tool, with
+arguments nobody has seen yet. That is the blanket approval the client best
+practices warn against, and a server that binds a confirmation to one exact
+request cannot honour it at all. A prepared call is the other way round: the
+program decides what to write and does not write it.
+
+A grant MAY name a tool for preparing only:
+
+```json
+"send_reminder": { "prepare": true, "maxCalls": 50 }
+```
+
+- A tool named with `prepare: true` needs no effect class in the grant.
+  `tools.call` of it is refused with `prepare_only`. `maxCalls` bounds how
+  often it is prepared.
+- `tools.prepare(name, args)` dispatches nothing. It resolves to
+  `{ prepared, hash }`, and the receipt gets one entry in `prepared`:
+
+```json
+{
+  "id": "p1",
+  "tool": "send_reminder",
+  "effect": "write",
+  "arguments": { "invoiceId": "inv-c1" },
+  "terms": {
+    "tool": "send_reminder",
+    "argumentsHash": "sha256:…",
+    "executionId": "exec-1",
+    "amount": "0.004",
+    "currency": "USD"
+  },
+  "hashAlg": "sha-256-jcs",
+  "hash": "…64 hex…"
+}
+```
+
+- `prepared` is in the receipt at every trace level, with the arguments whole:
+  it is what somebody decides on.
+- `terms` has only string members and `hash` is SHA-256 over their RFC 8785
+  form, hex. `amount` and `currency` are there when the tool has a price.
+  These are the members and the hash of the payment terms proposed in the
+  Financial Services IG (issue 22): a call that costs money and a call that
+  needs a yes are the same object.
+- `execution/commit` with `{ executionId, prepared, hash }` makes that call,
+  with the caller's own authorization for the tool, as `tools/call` would.
+  The server MUST refuse a hash that is not the prepared call's
+  (`hash_mismatch`), a call the execution did not prepare
+  (`unknown_prepared_call`) and an execution that did not complete
+  (`execution_not_completed`).
+- A prepared call is made at most once. A second commit of it MUST NOT run
+  the tool. It answers what the first one did, with `replayed: true`, so a
+  caller that lost the answer can ask again. Two commits that arrive together
+  make one call.
+- The result carries `outcome`, `applied`, `committedAt` and the tool's
+  `result`.
+
+What this does not do: the program cannot read the result of a write and act
+on it, so a task that branches on what a write returned needs a second
+program. And the description a person is shown is still the host's rendering
+of `tool` and `arguments`; a server-authored summary inside `terms` is the
+next step, and is what would close the gap between what is approved and what
+runs.
+
 This revision does not pause an execution to ask. The multi round-trip
 mechanism is defined for `tools/call`, `prompts/get` and `resources/read`
 only, and the official TypeScript SDK (2.4.0) rejects an `input_required`
@@ -498,6 +563,7 @@ export default async ({ tools, input, budget }) => {
 | ------------------------ | ---------------------------------------------------------------------------------------- |
 | `input`                  | The request's `input`, or `undefined`.                                                   |
 | `tools.call(name, args)` | Dispatches a nested call. Resolves to the tool's result (`content`, `structuredContent`, `isError`), including when `isError` is true. Rejects with an error whose `code` is `permission_denied`, `approval_required` or `protocol_error`. |
+| `tools.prepare(name, args)` | Dispatches nothing. Records the exact call in the receipt's `prepared` and resolves to `{ prepared, hash }` (see Prepared calls). Rejects with `permission_denied` or `protocol_error`. |
 | `budget.remaining()`     | An object with what is left in each metered dimension.                                   |
 
 - The value the function resolves to is the output. It MUST be JSON-serializable.
@@ -657,8 +723,10 @@ revision `2026-07-28` through `createMcpHandler`:
   under the class its annotations state.
 - `src/isolated.ts`: the same executor with each program on its own thread,
   ended from outside when the interpreter does not give control back.
-- `src/client.ts`: the two calls a host makes.
-- `test/`: 32 tests, the engine's 24 run both in-process and on threads, one
+- `src/prepared.ts`: `execution/commit`, over any executor: the stored
+  receipt, the caller's own tool, one call per prepared call.
+- `src/client.ts`: the calls a host makes.
+- `test/`: 40 tests (8 of them for prepared calls), the engine's 24 run both in-process and on threads, one
   per rule a reader is likely to doubt (a budget cannot
   be caught, cost is never overshot, a call in flight at the limit is
   `unknown`, an execution never runs twice).
@@ -754,7 +822,8 @@ sample, and the difference in accuracy is not significant at this size.
 
 ## Open Questions
 
-1. **Pausing for approval.** Asking the user in the middle of an execution
+1. **Pausing for approval.** (Prepared calls, above, are this draft's answer
+   for now; the question of pausing stays.) Asking the user in the middle of an execution
    needs `input_required` on an extension method, which SEP-2322 does not
    provide for and the TypeScript SDK refuses. Until it is allowed, approval
    is given up front in the grant. Pausing also needs a rule against

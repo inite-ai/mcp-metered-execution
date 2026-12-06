@@ -7,6 +7,7 @@ import { McpServer, MissingRequiredClientCapabilityError, ProtocolError, type Se
 import { z } from 'zod'
 import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type ToolResult } from './engine.ts'
 import { IsolatedExecutor } from './isolated.ts'
+import { PreparedCalls } from './prepared.ts'
 import { loadQuickJS } from './quickjs.ts'
 import { threadFromFile } from './spawn.ts'
 
@@ -19,12 +20,13 @@ export const RunParamsSchema = z.object({
   input: z.unknown().optional(),
   grant: z.object({
     effects: z.array(z.enum(['read', 'write', 'destructive'])).optional(),
-    tools: z.record(z.string(), z.object({ maxCalls: z.number().int().nonnegative().optional(), approved: z.boolean().optional() })),
+    tools: z.record(z.string(), z.object({ maxCalls: z.number().int().nonnegative().optional(), approved: z.boolean().optional(), prepare: z.boolean().optional() })),
   }),
   budget: z.record(z.string(), z.unknown()).optional(),
   trace: z.enum(['none', 'digest', 'full']).optional(),
 })
 export const GetParamsSchema = z.object({ executionId: z.string().min(1).max(128) })
+export const CommitParamsSchema = z.object({ executionId: z.string().min(1).max(128), prepared: z.string().min(1).max(32), hash: z.string().regex(/^[0-9a-f]{64}$/) })
 
 /** The class a server enforces agrees with the annotations it publishes; no annotations means destructive. */
 export function effectOf(a: ToolAnnotations | undefined): Effect {
@@ -54,6 +56,7 @@ interface Registered {
 export class MeteredExecution {
   readonly id = EXTENSION_ID
   readonly executor: Executor
+  readonly prepared: PreparedCalls
   readonly #tools = new Map<string, HostTool>()
   readonly #registered = new Map<string, Registered>()
 
@@ -66,6 +69,7 @@ export class MeteredExecution {
   ) {
     const resolve = (name: string) => this.#tools.get(name)
     this.executor = options.isolated ? new IsolatedExecutor(settings, resolve, threadFromFile) : new MeteredExecutor(settings, resolve, loadQuickJS)
+    this.prepared = new PreparedCalls(this.executor, resolve)
   }
 
   /** Declares the capability and registers `execution/run`, `execution/get` and every tool on `mcp`. */
@@ -89,6 +93,9 @@ export class MeteredExecution {
     )
     mcp.server.setRequestHandler('execution/get', { params: GetParamsSchema }, (params, ctx) =>
       guarded(ctx, () => ({ resultType: 'complete', ...this.executor.get(params.executionId, this.callerOf(ctx)) })),
+    )
+    mcp.server.setRequestHandler('execution/commit', { params: CommitParamsSchema }, (params, ctx) =>
+      guarded(ctx, async () => ({ resultType: 'complete', ...(await this.prepared.commit(params, { caller: this.callerOf(ctx), signal: ctx.mcpReq.signal })) })),
     )
     for (const [name, { config, handler }] of this.#registered)
       mcp.registerTool(

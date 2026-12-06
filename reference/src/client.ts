@@ -1,7 +1,8 @@
-/** The two calls a client makes. The host sets grant and budget; the model only writes `program`. */
+/** The calls a client makes. The host sets grant and budget; the model only writes `program`. */
 import type { Client } from '@modelcontextprotocol/client'
 import { z } from 'zod'
 import { EXTENSION_ID, type ExecutionResult, type RunParams } from './engine.ts'
+import type { Committed } from './prepared.ts'
 
 /** Pass as `capabilities` when constructing the Client. */
 export const meteredExecutionCapability = { extensions: { [EXTENSION_ID]: {} } }
@@ -15,4 +16,10 @@ export async function runProgram(client: Client, params: RunParams, options?: { 
 
 export async function getExecution(client: Client, executionId: string): Promise<ExecutionResult> {
   return (await client.request({ method: 'execution/get', params: { executionId } }, Result)) as unknown as ExecutionResult
+}
+
+/** Makes one prepared call of a finished execution, once. `hash` is the prepared call's own, from the receipt. */
+export async function commitPrepared(client: Client, executionId: string, prepared: { id: string; hash: string }): Promise<Committed> {
+  const Shape = z.looseObject({ executionId: z.string(), prepared: z.string(), outcome: z.string(), replayed: z.boolean() })
+  return (await client.request({ method: 'execution/commit', params: { executionId, prepared: prepared.id, hash: prepared.hash } }, Shape)) as unknown as Committed
 }
