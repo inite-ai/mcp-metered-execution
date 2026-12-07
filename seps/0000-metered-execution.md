@@ -10,7 +10,7 @@
 | Author(s)   | Mikhail Savchenko (mikefluff.com), INITE                           |
 | Sponsor     | None yet                                                           |
 | Extension   | `ai.inite/metered-execution` (unofficial, vendor-prefixed)         |
-| Revision    | 0.2.0 (adds prepared calls, experimental), protocol revision `2026-07-28` |
+| Revision    | 0.3.0 (adds standing grants, experimental; 0.2.0 added prepared calls), protocol revision `2026-07-28` |
 
 > **Disclosure.** This draft and its reference implementation were prepared
 > with AI assistance. The Evaluation section says what was measured and what
@@ -585,6 +585,76 @@ mechanism is defined for `tools/call`, `prompts/get` and `resources/read`
 only, and the official TypeScript SDK (2.4.0) rejects an `input_required`
 result from any other method. See Open Questions.
 
+### Standing grants (experimental, revision 0.3.0)
+
+An execution can be started by an event, with nobody there. The Events
+extension (SEP-3415, `io.modelcontextprotocol/events`) delivers the event and
+leaves the rest to the application: it says that event payloads are untrusted
+data, that "receipt of an event does NOT constitute authorization to act", and
+that clients SHOULD evaluate policy between receipt and action, without
+defining one. A standing grant is such a policy, in the terms this extension
+already has.
+
+The one moment somebody is there to decide is when the subscription is made.
+`execution/grant` records that decision:
+
+```json
+{
+  "standingId": "sub-payment-failed",
+  "runtime": "javascript",
+  "program": "export default async ({ tools, input }) => { … }",
+  "grant": { "tools": { "list_invoices": {}, "send_reminder": { "prepare": true } } },
+  "budget": { "toolCalls": 10, "cost": { "amount": "0.05", "currency": "USD" } },
+  "window": { "ms": 86400000, "runs": 20, "cost": { "amount": "0.50", "currency": "USD" } },
+  "validUntil": "2027-01-01T00:00:00Z"
+}
+```
+
+- The server MUST refuse a standing grant that could apply an effect
+  (`unattended_effect`): `grant.effects` may name `read` only, a tool of any
+  other class MUST be named with `prepare: true`, and `approved` MUST NOT be
+  set. What an event-started program wants to change waits in its receipt as
+  prepared calls, and is committed by whoever decides, as above. The time
+  between the two can be long, which is what the `stale` check is for.
+- The result carries `terms` and `hash`. `terms` has only string members
+  (`standingId`, `programDigest`, `grantHash`, `budgetHash`, `windowMs`,
+  `maxRuns`, and `amount`, `currency`, `validUntil` when given) and `hash` is
+  SHA-256 over their RFC 8785 form, as for a prepared call. What a person
+  agreed to is that hash.
+- `execution/wake` with `{ standingId, hash, event: { eventId, name?, data? } }`
+  starts the standing program once for that event. The program's `input` is
+  `{ event }`. The event is data: nothing in it can change the program, the
+  grant or the budget, and it never reaches a model on this path.
+- An event is run at most once. Events are delivered at least once; a second
+  `execution/wake` with the same `eventId` MUST NOT start a run and answers
+  what the first did, with `replayed: true`. Two that arrive together start
+  one run. A server MUST remember an `eventId` for at least `window.ms`.
+- At most `window.runs` runs may start in any `window.ms` milliseconds; a
+  further event is refused with `window_exhausted` and `data.retryAfterMs`,
+  and starts nothing, so it may be delivered again. With `window.cost`, each
+  run's `cost` limit is the lesser of `budget.cost` and what the window has
+  left, counting the limits of runs still in flight; the window cannot be
+  overspent.
+- `execution/revoke` ends it: later events are refused with
+  `standing_revoked`. After `validUntil` they are refused with
+  `standing_expired`. A repeat of an event that already ran is still answered.
+- `execution/pending` lists, per event, the prepared calls of this grant's
+  runs that the server still keeps, with the `preparedHash` a commit names.
+- The result of `execution/wake` is `{ standingId, hash, eventId,
+  executionId, replayed, execution }`, where `execution` is the result of
+  `execution/run`. The `executionId` is derived from the grant's hash and the
+  `eventId`, so `execution/get` and `execution/commit` work on it unchanged.
+
+Who calls `execution/wake` is not fixed. A client that received the event
+through the Events extension can; so can the server itself, when the event
+source and the tools are the same server, and then no client has to be
+running for the event to be handled.
+
+What this does not do: it does not schedule anything (a timer is not an
+event here), it does not say when a model should be woken, and a prepared
+call is lost when the server stops keeping its execution (`receiptTtlMs`),
+which is short for decisions a person makes hours later.
+
 ### Cancellation and progress
 
 Cancellation follows the base protocol: closing the response stream on
@@ -654,6 +724,12 @@ A JSON-RPC error means nothing ran and there is no receipt.
 | `-32602` | `unsupported_dimension` | The budget names a dimension the server does not meter, or another currency. |
 | `-32602` | `duplicate_execution`   | The `executionId` is already known.                            |
 | `-32602` | `unknown_execution`     | `execution/get` for an id the caller has no execution under.   |
+| `-32602` | `unattended_effect`     | `execution/grant` for a grant that could apply an effect. `data.tools` or `data.effects` lists them. |
+| `-32602` | `invalid_window`        | `execution/grant` with a window that is not positive whole numbers, or a `validUntil` that is not a moment. |
+| `-32602` | `duplicate_standing`    | The `standingId` is known with other terms. `data.hash` is the known one. |
+| `-32602` | `unknown_standing`      | No standing grant under this id for the caller.                |
+| `-32602` | `standing_revoked`, `standing_expired` | The event starts nothing.                       |
+| `-32602` | `window_exhausted`      | The window's runs or cost are used up. `data.dimension`, `data.retryAfterMs`. |
 
 Once the grant check has passed, the server MUST answer with a result, not an
 error, including for a program that fails to compile (`not_executed`).
@@ -787,10 +863,13 @@ revision `2026-07-28` through `createMcpHandler`:
   ended from outside when the interpreter does not give control back.
 - `src/prepared.ts`: `execution/commit`, over any executor: the stored
   receipt, the caller's own tool, one call per prepared call.
+- `src/standing.ts`: `execution/grant`, `execution/wake`, `execution/revoke`,
+  `execution/pending`, over any executor: the terms and their hash, one run
+  per event, the window.
 - `src/client.ts`: the calls a host makes.
-- `test/`: 57 tests (8 for prepared calls, 7 for the soft run and the
+- `test/`: 66 tests (9 for standing grants, 8 for prepared calls, 7 for the soft run and the
   commit of a list, 6 for a commit in one transaction, 4 for the tool facade
-  with a client that declares nothing), 45 of them also on threads, the engine's 24 run both in-process and on threads, one
+  with a client that declares nothing), 54 of them also on threads, the engine's 24 run both in-process and on threads, one
   per rule a reader is likely to doubt (a budget cannot
   be caught, cost is never overshot, a call in flight at the limit is
   `unknown`, an execution never runs twice).
@@ -942,3 +1021,10 @@ sample, and the difference in accuracy is not significant at this size.
 16. **Which group.** The Progressive Disclosure WG's charter names code mode;
     receipts and budgets are being discussed in the Agents IG and the
     Financial Services IG. No single group owns both halves.
+17. **Standing grants and the Events extension.** `execution/wake` is this
+    draft's answer to what an event may start. Whether that belongs here, in
+    the Events extension's client guidance (its open question 1), or with
+    SEP-2495 (event-driven tool invocation, which this draft has not been
+    read against) is open. So is the model: a standing program that decides
+    an event needs one has no way to ask for it yet. Standing grants are in
+    the TypeScript implementation only.

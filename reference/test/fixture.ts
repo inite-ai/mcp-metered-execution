@@ -17,7 +17,7 @@ export const SETTINGS: ExecutorSettings = {
 }
 
 /** A small billing server: two reads, a priced write, a destructive tool behind approval. */
-export function billingServer(settings: ExecutorSettings = SETTINGS, options: { transactional?: boolean } = {}) {
+export function billingServer(settings: ExecutorSettings = SETTINGS, options: { transactional?: boolean; now?: () => number } = {}) {
   // The whole suite runs twice: in-process, and with METERED_ISOLATED=1 on worker threads.
   // A store with transactions, in miniature: what `work` did is kept if it returns and put back if it throws.
   const transactions: string[] = []
@@ -34,7 +34,7 @@ export function billingServer(settings: ExecutorSettings = SETTINGS, options: { 
       throw e
     }
   }
-  const metered = new MeteredExecution(settings, undefined, { isolated: process.env.METERED_ISOLATED === '1', ...(options.transactional ? { transaction } : {}) })
+  const metered = new MeteredExecution(settings, undefined, { isolated: process.env.METERED_ISOLATED === '1', ...(options.transactional ? { transaction } : {}), ...(options.now ? { now: options.now } : {}) })
   const newServer = () => metered.attach(new McpServer({ name: 'billing', version: '0.1.0' }))
   const sent: string[] = []
   const balances: Record<string, { amount: number; version: number }> = { c1: { amount: 100, version: 1 }, c2: { amount: 50, version: 1 }, c3: { amount: 0, version: 1 } }

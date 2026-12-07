@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { EXTENSION_ID, ExecutionRejected, MeteredExecutor, type Effect, type Executor, type ExecutorSettings, type HostTool, type RunParams, type Simulated, type ToolResult } from './engine.ts'
 import { IsolatedExecutor } from './isolated.ts'
 import { PreparedCalls, type Transaction } from './prepared.ts'
+import { StandingGrants } from './standing.ts'
 import { loadQuickJS } from './quickjs.ts'
 import { threadFromFile } from './spawn.ts'
 
@@ -26,6 +27,18 @@ export const RunParamsSchema = z.object({
   budget: z.record(z.string(), z.unknown()).optional(),
   trace: z.enum(['none', 'digest', 'full']).optional(),
 })
+const Money = z.object({ amount: z.string(), currency: z.string() })
+export const GrantParamsSchema = RunParamsSchema.omit({ executionId: true, input: true }).extend({
+  standingId: z.string().min(1).max(128),
+  window: z.object({ ms: z.number().int().positive(), runs: z.number().int().positive(), cost: Money.optional() }),
+  validUntil: z.string().optional(),
+})
+export const WakeParamsSchema = z.object({
+  standingId: z.string().min(1).max(128),
+  hash: z.string().regex(/^[0-9a-f]{64}$/),
+  event: z.object({ eventId: z.string().min(1).max(256), name: z.string().optional(), data: z.unknown().optional() }),
+})
+export const StandingParamsSchema = z.object({ standingId: z.string().min(1).max(128) })
 export const GetParamsSchema = z.object({ executionId: z.string().min(1).max(128) })
 export const CommitParamsSchema = z.object({ executionId: z.string().min(1).max(128), prepared: z.string().min(1).max(32).optional(), hash: z.string().regex(/^[0-9a-f]{64}$/) })
 
@@ -63,6 +76,8 @@ export class MeteredExecution {
   readonly id = EXTENSION_ID
   readonly executor: Executor
   readonly prepared: PreparedCalls
+  /** Executions that an event starts: see standing.ts. */
+  readonly standing: StandingGrants
   readonly #atomic: boolean
   readonly #tools = new Map<string, HostTool>()
   readonly #registered = new Map<string, Registered>()
@@ -72,11 +87,12 @@ export class MeteredExecution {
     /** Who is asking. Executions are kept per caller. */
     readonly callerOf: (ctx: ServerContext) => string = (ctx) => ctx.http?.authInfo?.clientId ?? 'anonymous',
     /** `isolated` runs each program on its own thread (see isolated.ts). A server that serves anything else wants it. */
-    options: { isolated?: boolean; /** The server's own transaction: with it a list of prepared calls commits all or nothing. Handlers get its `tx`. */ transaction?: Transaction } = {},
+    options: { isolated?: boolean; /** The server's own transaction: with it a list of prepared calls commits all or nothing. Handlers get its `tx`. */ transaction?: Transaction; /** The clock standing grants count their windows by. */ now?: () => number } = {},
   ) {
     const resolve = (name: string) => this.#tools.get(name)
     this.executor = options.isolated ? new IsolatedExecutor(settings, resolve, threadFromFile) : new MeteredExecutor(settings, resolve, loadQuickJS)
     this.prepared = new PreparedCalls(this.executor, resolve, options.transaction)
+    this.standing = new StandingGrants(this.executor, resolve, { now: options.now })
     this.#atomic = options.transaction !== undefined
   }
 
@@ -91,7 +107,7 @@ export class MeteredExecution {
    */
   attach(mcp: McpServer, options: { facade?: boolean } = {}): McpServer {
     // `commit` says what a commit of a whole list is here: one transaction, or a check followed by the calls in order.
-    mcp.server.registerCapabilities({ extensions: { [EXTENSION_ID]: { ...this.executor.capability(), commit: this.#atomic ? 'atomic' : 'checked' } } } as never)
+    mcp.server.registerCapabilities({ extensions: { [EXTENSION_ID]: { ...this.executor.capability(), commit: this.#atomic ? 'atomic' : 'checked', standing: true } } } as never)
 
     const guarded = async <T>(ctx: ServerContext, work: () => T | Promise<T>): Promise<T> => {
       const declared = ((ctx.mcpReq.envelope as Record<string, unknown> | undefined)?.['io.modelcontextprotocol/clientCapabilities'] ?? mcp.server.getClientCapabilities()) as
@@ -113,6 +129,14 @@ export class MeteredExecution {
     )
     mcp.server.setRequestHandler('execution/commit', { params: CommitParamsSchema }, (params, ctx) =>
       guarded(ctx, async () => ({ resultType: 'complete', ...(await this.#commit(params, { caller: this.callerOf(ctx), signal: ctx.mcpReq.signal })) })),
+    )
+    // Standing grants: the decision made once, and the events that then start a run with nobody there.
+    const who = (ctx: ServerContext) => ({ caller: this.callerOf(ctx), signal: ctx.mcpReq.signal })
+    mcp.server.setRequestHandler('execution/grant', { params: GrantParamsSchema }, (params, ctx) => guarded(ctx, () => ({ resultType: 'complete', ...this.standing.grant(params, who(ctx)) })))
+    mcp.server.setRequestHandler('execution/wake', { params: WakeParamsSchema }, (params, ctx) => guarded(ctx, async () => ({ resultType: 'complete', ...(await this.standing.wake(params, who(ctx))) })))
+    mcp.server.setRequestHandler('execution/revoke', { params: StandingParamsSchema }, (params, ctx) => guarded(ctx, () => ({ resultType: 'complete', ...this.standing.revoke(params.standingId, who(ctx)) })))
+    mcp.server.setRequestHandler('execution/pending', { params: StandingParamsSchema }, (params, ctx) =>
+      guarded(ctx, async () => ({ resultType: 'complete', pending: await this.standing.prepared(params.standingId, who(ctx)) })),
     )
     if (options.facade) this.#facade(mcp)
     for (const [name, { config, handler }] of this.#registered)

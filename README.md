@@ -25,7 +25,8 @@ which side effects were applied before the program ended, however it ended.
 
 ## Status
 
-Pre-draft, revision 0.1.0. This is an unofficial, vendor-prefixed extension
+Pre-draft, revision 0.3.0 (0.2.0 added prepared calls; 0.3.0 adds standing
+grants, for executions an event starts with nobody there; both experimental). This is an unofficial, vendor-prefixed extension
 under SEP-2133. It has not been submitted to the MCP project, has no sponsor,
 and is not endorsed by anyone.
 

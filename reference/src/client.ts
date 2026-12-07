@@ -3,6 +3,7 @@ import type { Client } from '@modelcontextprotocol/client'
 import { z } from 'zod'
 import { EXTENSION_ID, type ExecutionResult, type RunParams } from './engine.ts'
 import type { Committed, CommittedList } from './prepared.ts'
+import type { Standing, StandingEvent, StandingParams, Woken } from './standing.ts'
 
 /** Pass as `capabilities` when constructing the Client. */
 export const meteredExecutionCapability = { extensions: { [EXTENSION_ID]: {} } }
@@ -28,4 +29,15 @@ export async function commitPrepared(client: Client, executionId: string, prepar
 export async function commitAllPrepared(client: Client, executionId: string, hash: string): Promise<CommittedList> {
   const Shape = z.looseObject({ executionId: z.string(), committed: z.array(z.looseObject({})), notCommitted: z.array(z.string()) })
   return (await client.request({ method: 'execution/commit', params: { executionId, hash } }, Shape)) as unknown as CommittedList
+}
+
+/** Records a standing grant: what an event may start with nobody there. The answer carries the hash a wake-up names. */
+export async function grantStanding(client: Client, params: StandingParams): Promise<Standing> {
+  return (await client.request({ method: 'execution/grant', params: params as never }, z.looseObject({ standingId: z.string(), hash: z.string() }))) as unknown as Standing
+}
+
+/** An event arrived: starts the standing program for it once. A repeat of the same event answers what the first did. */
+export async function wake(client: Client, standing: { standingId: string; hash: string }, event: StandingEvent): Promise<Woken> {
+  const Shape = z.looseObject({ executionId: z.string(), replayed: z.boolean(), execution: z.looseObject({}) })
+  return (await client.request({ method: 'execution/wake', params: { standingId: standing.standingId, hash: standing.hash, event } as never }, Shape)) as unknown as Woken
 }
