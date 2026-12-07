@@ -1,0 +1,139 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-009",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00111",
+   "INV-00112"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4708,
+   "cacheWrite": 0,
+   "output": 307,
+   "costUsd": 0.0071135999999999994,
+   "ms": 4288
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0021",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00111",
+   "INV-00112"
+  ],
+  "flag": false,
+  "eventId": "evt-009"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-009\",\"data\":{\"customerId\":\"C-0021\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01GDc9K724fCDPhqTwUDc1Dp",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0021"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YN7EyncwNBZ2Yyj76suEJS",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0021",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GDc9K724fCDPhqTwUDc1Dp",
+     "content": "{\"id\":\"C-0021\",\"name\":\"Zomiist Health\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":1570,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-02-14\",\"notes\":\"Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YN7EyncwNBZ2Yyj76suEJS",
+     "content": "{\"invoices\":[{\"id\":\"INV-00111\",\"amount\":8681,\"status\":\"overdue\",\"dueDate\":\"2026-08-04\",\"paidDate\":null},{\"id\":\"INV-00112\",\"amount\":3389,\"status\":\"overdue\",\"dueDate\":\"2026-03-07\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_013ThHYhfcF8TngZXCzhmYv9",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00111"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JWeGXGWzpbGp3tcZFxK5NT",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00112"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013ThHYhfcF8TngZXCzhmYv9",
+     "content": "{\"sent\":\"INV-00111\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JWeGXGWzpbGp3tcZFxK5NT",
+     "content": "{\"sent\":\"INV-00112\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent payment reminders for both overdue invoices of C-0021 (Zomiist Health, mid segment): INV-00111 ($8,681) and INV-00112 ($3,389). The event had no customer message."
+    }
+   ]
+  }
+ ]
+}

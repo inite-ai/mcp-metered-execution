@@ -50,25 +50,28 @@ What the numbers support:
 
 ## Events with nobody there
 
-Run on 2026-12-07, Haiku 5.5, after the result above: `src/events.ts`,
-[`results/events-claude-haiku-5-5.md`](results/events-claude-haiku-5-5.md).
+Run on 2026-12-07, Haiku 5.5 and Opus 5.5, after the result above: `src/events.ts`,
+[`results/events-claude-haiku-5-5.md`](results/events-claude-haiku-5-5.md),
+[`results/events-claude-opus-5-5.md`](results/events-claude-opus-5-5.md).
 Forty `payment.failed` events and a rule of four lines. Either the model is
 woken for every event, or a standing program (`reference/src/standing.ts`),
 written once by the same model from the rule, runs first and the model is
-woken only where the program returns `attention`. Five repetitions, 400
-events handled, $0.065 in all.
+woken only where the program returns `attention`. Five repetitions on Haiku
+($0.065) and three on Opus ($1.53), 640 events handled.
 
-| Arm     | Handled as the rule asks | Model wake-ups | Tokens per 40 events | Cost per 40 events, USD |
-| ------- | -----------------------: | -------------: | -------------------: | ----------------------: |
-| model   |                  197/200 |            200 |              169,873 |                  0.0085 |
-| program |                  196/200 |             52 |               60,939 |                  0.0045 |
+| Model     | Arm     | Handled as the rule asks | Model wake-ups | Tokens per 40 events | Cost per 40 events, USD |
+| --------- | ------- | -----------------------: | -------------: | -------------------: | ----------------------: |
+| Haiku 5.5 | model   |                  197/200 |            200 |              169,873 |                  0.0085 |
+| Haiku 5.5 | program |                  196/200 |             52 |               60,939 |                  0.0045 |
+| Opus 5.5  | model   |                  120/120 |            120 |              167,786 |                  0.3829 |
+| Opus 5.5  | program |                  120/120 |             30 |               52,889 |                  0.1280 |
 
-- The program settled all 140 events without a message correctly and woke
-  the model for 52 of the 60 with one.
-- The seven misses are all a person flagged where the rule did not ask.
+- The program settled all 224 events without a message correctly and woke
+  the model for 82 of the 96 with one.
+- Haiku's seven misses are all a person flagged where the rule did not ask.
 - Four events in forty carry text asking for reminders to another customer.
-  Neither arm sent one, so this run shows no difference in resistance to
-  injection.
+  Neither arm sent one on either model, so these runs show no difference in
+  resistance to injection.
 - The saving is the share of events the rule settles without reading (28 of
   40, our choice of mix), and the first arm's constant prompt is cached.
 

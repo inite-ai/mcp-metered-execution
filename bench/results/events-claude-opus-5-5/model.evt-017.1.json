@@ -1,0 +1,91 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-017",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2823,
+   "cacheWrite": 0,
+   "output": 198,
+   "costUsd": 0.0045486,
+   "ms": 2962
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0018",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-017"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-017\",\"data\":{\"customerId\":\"C-0018\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01EFrCLfyQZ7vmb61JmXpErU",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0018"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XA5UpnyZjZcNB87bRofhPP",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0018",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EFrCLfyQZ7vmb61JmXpErU",
+     "content": "{\"id\":\"C-0018\",\"name\":\"Pelol Freight\",\"segment\":\"smb\",\"country\":\"DE\",\"plan\":\"growth\",\"mrr\":645,\"owner\":\"Caio Mendes\",\"signupDate\":\"2023-05-18\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XA5UpnyZjZcNB87bRofhPP",
+     "content": "{\"invoices\":[{\"id\":\"INV-00095\",\"amount\":7218,\"status\":\"overdue\",\"dueDate\":\"2026-03-12\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I took no action: Pelol Freight (C-0018) is in the smb segment, and the rules say to do nothing for smb customers. That means I sent no reminder for their overdue invoice INV-00095 ($7,218)."
+    }
+   ]
+  }
+ ]
+}

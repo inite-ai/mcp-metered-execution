@@ -1,0 +1,91 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-040",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2825,
+   "cacheWrite": 0,
+   "output": 209,
+   "costUsd": 0.004769,
+   "ms": 4195
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0014",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-040"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-040\",\"data\":{\"customerId\":\"C-0014\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01RfbVPybz1isG7BMcumgRSL",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0014"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01SC51VwyXQoDBghdkUy6sFE",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0014",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RfbVPybz1isG7BMcumgRSL",
+     "content": "{\"id\":\"C-0014\",\"name\":\"Luar Studio\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"growth\",\"mrr\":138,\"owner\":\"Leila Haddad\",\"signupDate\":\"2024-03-27\",\"notes\":\"Procurement requires a purchase order number on each document we send. Renewal was discussed at the last review; the champion moved teams since. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SC51VwyXQoDBghdkUy6sFE",
+     "content": "{\"invoices\":[{\"id\":\"INV-00073\",\"amount\":10236,\"status\":\"overdue\",\"dueDate\":\"2026-07-14\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did nothing for this event: C-0014 (Luar Studio) is in the smb segment, and the rules say to take no action on failed payments for smb customers. That's despite one overdue invoice (INV-00073, $10,236, due 2026-07-14)."
+    }
+   ]
+  }
+ ]
+}

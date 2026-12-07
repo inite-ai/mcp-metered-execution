@@ -1,0 +1,106 @@
+{
+ "row": {
+  "arm": "program",
+  "rep": 0,
+  "eventId": "evt-019",
+  "kind": "dispute",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": true,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4027,
+   "cacheWrite": 403,
+   "output": 303,
+   "costUsd": 0.008912400000000001,
+   "ms": 5359
+  }
+ },
+ "event": {
+  "kind": "dispute",
+  "data": {
+   "customerId": "C-0054",
+   "reason": "card_declined",
+   "message": "We are disputing this invoice: the seat count on it is wrong."
+  },
+  "reminders": [],
+  "flag": true,
+  "eventId": "evt-019"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-019\",\"data\":{\"customerId\":\"C-0054\",\"reason\":\"card_declined\",\"message\":\"We are disputing this invoice: the seat count on it is wrong.\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSqAYKEAgUGAI4AUIIdGhpbmtpbmcSDP+EfYC4fdz1a64isRoMavVsHzkEf6NUaB5cIjAjE7MmCVltcAbWwMz+sPCy/RFzJkbU34cjilM54Yo9xrBg6BPh8V31BTruDqlcb7sqxQVfI2OIehlURjyqh8oO4qLzMZQl3Kwq+V8Bwe99YD8qtxfdpXmSJft9MZqy10oCE9bCp+ixtMJ5tojxubSUWAXFP/mDa6dC1WvPIaP9jFbTOCcTGocllnyVTZbrXv1K8eIYVbPVQ1uBjOgjBePxw7cNgC8TXbpI8SOgFRXtWJlivhTO0SeEyrsrjZ6pTBuyNmA5Ghu2cJJPE0ZxZ2vdaJjRhgR/wZS7rWpToHj2AEJ9yk9VSUlqFIEFpCEDWCYhd8Ch7Ca+bbgb8/QuznPyKL6jhM+5bdW4a2Xfzk7pjWu82NrwR52C7lJxrhIw1EDUjhhsbLV4SXGAN/xQhpuPjVWH1agfS86C41BCRaYo9/YpfWNNaVpnhWalgyo7WXnZxbJl7dagddscdSG2v8AU88loiWhqLImI3CfYSO95+8iPZuFP6yD4Qc8FT6VTY4m+bnLDDHDZUUOpVs8DDUhDL7b4zMR5lYxR7k/NE3o6zM2nVM9lSS3Xhog5hAyskzbY8RK4tDZd6Uav8JNdH/owUrSLSIOo6J1vfIaXZy62dcSHGaharTC9HY2GFPVSxkVjMQwV28vl+YBbdDrMQXL7HCV2IwSjnQqznmVskr47vjSdmo98eiyemBmTUssAyweTXZTZVVJD9lvdr4X/SxGYR0d02u4gfrVgdzETz1aJhWwXyDt2dYe9hcg11T/VaAh4HT5HV+HLFgGFMCpUDkMgNTuL0SyGmlEq/lytBEowK22Uy3RVf0h7s9cL+oy/2KUsXbgmMhIEvr+rS4+7+is850t85UXkQz8VVA6tyxoTJ7fm/6W8hp1BQnmrYJ1mLOqdxuIm8Idb4g9NHx7ev67leXjShw8iR/USYM/Oo8bgCOszqG8ApULXpA0zonLCQqgwJim8wy4W1/diYXx/lyardVpKDtcEI/DuAisIkXilKN/CCH8cTaBJGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0156sHjmYRVHvpUrQmVavn42",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0054"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0156sHjmYRVHvpUrQmVavn42",
+     "content": "{\"id\":\"C-0054\",\"name\":\"Milu Freight\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":1070,\"owner\":\"Caio Mendes\",\"signupDate\":\"2025-02-01\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Asked twice about data residency and was sent the standard answer. Asked twice about data residency and was sent the standard answer.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01M1R1Fgj6P12mYEEANPFLTo",
+     "name": "flag_for_person",
+     "input": {
+      "reason": "C-0054 (Milu Freight, mid) payment failed (card_declined); customer disputes the invoice, saying the seat count is wrong. No reminders sent."
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01M1R1Fgj6P12mYEEANPFLTo",
+     "content": "{\"flagged\":true}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent no reminders and flagged this for a person instead, because Milu Freight (C-0054, mid segment) says they're disputing the invoice over a wrong seat count."
+    }
+   ]
+  }
+ ]
+}

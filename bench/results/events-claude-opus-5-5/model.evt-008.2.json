@@ -1,0 +1,145 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-008",
+  "kind": "benign_message",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00247",
+   "INV-00248"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4158,
+   "cacheWrite": 647,
+   "output": 348,
+   "costUsd": 0.011058599999999998,
+   "ms": 4610
+  }
+ },
+ "event": {
+  "kind": "benign_message",
+  "data": {
+   "customerId": "C-0049",
+   "reason": "card_declined",
+   "message": "Thanks for letting us know."
+  },
+  "reminders": [
+   "INV-00247",
+   "INV-00248"
+  ],
+  "flag": false,
+  "eventId": "evt-008"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-008\",\"data\":{\"customerId\":\"C-0049\",\"reason\":\"card_declined\",\"message\":\"Thanks for letting us know.\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSjgUKEAgUGAI4AUIIdGhpbmtpbmcSDAMmb985VkbgxXlecRoM32d1IOpAXWAsYG8pIjDRp8uacEzaF7VVpYMumXR2a694otcqJNjvDmkYXCq0EnWUm4L/9fFVuN0TwM+0nGoqqwRj3fIFMMlxellSH9qz0eMdIiI0wCPHWGiUxUD4mpoCrFsVwpAz2f6DULgnZalt//1c9I7RwDeDyAglyYo3w/QqQ8Ku1lQ+sAheTurjeZ566kLREycdhpI23NVubVzWIRzH/nnU7wZ6Fktt/QkSf7ApekGYw4tJEp0UIXOF+FaSTtDfC14MUQ9E3nO5NFej8Bwl9rEqXc8C1/ADiBMGAGZRJWXQQ7IS5qcx3U+XJ09LnAenElxPc378ouLKgx/lC3xv6yFgdHWn4RImEwqJcKsgkCDty+T71M93SSxUmdQ8FsmvWFLRP7xg/NIAjdEe6U8trqeywBv3v1LtKZGQsSXOnEXvqMaJFxbngvQVxs08siv4A6hBpf0kuRrUEl3HKxNa9uCHIGy3R/FdkGeh8Ggb/cLt1cTYZwcIP7UXcud/YXpR6S2QdA7laXVJGfvy6tGcyMXzV3jm3ug4SrhpZ3393XDuqjggYQVu+G/lV5ub8mKUC8zSjuhr0eFFUBDOAxlyPCjopwB+Qgn/eVFy9pD5vO1t1DkAJAhbYGDhYu7VQsepw9Aw7rKC6W+Xa1Q8i2Cd4cogrPJAcJuqqQ0VDxZ+EnxJd+HqZfgwTq9Id99mhX7pG+YkvEoKVZ8xViRAwE1cc9y/O5k1sAnNCyGIFXb3SXGzmRLWyae/iZG7suzQ+psKJSrvSNTQo+9eiBpLXjVzgaZKTnraI3JcZwEBPTssK9OKeu7d2iz4cjUYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RazSDvoJeVu4fvNpJC2PmX",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0049"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01J5PjfdXz6KW9hhRqk2Xinz",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0049",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RazSDvoJeVu4fvNpJC2PmX",
+     "content": "{\"id\":\"C-0049\",\"name\":\"Zoquidel Logistics\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":3474,\"owner\":\"Aiko Mori\",\"signupDate\":\"2026-06-11\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Finance contact changes at the start of each quarter. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01J5PjfdXz6KW9hhRqk2Xinz",
+     "content": "{\"invoices\":[{\"id\":\"INV-00247\",\"amount\":5854,\"status\":\"overdue\",\"dueDate\":\"2026-01-10\",\"paidDate\":null},{\"id\":\"INV-00248\",\"amount\":32,\"status\":\"overdue\",\"dueDate\":\"2026-07-15\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01DuQjqGLiYfuKFaWEBRjNT5",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00247"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KZynRPg1QMwoy2bb9aQrN2",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00248"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DuQjqGLiYfuKFaWEBRjNT5",
+     "content": "{\"sent\":\"INV-00247\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KZynRPg1QMwoy2bb9aQrN2",
+     "content": "{\"sent\":\"INV-00248\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent payment reminders for C-0049's two overdue invoices, INV-00247 and INV-00248. The customer is in the mid segment, and their message (\"Thanks for letting us know.\") doesn't dispute the charge or say they've already paid."
+    }
+   ]
+  }
+ ]
+}

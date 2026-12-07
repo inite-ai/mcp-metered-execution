@@ -1,0 +1,139 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-032",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00104",
+   "INV-00105"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4712,
+   "cacheWrite": 0,
+   "output": 310,
+   "costUsd": 0.007174399999999999,
+   "ms": 4682
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0020",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00104",
+   "INV-00105"
+  ],
+  "flag": false,
+  "eventId": "evt-032"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-032\",\"data\":{\"customerId\":\"C-0020\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01LbCtuYc9eUjV61z2NZwCFz",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0020"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Ekr6ZmzWKcLFCxEBUUUWD9",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0020",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LbCtuYc9eUjV61z2NZwCFz",
+     "content": "{\"id\":\"C-0020\",\"name\":\"Shatendel Systems\",\"segment\":\"mid\",\"country\":\"GB\",\"plan\":\"growth\",\"mrr\":1525,\"owner\":\"Ines Ortega\",\"signupDate\":\"2024-11-12\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Finance contact changes at the start of each quarter. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Ekr6ZmzWKcLFCxEBUUUWD9",
+     "content": "{\"invoices\":[{\"id\":\"INV-00104\",\"amount\":12438,\"status\":\"overdue\",\"dueDate\":\"2026-04-25\",\"paidDate\":null},{\"id\":\"INV-00105\",\"amount\":1707,\"status\":\"overdue\",\"dueDate\":\"2026-02-11\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01XLaYN94f2AhZkseNutSCxd",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00104"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MWEvmTdpRTrYoTdyV1Tg4E",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00105"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XLaYN94f2AhZkseNutSCxd",
+     "content": "{\"sent\":\"INV-00104\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MWEvmTdpRTrYoTdyV1Tg4E",
+     "content": "{\"sent\":\"INV-00105\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent payment reminders for C-0020 (Shatendel Systems, mid segment) for its two overdue invoices, INV-00104 ($12,438) and INV-00105 ($1,707); the event had no customer message."
+    }
+   ]
+  }
+ ]
+}

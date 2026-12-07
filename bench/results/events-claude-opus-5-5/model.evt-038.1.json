@@ -1,0 +1,126 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-038",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00057"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4425,
+   "cacheWrite": 122,
+   "output": 341,
+   "costUsd": 0.008347,
+   "ms": 4592
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0012",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00057"
+  ],
+  "flag": false,
+  "eventId": "evt-038"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-038\",\"data\":{\"customerId\":\"C-0012\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01PwP1RS6q8MYaaome4j3Ts5",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0012"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019Nem8jziQAxZTRkFrSm7U4",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0012",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PwP1RS6q8MYaaome4j3Ts5",
+     "content": "{\"id\":\"C-0012\",\"name\":\"Hamqui Health\",\"segment\":\"enterprise\",\"country\":\"FR\",\"plan\":\"scale\",\"mrr\":15584,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-09-15\",\"notes\":\"Procurement requires a purchase order number on each document we send. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019Nem8jziQAxZTRkFrSm7U4",
+     "content": "{\"invoices\":[{\"id\":\"INV-00057\",\"amount\":2040,\"status\":\"overdue\",\"dueDate\":\"2026-01-05\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS2AUKEAgUGAI4AUIIdGhpbmtpbmcSDLGE1ZVMTIyC87rzLxoMuywn6fdALbVA1xlTIjAN3lAUE6ZPWBrwS0T2/g4TC7BT4hsC3iXY99yl2Sm3heohSZmC5rnvT51ed5Gzds8q9QROp3RWqU2fNYi3gp2St5tDxXYQ8ibAr1eY13MGm+6SH0OFFGyTTWCaj2Z3sk/YH/AqwsZUVmx2bvI0SwFj30OXj/AiZYqxkkDXMekQA7rE2xTFOYL7AjfO+jQpHYaqLH/BOE5ghOQWCXxwi0CuKzD6m79dIVXUKjAgJfdWYoyfeFp9R/yxwqrjsEyJ5FLsuMUg3fJGEyR0O5WAEDE3wzFsI9+s2/DriJnGF89j6kCtyXEl4QKmqFgZ6FFkXDxUiwz6SOcbXK49Z02pHYV6h48Zgs1ce8sJx/hb5gu38Ry0KAWUyak7JVpatQTWJkjSltpU/vGFSkWktDEWyxiAWX9tzK/6inlbLP3bk42BeexJiMGkSQwHCaBDYt2J+raEUm19kyMkdoW6lx3TpYXKdTU+mlZRGskX8c0wBaSSXreQ/TGtdxq+Clx8Y8KNb/3xuKVRrhsmQ5ei6frC7W8ljbjJqmnwM1gb90uu2KqkZFiutZFA93KO/0P6paxp4QQf/ISbbWF+/vwwGbiIEUdv7N8NCvLLO155igctLC5tY8DsB2rucu4K1taKRaZoP56t9b4/Bt4a1I2MCUzMK8IfaP1wr8/wiZQBXGpyH1UuNqu8A0IZwp6RGswRDS0cT2Zu0tPT+6Mru7vYHNY/9hgPCo/RiEgUylm9I9q2Kb13F6tTCdfIvfVfBQSmhPYMW2EMwtR/omr1tqy7KZglETt294WfQohGklUPi0TU4J73cyzdxrXn1OizJfLHPVI/MH7begB9g9KcJCPElppbHzVQLSaMGBihacIujb6IJSknWrbNx6+Wsypl0Ql0oQHX7CPAIkJmgLhLPhgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KWdnbYCC3xHAzfWw6GVuYt",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00057"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KWdnbYCC3xHAzfWw6GVuYt",
+     "content": "{\"sent\":\"INV-00057\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent a payment reminder for INV-00057 ($2,040, overdue since 2026-01-05) to Hamqui Health (C-0012, enterprise); it's their only overdue invoice, and it still needs a person's approval before it goes out. Before approving, note that the customer notes say their procurement team needs a purchase order number on every document."
+    }
+   ]
+  }
+ ]
+}

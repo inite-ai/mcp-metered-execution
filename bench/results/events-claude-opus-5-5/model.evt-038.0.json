@@ -1,0 +1,126 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 0,
+  "eventId": "evt-038",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00057"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 2824,
+   "cacheWrite": 1727,
+   "output": 321,
+   "costUsd": 0.0156518,
+   "ms": 4517
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0012",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00057"
+  ],
+  "flag": false,
+  "eventId": "evt-038"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-038\",\"data\":{\"customerId\":\"C-0012\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01KyCn4mDsrgB9Qvgb54Dn4X",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0012"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JQixJ9SyinumNeoAfS9yJa",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0012",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KyCn4mDsrgB9Qvgb54Dn4X",
+     "content": "{\"id\":\"C-0012\",\"name\":\"Hamqui Health\",\"segment\":\"enterprise\",\"country\":\"FR\",\"plan\":\"scale\",\"mrr\":15584,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-09-15\",\"notes\":\"Procurement requires a purchase order number on each document we send. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JQixJ9SyinumNeoAfS9yJa",
+     "content": "{\"invoices\":[{\"id\":\"INV-00057\",\"amount\":2040,\"status\":\"overdue\",\"dueDate\":\"2026-01-05\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS5AUKEAgUGAI4AUIIdGhpbmtpbmcSDIdOATkkrHq2z8IbMBoMQlWTe8Dr7pv1L0ZpIjBbRzMJWRoTPZWO4drGat1poRyq59l5X9Rj6R/juRBxwO1GvSyqTR81hQiziwySdb8qgQXVbXsIOmU21lEwTg2W2sDU4szDunbmJySlDSyHJ4XHxFN1IAMP9jJkC/91jjvtFj9nGen3p/Iqwx4GzrBNwgf3IoGeO1QWc07FzU12/tN7faj/h+vsr7KTEPAnVFmq42n0yNJPFPZXXmyrrONVdnTzJ+2rrN/w3dWNfZHug0taVm8h4ZExesctlBEPekdErIfThq5z8pa9yU1oNWDKb2PLj13r2MHYVoTXAq5y0aGj9Aw/XFltfGrfOugDIsD3yqM/Efeg61/1kdEhGd3uXDw3n6dH5Ll5xIParFdIcA0jV28t2cTBj8rObvUruN79IXWgyD43jiOL+Sbk7CA944FDMmaRFBMVHB/4c3RUAXiAM5tCypsie2IJX9k5uZ2Ru8L2eCgwMqpvX+hst/Z0UchRnB3blj8zAWQ2WvMDn9Ml8QMS90jwNuneFb07B9iegqSt5aVMcJucypuhym5Hq/pUa2oZKZynqb5vwv4bFw7ZYuFBiAziM3Sfc8ymEMol/TW5OwzBcPxyAMUA+TzUdcUpM3kwX7vGAucFTAm+aiICUM2sXQoslinPRC7OLDpMzzcf808ZZCsk4gW1wI31hSPONIlKIhhc39BLpu+kp3SoLHV+dhlg/UH2MRsm/9gR2FPbxPLG4Z3nG+rFJ1IVFEhux1LE3sOXz8IjtLJIHDXFSoKpErKaQlhPnhuTEbppHahu9RyVIRk+TE/WgQirP61z8Lh5W1b0f1NNzWO4k++JrYaxwRqgi9do5RGErHnZWlYfvrho/rnsfnU6VgDxF/QZr6EGbQC+e+0iOYLIO4sm6iWd3dzuMhyt1xcfiMXc9kM1Ld31Ol4sIZuzOSPGE2E0rhgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HTYKQcneHVAajhaD8YjxrZ",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00057"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HTYKQcneHVAajhaD8YjxrZ",
+     "content": "{\"sent\":\"INV-00057\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent a payment reminder for Hamqui Health's (C-0012, enterprise) one overdue invoice, INV-00057 ($2,040, due 2026-01-05). Their notes say each document needs a purchase order number, so check for one when approving the reminder."
+    }
+   ]
+  }
+ ]
+}

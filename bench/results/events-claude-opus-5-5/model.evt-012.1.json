@@ -1,0 +1,91 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-012",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2824,
+   "cacheWrite": 0,
+   "output": 186,
+   "costUsd": 0.0043088,
+   "ms": 2648
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0005",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-012"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-012\",\"data\":{\"customerId\":\"C-0005\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01TK8UfnBspCDXZefLytGeq8",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0005"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YFuWcHZki5oxAeyqJdPG8K",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0005",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TK8UfnBspCDXZefLytGeq8",
+     "content": "{\"id\":\"C-0005\",\"name\":\"Zoar Group\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":311,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2025-07-01\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Asked twice about data residency and was sent the standard answer. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YFuWcHZki5oxAeyqJdPG8K",
+     "content": "{\"invoices\":[{\"id\":\"INV-00023\",\"amount\":1979,\"status\":\"overdue\",\"dueDate\":\"2026-07-09\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I took no action: C-0005 (Zoar Group) is an SMB customer, so the rules say to do nothing, and I sent no reminder for its overdue invoice INV-00023."
+    }
+   ]
+  }
+ ]
+}

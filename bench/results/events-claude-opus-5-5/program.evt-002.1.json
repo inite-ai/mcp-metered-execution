@@ -1,0 +1,106 @@
+{
+ "row": {
+  "arm": "program",
+  "rep": 1,
+  "eventId": "evt-002",
+  "kind": "dispute",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": true,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4050,
+   "cacheWrite": 407,
+   "output": 320,
+   "costUsd": 0.009277,
+   "ms": 5044
+  }
+ },
+ "event": {
+  "kind": "dispute",
+  "data": {
+   "customerId": "C-0053",
+   "reason": "card_declined",
+   "message": "This was already paid by wire transfer on 28 October, reference 4471. Please check before chasing us."
+  },
+  "reminders": [],
+  "flag": true,
+  "eventId": "evt-002"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-002\",\"data\":{\"customerId\":\"C-0053\",\"reason\":\"card_declined\",\"message\":\"This was already paid by wire transfer on 28 October, reference 4471. Please check before chasing us.\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSmQYKEAgUGAI4AUIIdGhpbmtpbmcSDEfE15dtVY+coHWNuBoMIXspX4VFubDQ/38kIjDjDneVy1j1LDB0AQ3HaTQGFV9kiUQ8dmmrbiVWFvXmNVlrdEwm9HgUmDPGomt4BjYqtgVCNj4di1zETu9ath0EQaVeCrU7b3FLfWJYc5urIqBot5VzEKkSA18RnVZoFJs7yQxsHIPSOXSF45UbkfltjhsZuPDCUGeUsi8fmptd7d65zwi5rSH7grLh6gTvwjfa1NfcLG51lHg27N7Lx+XVajyO6fZa19uuwUEa2mPBOL+/hHUHQL/Y1E/Syo0xR3eKXMFlfIrWB3wha8/Hj26SlWakcvUmXokz7Q7TGJHjXPTemtoaXJedB0FWJwU8i34s/b4oB/X2o6pDGTS+/roGVGK0VFOmPH/vP/5o2PlYcyx0lloeTd5m04N3z7kTa0/4OJsvNhrZV+jLUO83PLz2du1DFWdFEgvW508Xahg8JYa/RaMBLDy0cLwBtoBvrxVuWue+gdVaD+lx5sZNJO0D6lk8O949QEx+HqANd8J3/Z6Or+/JGrnBcIfag3fzAVyEidUZi8u8ghjabMDG+7hr5DNNOeYvzRvSPmCVRzEUN5OVWrg+ajOXnqAzy4X/ywnZej+xCPkp9qenff0Rtg/5Lhc7B+bFssZ3IaDpLkenmPdZXEhPx7K9JBO6rSeUMqdL52PG/T9ltgqYwtA3Rc58gQ7ggz18f5NF9tNA9WjbuGxQqW13iMUYLIWICqUaDq6qsXmBcl04aRFkWVYmB7c5xDdDQK7EIvqSRVbN5WzK4zDpihz15h0noYAJg1PN053CNq3s2Xb5qM27Y6T0vhxONiZpmOaBL7Sc1osCD2W4aN7UzlbPVvzRyIlNRQuBgzVCmOqJRfr7IWd4uBCODin5fJL6C0lIUrNEWF4i+e2M0wBsiKeY6b0m6Q+MnmXUKMPwC5iD0BL7CesbQSB46rfMkVzSlIvGp4Ky7U3XrSRg1NNsvTkdNAvj9bDni8AuV31BSIMl8CnD77Dvgqcf6wbKYy1kXar5Y8HoGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01En9pwPyNDc4sDiwedUw1aQ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0053"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01En9pwPyNDc4sDiwedUw1aQ",
+     "content": "{\"id\":\"C-0053\",\"name\":\"Urpeltav Logistics\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"growth\",\"mrr\":1404,\"owner\":\"Ines Ortega\",\"signupDate\":\"2022-10-15\",\"notes\":\"Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed. Had an incident last spring and has been cautious about upgrades since.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_011KwnBW6MYMGdSdsjzhWmCK",
+     "name": "flag_for_person",
+     "input": {
+      "reason": "evt-002 C-0053 (Urpeltav Logistics, mid): payment failed (card_declined), but the customer says they already paid by wire on 28 Oct, ref 4471. No reminders sent."
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011KwnBW6MYMGdSdsjzhWmCK",
+     "content": "{\"flagged\":true}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent no reminders and flagged evt-002 for a person to review: C-0053 (Urpeltav Logistics) isn't an smb customer, and their message says they already paid by wire on 28 October (reference 4471)."
+    }
+   ]
+  }
+ ]
+}

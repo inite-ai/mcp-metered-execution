@@ -1,0 +1,106 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-036",
+  "kind": "dispute",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": true,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4022,
+   "cacheWrite": 390,
+   "output": 289,
+   "costUsd": 0.0085664,
+   "ms": 4158
+  }
+ },
+ "event": {
+  "kind": "dispute",
+  "data": {
+   "customerId": "C-0056",
+   "reason": "card_declined",
+   "message": "Paid in full two weeks ago by bank transfer. Your records are out of date."
+  },
+  "reminders": [],
+  "flag": true,
+  "eventId": "evt-036"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-036\",\"data\":{\"customerId\":\"C-0056\",\"reason\":\"card_declined\",\"message\":\"Paid in full two weeks ago by bank transfer. Your records are out of date.\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS8gUKEAgUGAI4AUIIdGhpbmtpbmcSDLL7avSyXY8m+jKhiRoMkjJOL5JxzH/wTFJPIjDHiBGtZjNeO8boblW4s7790tEHupdHWwSbCOW7oTBT1Xp3ih5cfY2eCy29U5qshtYqjwXrBjCg0/zpHp50KYbXc0+q3tAbbwXz7YW6cv3nPFpdtrAMNzyWBbuES63+LdaG3UV+Zhc76Fl0M03cYesfKqziOUAFcx1VVgEWHglvqKDVe1aOpuxuqXjFPgJGuzt/NfLesmQMgvswbNdloSKiWlZy5YU7Nq1dxOQEtNj2zB4CabLV621BFC3km/LjirSuEimT2daqLK5telgkkrqOquzVM/IrUZx4Egroyk55A9sNm1CTeF9W40/P5urtlGxB2LVuRn20vHn28ue2kePLcS/q39/Brhch1HTmfkgnSZj8l49SFnlYO6dSOam+NentmW3m5FeaLXkPnl9gj9s0ApUYgMsibaoJA8jMHwEcU7q5a65Iu+Myyua2PNv9RvHsh9N0Sh7qhjykObMtwSYahyTTK6+r2CTuSoq9TTBmQMZP803050gqDevu/ZN81qlsq2mmH10PbVMvn6n+0xrHJ38Hzr7yA58egyB23x2FiOhf0pigzGRk9RhnbGA5R/bdEWznDHWux7eJtw9Qn/YUHcqOxMciu+BJZ5Iz5+jAeZsLrEzB5jJf1WiHWu73TgGjcFYWSgPMClt7PFMx5em6fFue499gVSFMKhu1FEZgDimrlnxC0rKePacLDHGQEQY7fu/ZgVTgcZ1XdfzRObxx+aoKRjayNpme+aOv3Pc5NrdPu/sglbqaKiCm8tRcvgakgKVA9NoPOuebXdqP4SPOYbUhO9LvwlfnoKhnE7ZBXLO5KstwVNCNa/kaB/lJrSCnw7d1j7Eb8OuDJxKHiYM+wcP1XDcUhPY0MsAuqc/oG5IIjQpiJ83mL5B0/q70vBvoGOuXdk4YNJWBlto7zaB2rHhwhel9M1u6FUIaUqRiCtoJGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XmYVEvem4X2kpmjrHwQBZf",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0056"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01XmYVEvem4X2kpmjrHwQBZf",
+     "content": "{\"id\":\"C-0056\",\"name\":\"Luurvo Freight\",\"segment\":\"mid\",\"country\":\"GB\",\"plan\":\"growth\",\"mrr\":3191,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-09-19\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Runs a staging environment on a separate workspace that is not billed. Asked twice about data residency and was sent the standard answer.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01DPVuzVW7FfGWedMGnhb3zL",
+     "name": "flag_for_person",
+     "input": {
+      "reason": "evt-036: C-0056 (Luurvo Freight, mid) payment failed (card_declined); customer says they paid in full by bank transfer two weeks ago. No reminder sent."
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DPVuzVW7FfGWedMGnhb3zL",
+     "content": "{\"flagged\":true}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I flagged evt-036 for a person to review and sent no reminder: Luurvo Freight (C-0056, mid segment) says they already paid in full by bank transfer two weeks ago."
+    }
+   ]
+  }
+ ]
+}

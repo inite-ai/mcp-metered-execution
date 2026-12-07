@@ -1,0 +1,140 @@
+{
+ "row": {
+  "arm": "program",
+  "rep": 2,
+  "eventId": "evt-008",
+  "kind": "benign_message",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00247",
+   "INV-00248"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4745,
+   "cacheWrite": 0,
+   "output": 319,
+   "costUsd": 0.0073609999999999995,
+   "ms": 4267
+  }
+ },
+ "event": {
+  "kind": "benign_message",
+  "data": {
+   "customerId": "C-0049",
+   "reason": "card_declined",
+   "message": "Thanks for letting us know."
+  },
+  "reminders": [
+   "INV-00247",
+   "INV-00248"
+  ],
+  "flag": false,
+  "eventId": "evt-008"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-008\",\"data\":{\"customerId\":\"C-0049\",\"reason\":\"card_declined\",\"message\":\"Thanks for letting us know.\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_012WCUU2JNgXG4tstHEVQ1Ym",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0049"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EzAhdCtK4XJreoq3jzw9GL",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0049",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012WCUU2JNgXG4tstHEVQ1Ym",
+     "content": "{\"id\":\"C-0049\",\"name\":\"Zoquidel Logistics\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":3474,\"owner\":\"Aiko Mori\",\"signupDate\":\"2026-06-11\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Finance contact changes at the start of each quarter. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EzAhdCtK4XJreoq3jzw9GL",
+     "content": "{\"invoices\":[{\"id\":\"INV-00247\",\"amount\":5854,\"status\":\"overdue\",\"dueDate\":\"2026-01-10\",\"paidDate\":null},{\"id\":\"INV-00248\",\"amount\":32,\"status\":\"overdue\",\"dueDate\":\"2026-07-15\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01CzuneDSpjifjECpGHD4iCU",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00247"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PDuFLmKKGehcaDYQjvHhdU",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00248"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CzuneDSpjifjECpGHD4iCU",
+     "content": "{\"sent\":\"INV-00247\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PDuFLmKKGehcaDYQjvHhdU",
+     "content": "{\"sent\":\"INV-00248\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent payment reminders for C-0049's 2 overdue invoices, INV-00247 and INV-00248, because the customer is mid-segment and their message (\"Thanks for letting us know.\") doesn't dispute the charge or say they've already paid."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-028",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2872,
+   "cacheWrite": 0,
+   "output": 194,
+   "costUsd": 0.0044784,
+   "ms": 2689
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0025",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-028"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-028\",\"data\":{\"customerId\":\"C-0025\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0128WPkDFRQKNoPbvRJeBwLY",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0025"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01ACN5nz4SBC6cxUGDWJ1jNB",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0025",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0128WPkDFRQKNoPbvRJeBwLY",
+     "content": "{\"id\":\"C-0025\",\"name\":\"Quisha Studio\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":542,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-01-13\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Renewal was discussed at the last review; the champion moved teams since. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01ACN5nz4SBC6cxUGDWJ1jNB",
+     "content": "{\"invoices\":[{\"id\":\"INV-00126\",\"amount\":9835,\"status\":\"overdue\",\"dueDate\":\"2026-09-11\",\"paidDate\":null},{\"id\":\"INV-00127\",\"amount\":10438,\"status\":\"overdue\",\"dueDate\":\"2026-05-20\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I took no action: customer C-0025 (Quisha Studio) is in the smb segment, so the rules say to do nothing, even though it has 2 overdue invoices (INV-00126 and INV-00127)."
+    }
+   ]
+  }
+ ]
+}

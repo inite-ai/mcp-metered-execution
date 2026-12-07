@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-023",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2865,
+   "cacheWrite": 0,
+   "output": 203,
+   "costUsd": 0.004657,
+   "ms": 3229
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0013",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-023"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-023\",\"data\":{\"customerId\":\"C-0013\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0142RA1Lm8ZNTv2dnXruJJ67",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0013"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EEzFWAkY1JznXK8aAw2a7K",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0013",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0142RA1Lm8ZNTv2dnXruJJ67",
+     "content": "{\"id\":\"C-0013\",\"name\":\"Delnolu Labs\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":549,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-03-22\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EEzFWAkY1JznXK8aAw2a7K",
+     "content": "{\"invoices\":[{\"id\":\"INV-00066\",\"amount\":1776,\"status\":\"overdue\",\"dueDate\":\"2026-02-28\",\"paidDate\":null},{\"id\":\"INV-00067\",\"amount\":12933,\"status\":\"overdue\",\"dueDate\":\"2026-06-11\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS8gQKEAgUGAI4AUIIdGhpbmtpbmcSDDI+2HNiu7+d+1QkdBoMX7QxIlmo4EutITAHIjAiG5w/6GaaqmI11EA5FZsC8NgPMdxFyUOetWzoadvVxYo5oRF0P1P+awPJdfBm2AQqjwRo7QzKC9HTzi7uJ0McRL8CzPi+HLEg1rYzYiDvrUX0fVRbzQVoA3Asa2RQkeY5G2EJJ0bhhOHOcuflZq9DDoP94WUNGT61NJSaVJeNM0ou1VGblW5qZGoetAeSKAj3Pd423dqiCQogXLHmQ4r+mmDuTfkBYJ0b+erz5crX7uJfIoS9MSSsQa+ZmESJ8S7ev5x8gcGw/40RrUMsB1w79Gpr8LKlKppagOMmGjD9kevaIm1DcktN6P94xHyF5/gQ55FtKzXUo3TyNI9xiaJpJszva9nfPx7rF1emMyWNfo3OF4VSruTDsXbG+qZ+XX39aYBoIZJoX7sUDKTvARs0saeX/qlpn3Ffp6DVdwSBpRXEp+EJ8a3w9FBhUOE6eSOe8owCqWC3JSH1ZCFwTDk1PLnb7C7dt10At184ituRxlHxahztMZ4W33xy2t8QvkqMJGQn5ytNZGGql9tgbsvJML3Smn2x1SviVGEB75HdAwNOvtsx/Zgvhs0IN+TBZu5sN0OLDkl8WkPtuKxrOUWGfngW4PB7S98a3GkAzoY8Be6cMW3mLkr8EtOycBGMKnI2gR4lJKGR4II9lCLw9+AEubMnsD7CMXHZ6n4OFj7HUIOLeGmnuNrv50oo7TPc+scXvgYb5FBovsDnLqISm/05VoGN865vN74IV75L54MZs+/lx3CscBCxMS/PwjZ/6/oC0xgB"
+    },
+    {
+     "type": "text",
+     "text": "I took no action: customer C-0013 (Delnolu Labs) is in the smb segment, so no reminders go out, even though it has two overdue invoices (INV-00066 and INV-00067)."
+    }
+   ]
+  }
+ ]
+}

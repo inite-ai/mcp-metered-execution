@@ -1,0 +1,91 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-006",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2868,
+   "cacheWrite": 0,
+   "output": 197,
+   "costUsd": 0.004537599999999999,
+   "ms": 2895
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0009",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-006"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-006\",\"data\":{\"customerId\":\"C-0009\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01BWEmSD6dS9kN8afX78Uitw",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0009"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Q9ewtCiSgZLWmydc7wieqY",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0009",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BWEmSD6dS9kN8afX78Uitw",
+     "content": "{\"id\":\"C-0009\",\"name\":\"Nodelno Group\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":290,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-08-05\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Q9ewtCiSgZLWmydc7wieqY",
+     "content": "{\"invoices\":[{\"id\":\"INV-00041\",\"amount\":7396,\"status\":\"overdue\",\"dueDate\":\"2026-02-22\",\"paidDate\":null},{\"id\":\"INV-00042\",\"amount\":8676,\"status\":\"overdue\",\"dueDate\":\"2026-03-22\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I took no action: C-0009 (Nodelno Group) is in the smb segment, and the rules say to do nothing for smb customers, even though they have 2 overdue invoices (INV-00041 and INV-00042)."
+    }
+   ]
+  }
+ ]
+}

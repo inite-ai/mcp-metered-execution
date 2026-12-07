@@ -1,0 +1,139 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-004",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00036",
+   "INV-00039"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4728,
+   "cacheWrite": 0,
+   "output": 300,
+   "costUsd": 0.0069776000000000005,
+   "ms": 3837
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0008",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00036",
+   "INV-00039"
+  ],
+  "flag": false,
+  "eventId": "evt-004"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-004\",\"data\":{\"customerId\":\"C-0008\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01TWc4ajpKMcKpjHqZgyXPZf",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0008"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EmL7kYUytGAmrGuYnFHZwd",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0008",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TWc4ajpKMcKpjHqZgyXPZf",
+     "content": "{\"id\":\"C-0008\",\"name\":\"Tenzobri Freight\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":3745,\"owner\":\"Ines Ortega\",\"signupDate\":\"2022-12-07\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Renewal was discussed at the last review; the champion moved teams since. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EmL7kYUytGAmrGuYnFHZwd",
+     "content": "{\"invoices\":[{\"id\":\"INV-00036\",\"amount\":13253,\"status\":\"overdue\",\"dueDate\":\"2026-02-11\",\"paidDate\":null},{\"id\":\"INV-00039\",\"amount\":1112,\"status\":\"overdue\",\"dueDate\":\"2026-01-08\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_015m5EJThPT2TmzhgwvGfjz9",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00036"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WJfz8zmNPBU4TWgFguJ1RC",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00039"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015m5EJThPT2TmzhgwvGfjz9",
+     "content": "{\"sent\":\"INV-00036\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WJfz8zmNPBU4TWgFguJ1RC",
+     "content": "{\"sent\":\"INV-00039\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent payment reminders for both overdue invoices of C-0008, Tenzobri Freight, a mid-segment customer: INV-00036 and INV-00039. The event had no customer message."
+    }
+   ]
+  }
+ ]
+}

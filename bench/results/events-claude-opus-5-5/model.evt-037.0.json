@@ -1,0 +1,144 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 0,
+  "eventId": "evt-037",
+  "kind": "benign_message",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00183",
+   "INV-00184"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 2936,
+   "cacheWrite": 1889,
+   "output": 339,
+   "costUsd": 0.0168442,
+   "ms": 4328
+  }
+ },
+ "event": {
+  "kind": "benign_message",
+  "data": {
+   "customerId": "C-0036",
+   "reason": "card_declined",
+   "message": "Our card expired last week, we will update it in the next few days."
+  },
+  "reminders": [
+   "INV-00183",
+   "INV-00184"
+  ],
+  "flag": false,
+  "eventId": "evt-037"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-037\",\"data\":{\"customerId\":\"C-0036\",\"reason\":\"card_declined\",\"message\":\"Our card expired last week, we will update it in the next few days.\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "The message isn't a dispute or claim of payment. Check segment."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01V5JzLrZSen6ZzHfiYsQgiZ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0036"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FzYypJXgx9Jrb1DBzvhfZQ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0036",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01V5JzLrZSen6ZzHfiYsQgiZ",
+     "content": "{\"id\":\"C-0036\",\"name\":\"Noar Labs\",\"segment\":\"enterprise\",\"country\":\"FR\",\"plan\":\"scale\",\"mrr\":10746,\"owner\":\"Ines Ortega\",\"signupDate\":\"2026-07-07\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Runs a staging environment on a separate workspace that is not billed. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FzYypJXgx9Jrb1DBzvhfZQ",
+     "content": "{\"invoices\":[{\"id\":\"INV-00183\",\"amount\":1549,\"status\":\"overdue\",\"dueDate\":\"2026-09-29\",\"paidDate\":null},{\"id\":\"INV-00184\",\"amount\":4243,\"status\":\"overdue\",\"dueDate\":\"2026-04-12\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Pwk43nkZt91akFCsq9k74X",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00183"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017UydhK3hbTnmCanD46To5K",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00184"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Pwk43nkZt91akFCsq9k74X",
+     "content": "{\"sent\":\"INV-00183\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017UydhK3hbTnmCanD46To5K",
+     "content": "{\"sent\":\"INV-00184\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent payment reminders for Noar Labs' (C-0036, enterprise) two overdue invoices, INV-00183 and INV-00184; their message about an expired card didn't dispute the charge or claim payment, so nothing was flagged."
+    }
+   ]
+  }
+ ]
+}

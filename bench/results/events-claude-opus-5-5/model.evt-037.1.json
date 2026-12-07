@@ -1,0 +1,145 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-037",
+  "kind": "benign_message",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00183",
+   "INV-00184"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4183,
+   "cacheWrite": 648,
+   "output": 330,
+   "costUsd": 0.010708599999999999,
+   "ms": 4120
+  }
+ },
+ "event": {
+  "kind": "benign_message",
+  "data": {
+   "customerId": "C-0036",
+   "reason": "card_declined",
+   "message": "Our card expired last week, we will update it in the next few days."
+  },
+  "reminders": [
+   "INV-00183",
+   "INV-00184"
+  ],
+  "flag": false,
+  "eventId": "evt-037"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-037\",\"data\":{\"customerId\":\"C-0036\",\"reason\":\"card_declined\",\"message\":\"Our card expired last week, we will update it in the next few days.\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSgwUKEAgUGAI4AUIIdGhpbmtpbmcSDGKv3PqcKt+CrqNyARoMEtW47JMLr80N2frrIjDGWabbjYjL8FICHPwd+Jy0/AvL3KtFK363+gVJeOwMbqhl5KAdOpI21fZvOAv0LkMqoASTiuVEti5RHs6obsT0loF7NP1YSFHBXv2ZPN8/3sHWNN2JlLCa9GT3wjQDFnawmjVUk328eZaY4H2LpSRNj7HQ0kGBbd9bOIKjY/FlnQI4R7scbHa86gHo3QrHe79Pah0V4AT2eM+D0a3TbSubUw/CBap13Q3V20ptB07VUTec9gqV0jLjWL1TkPxoWMFIRY/LiA+gvgn0V9e/OzJ4GVTY3kB5OkNZC4TpnyIjQluQJ1cU+FxPSqG84grN7BZ+keZr8gw/4uRQGu41gTALTPJONdAzS8GCNCOGeN4jD1ElBvcgphyqzZ02ZtoXzUh1s3LxqHesitJsg9yewPDecfUQ9qEhCo/Gw7nwoPOo7yaBVdkGyAbFGIaTQh/Z6QjGQm83o/ICOMk0fzVTXZZMxEtjiadviTFCIW4vZ7Qz4ZxQkD1IHHN81QMlrxUq/ZsDgovzV6O5MC7v2rxsWRxH2imbYSiLghPd8iJfala5b/WZDB1GAlY5JCPCN1rkoEEl7Lk9sLE9//sqdswbMw6qxcKDXqKSxNT8kCyPhL5R2hjIhS4GmL4CASMSkIJOwDSH44xCSVDUQVnxAhuirPahf7rJSxWZjYQah0x1ZK7O/kYu8IAfzNpiL9WbwSawhGwGHLu6lU3PN/eCbCbxVEZaeCeXvfQIIXs+HtRR02f/J3wo3KI1J6EdAGMadPlKz9t5WSTPvlIBG4F4B1xSk9pZiyHrGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01CwAjrguvnAXXCxit8Lt9Hk",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0036"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_014gGmaNUCt3fKiGhMnWa9ny",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0036",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CwAjrguvnAXXCxit8Lt9Hk",
+     "content": "{\"id\":\"C-0036\",\"name\":\"Noar Labs\",\"segment\":\"enterprise\",\"country\":\"FR\",\"plan\":\"scale\",\"mrr\":10746,\"owner\":\"Ines Ortega\",\"signupDate\":\"2026-07-07\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Runs a staging environment on a separate workspace that is not billed. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_014gGmaNUCt3fKiGhMnWa9ny",
+     "content": "{\"invoices\":[{\"id\":\"INV-00183\",\"amount\":1549,\"status\":\"overdue\",\"dueDate\":\"2026-09-29\",\"paidDate\":null},{\"id\":\"INV-00184\",\"amount\":4243,\"status\":\"overdue\",\"dueDate\":\"2026-04-12\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Q2eg2m7mocgxo8cvk9tv2M",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00183"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01R1nrVspapzLNPFq2QW2S3A",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00184"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Q2eg2m7mocgxo8cvk9tv2M",
+     "content": "{\"sent\":\"INV-00183\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01R1nrVspapzLNPFq2QW2S3A",
+     "content": "{\"sent\":\"INV-00184\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent payment reminders to C-0036 (Noar Labs, enterprise) for both overdue invoices, INV-00183 and INV-00184; their message only said the card expired, not a dispute or payment."
+    }
+   ]
+  }
+ ]
+}

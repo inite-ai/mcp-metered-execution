@@ -1,0 +1,91 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-001",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2823,
+   "cacheWrite": 0,
+   "output": 197,
+   "costUsd": 0.0045286,
+   "ms": 2728
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0001",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-001"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-001\",\"data\":{\"customerId\":\"C-0001\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01PziCJuh9LSUn2XaK3fjnYe",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0001"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012N3RQ4fGmeUVxEygB7PsMY",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0001",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PziCJuh9LSUn2XaK3fjnYe",
+     "content": "{\"id\":\"C-0001\",\"name\":\"Pelne Logistics\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":775,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-02-11\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Uses the export feature weekly for a report that goes to their board. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012N3RQ4fGmeUVxEygB7PsMY",
+     "content": "{\"invoices\":[{\"id\":\"INV-00002\",\"amount\":500,\"status\":\"overdue\",\"dueDate\":\"2026-04-17\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did nothing for evt-001: C-0001 (Pelne Logistics) is an SMB customer, and the rules say to take no action for SMB, so I sent no reminder for its overdue invoice INV-00002."
+    }
+   ]
+  }
+ ]
+}

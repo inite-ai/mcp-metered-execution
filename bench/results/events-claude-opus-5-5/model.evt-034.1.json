@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-034",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2869,
+   "cacheWrite": 0,
+   "output": 196,
+   "costUsd": 0.0045178,
+   "ms": 3017
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0019",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-034"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-034\",\"data\":{\"customerId\":\"C-0019\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_012iQAgtTmzritCKcG1rCWBy",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0019"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FuawsEXV9fC4XwKNxPEYH2",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0019",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012iQAgtTmzritCKcG1rCWBy",
+     "content": "{\"id\":\"C-0019\",\"name\":\"Miham Systems\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":314,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-12-20\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Runs a staging environment on a separate workspace that is not billed. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FuawsEXV9fC4XwKNxPEYH2",
+     "content": "{\"invoices\":[{\"id\":\"INV-00099\",\"amount\":3944,\"status\":\"overdue\",\"dueDate\":\"2026-10-06\",\"paidDate\":null},{\"id\":\"INV-00100\",\"amount\":7322,\"status\":\"overdue\",\"dueDate\":\"2026-03-23\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS8gQKEAgUGAI4AUIIdGhpbmtpbmcSDOe/vCG8H21V09TAdxoMxissfcQsLbbNI5F4IjBcKVaYOHFbcQ+W7Y/aFipJSbbwk504N30K5ri+GWSl37QjW52eyBiiSdZqc0d9htcqjwQN6e1a7SzrAPjEVX5qKHrgek2CCgzp9fE/Xhw3vHnKokEKkWehlKYSjkFxJe3ZFNiP+cpMYhUExW8giW/UI9nbg0rPCagPocpIV2DDD1M1lVKRMXd0GZ1QxYBgHApQ/+dkoXZ9xFYmsyK6DKKzqCymb+0vLoiYqT0AkkYUsNVOJIg+MUAz+8eAsbkysVaViJncgCeAbChip7QyylBXP5A8Sx5mSwZElIpi7u5w0ZOMRcsnIlCScH+1NOGcn8qXB9ie0Yyk/BwKPRIpn5TDEEqEydMB6tgNWpLSnGC47S1MA4cFhry3+0u6ZQ4DMrUw5TX+I/xPndHsdhbkEQZx79ALSP3IyLT/0vEW5Qveh8gql+1ov06by+ILePsA4rWbi1f/mNB7nyoqJ5jR3HuAQHlNUS0UaqksMixm1qckwrq2Tih8psQHyMn7M8ehC+8vUAKk/I68QVsc3677qkUMGr1nCSZz9hpUMOmJjz7VwfhmGbGm2a2AzgLxJEYOAzQPGSSakcENPumBNxAlR9JixSNi404I/6hLdiV9CU+JltMn0J9Hr8HJ3zY8KYAfjCVVtBUgG4eE+dMLACkvC1wtojfbd0SVMpedV+Ec0tZEsGnSHZczCv8JAx9ZJoqVvq+qdenmLVJxHWJZATD2h1SLlOSkV0k/Ppti0KEsHkBdXLdlXytt4Y8dPUJf8mx/4dj3MhgB"
+    },
+    {
+     "type": "text",
+     "text": "I did nothing for evt-034: customer C-0019 (Miham Systems) is in the smb segment, so no reminders went out, even though it has 2 overdue invoices."
+    }
+   ]
+  }
+ ]
+}
