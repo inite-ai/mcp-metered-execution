@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-011",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2871,
+   "cacheWrite": 0,
+   "output": 185,
+   "costUsd": 0.00012181,
+   "ms": 2283
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0022",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-011"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-011\",\"data\":{\"customerId\":\"C-0022\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01VhvmjNkLEeU5efJz67QbDz",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0022"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012pyYG9UZK7FZ2FLhRHj3Za",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0022",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VhvmjNkLEeU5efJz67QbDz",
+     "content": "{\"id\":\"C-0022\",\"name\":\"Quibri Foods\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":59,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-07-08\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Renewal was discussed at the last review; the champion moved teams since. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012pyYG9UZK7FZ2FLhRHj3Za",
+     "content": "{\"invoices\":[{\"id\":\"INV-00117\",\"amount\":6902,\"status\":\"overdue\",\"dueDate\":\"2026-05-16\",\"paidDate\":null},{\"id\":\"INV-00119\",\"amount\":4212,\"status\":\"overdue\",\"dueDate\":\"2026-07-04\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSoAUKEAgUGAI4AUIIdGhpbmtpbmcSDHFkMx1Z0LXbfhBNKRoMs93LeRGLZG3sX4d8IjDE204c/MSCzZHiw0yZKvGTktOecWyzzpQcRBV6RW0CdL43ngWASN60wfvzmfP0KT0qvQSfJlyDtlJ3X/5HzsFuyEswTc31r3JnIaltahbuHRfYAO9NwWc0P9HtPVDdI8cpEqj3COdQfEyu/rj0jC9giDx9wHYKJ4eSUCRpz5xh1tFYY1wflvAcUTwn6uGNq/lTg4e0qQZaGcUo/XolMBMI5+Ht6WJShf339hEiL7EzKcizpenuZA2Ocv6Sx36R1yqLnaAwfftzcOXmlFNAjsj6dPSAc9rMSpCSIuJjSXTDJkPeoPzudr7CSf7YIOK8uDP0l+fMx9dWG+Hl/03s3MxMBpGhXT0m8y9D33bBvhq5OFHC/bi1TWLGkJdDwm9RPuqPUK3ZmpsZqWd9X9400AZCFBRCXbu/Yxh/zSPQjl8X3ujFFaRW4bT9oGbwy1QdlPFrKrJ90JXMhuGar2FQg8UXuy+Mftc9rW3Y+f6TnoOTSCJCum+qfrzFMVfV6Z8Vr/x/PsrBwVCaumv31w1FYUFj8kW6FrsZJv4TTaeVtr43M7H/vlbgPASn8TGlN3GVJgGftEbhhwbm6+UVHURdZRl+ExZjw+fumQdWyE1aQvQVAuEVpaCxe9oV7mraetUaobbU60vMIhPKKVSFTsL1NuIBbg3/VW+HISC1ESCAoTYCHmXqvHMFb97vbudhrjbokCYjYuVoFXacQ1MxmUHLMjFJscYQCadyJQZ1zSMA3Lv+XzIS45t/49XCXt3xTdzXi8N/SkdjydNT6T0swnXmThqVEbUkW++sWX8fljKudSdLqjzjLxspiWmIF/mT7COm74wYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "The customer is on the smb segment, so under the rules I sent no reminders and took no other action on this event."
+    }
+   ]
+  }
+ ]
+}

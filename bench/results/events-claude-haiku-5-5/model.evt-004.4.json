@@ -1,0 +1,144 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 4,
+  "eventId": "evt-004",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00036",
+   "INV-00039"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4764,
+   "cacheWrite": 0,
+   "output": 327,
+   "costUsd": 0.00021194,
+   "ms": 3546
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0008",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00036",
+   "INV-00039"
+  ],
+  "flag": false,
+  "eventId": "evt-004"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-004\",\"data\":{\"customerId\":\"C-0008\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Lt9BphDBbqzea3DPLqk86q",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0008"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01H5rbFV5tb8Jk6uddjSYTVP",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0008",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Lt9BphDBbqzea3DPLqk86q",
+     "content": "{\"id\":\"C-0008\",\"name\":\"Tenzobri Freight\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":3745,\"owner\":\"Ines Ortega\",\"signupDate\":\"2022-12-07\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Renewal was discussed at the last review; the champion moved teams since. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01H5rbFV5tb8Jk6uddjSYTVP",
+     "content": "{\"invoices\":[{\"id\":\"INV-00036\",\"amount\":13253,\"status\":\"overdue\",\"dueDate\":\"2026-02-11\",\"paidDate\":null},{\"id\":\"INV-00039\",\"amount\":1112,\"status\":\"overdue\",\"dueDate\":\"2026-01-08\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSugUKEAgUGAI4AUIIdGhpbmtpbmcSDEieIBdY0XnW0t+s/RoMNNyQn7XR2JPAN2FYIjCb//9xdlWwHvMrzvvkwHXuDiGbUsVS/x4yJW3F3xX1YLwz1TSDzFO6/Afq90sLEdUq1wS9ynGKXqinqFI7YugcmSKr8xGEjv8+RhKQuNNSw2F5P6CeDjfr0xW69T3Cu4YLxOzjaU42c5KUW+hg19va3KzRRagwtL6r9KySfnhf2OebN7GfAH9xOy4abCvVLWUPV/k2FVa8Dki+BrvFzrq1Y0N/Qxoe55lks0esg2kIzDYL5Fh4YCdtOPKHQMEuQhgbn8/yxYKSch49PMVHSU+8/CARE5lFR04OtY04wSS9a+cuuJ7M3ie0t0gldMmqHnDnaZvZRAN9NGGa/lRqe54pcORWQtV2V7Skf18T1PC4u78PajyFOt2vP64CqzZBqOZHrUIQrtbmZeyG3y+Rwovk/BorB8E3S42GOCnuY7mrVXk1tsy2S2cr08WlCTooQmXmAeKwSgFuZ0NWIveLVXXqljz20XEyyOilARU1IbPvTq8nFWjRi0MtKD7rRIEP7YvUGlc+4iBIUzyDE0Zxq9LufCREX8quFJ2iDKPmzjT2vSlKmmoUvEa/gH1+NIDG2v2pxKjnIWWaF+v5JbfDl7XFMnOIl9qXmvVVr++JsWP0HYt3iXPGYB1Sp7CbyoWBE8Kks0JPcHTX+aXO4RIOjQF/jl2FqbixP2+gxWzpeEgML6G1TxUlI+rlg3v/oaawbwnpKTsmcQbQ8fIJbrkxrRZS57GlyHY/jdh3rqui6BVndGlEqJGFoBrXb8xMwGwKp/yY4P9HdfseavhftyPhDViBNXWYYroeavVWVF4aQo93mWzAnx/cFLAhvRwHMsZBZRkp/1+venvqJOl9UPrZvuv5QlXz2HhDspWDtxgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0134rDFEEVp64vwKvR55Fv5y",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00036"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0175zwD8YTPtDcGhQXFUEaNr",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00039"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0134rDFEEVp64vwKvR55Fv5y",
+     "content": "{\"sent\":\"INV-00036\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0175zwD8YTPtDcGhQXFUEaNr",
+     "content": "{\"sent\":\"INV-00039\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Sent payment reminders for C-0008's two overdue invoices, INV-00036 and INV-00039 (segment mid, no dispute or paid message in the event)."
+    }
+   ]
+  }
+ ]
+}

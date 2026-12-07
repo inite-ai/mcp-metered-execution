@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 3,
+  "eventId": "evt-022",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2775,
+   "cacheWrite": 0,
+   "output": 315,
+   "costUsd": 0.00018585,
+   "ms": 2622
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0023",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-022"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-022\",\"data\":{\"customerId\":\"C-0023\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01WjDjH5eq6dY3QKaLTtkowv",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0023"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DY4gUyhCc8BXWGPMLcP1KQ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0023",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WjDjH5eq6dY3QKaLTtkowv",
+     "content": "{\"id\":\"C-0023\",\"name\":\"Olol Foods\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":1552,\"owner\":\"Caio Mendes\",\"signupDate\":\"2022-09-29\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DY4gUyhCc8BXWGPMLcP1KQ",
+     "content": "{\"invoices\":[]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS7gcKEAgUGAI4AUIIdGhpbmtpbmcSDFh/cbxUMGYrogv8IBoMX9QKEC5pRg1Wp2ERIjC4wXoU4RTxm7HAFk6eXvdUM4LPcveA01zJkm+XMx7O5PmYw9jnZkvDH+1ekQc+k4gqiwfobyzDPcP//uzgN3Zq8Yai5Yca5b8hCvOD7oGj/He393i86bHoBAMpKOTnFQgGwedf10VilDST2gIXEeYDmAU55F4uViAk+YDrocyFTnrMTHIMxk1U5eiXKZZeFtzk13r1SRrjWA8tgJEeTL5gDwmLAZ8iyoJHGH3IweEUn5EKE9iXkORYBdEWMI+1Nwid83bAWGgscOrENJTSXOXMJkpslairXmb6LvyS7tqYZTvuh7FmwTVkOH9qj8VYklDM2FJ2wN4NmfFN89tFU5FCgmUzz0+tli4XO1BQxwXKV7tudacZiaam1Ndka+YbRmRIkEhLQIwlh8zCeBsKMuzxn7P3Q4rdpgJQxCMZREbkOiKchuTcqiisDLE9GJrETIivH1HOiFcJ+mrbEdKciRptbYJRtI/3Lx/RbtNGRh9br6qopB0cAMI2Y5iwrF3p/1YFVgLTo7XpOhgxl82TVgAYieeKuxpGIb+SKdDelf4RsEZq/+rBtYPK+v3DQQkqWRCdnrx2r9qncgNy0YwTNvYANRDZaeScg6KPnJxgUkQcgtDx0sgTvNuE2FI4gzaJ7q3HIkoN47MTZ7JO4DdUmG8QSq4KawTNQL1TFdOrunnyra84pingU6jGFVBvUQ9ml1J+0BEiu84YxcAv5pyl42O4pLJx0V+QKIikgAhrJDSqYiM9kb2jekVQZzELkyDvZiYq1kTdeh8a0g2sEt4dzeSTS255gM385fB+Slr4zGN9mwlyMqXNXw8zo2WoEuL+5VBtUwN7Lka98sB6pZF97PMRu1yp4fRdZf4QJO6dTCGXg351E5MErsvyL+iA+omvg6LrPuUS+BWM09QNF0eeef2qqe1eMmR67kZPFucGsrHs5GZkFEjIOiJQo3bNAs1acOf1gS59amdhSDEkqJDzs+Jdg9w4Hh2B6gHK6q4pGHWoHyGOZHv7kuM/YiEUiFcCswmZ6PO16tX1+twnLcs4mafDA266kwkswnitnQe9307pfrZ5Xbgkkc55WKARkinGSkO+V98/+j5y3OYgTbBLw+cns3mVP4th2UbVN0HMz1NIhkyTYri5LjODHUuP4a8efwzrl17Y6XUjXs8g/AeloS1FkBxu4exwpwFFoXcfWBrkNOBWTYqqGSWq81yUApL/AlVGc/4BqITaDllu6WviitMK2LC2DIcwiSSog8mQmqGlZoFEzj5c6Id6VDcnFBF/GAE="
+    },
+    {
+     "type": "text",
+     "text": "I did nothing for this event. Customer C-0023 (Olol Foods) is mid-segment, but it has no overdue invoices, so there was nothing to send a reminder for."
+    }
+   ]
+  }
+ ]
+}

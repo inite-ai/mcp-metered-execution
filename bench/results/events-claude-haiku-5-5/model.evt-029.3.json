@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 3,
+  "eventId": "evt-029",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 3047,
+   "cacheWrite": 0,
+   "output": 242,
+   "costUsd": 0.00015206999999999997,
+   "ms": 2634
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0006",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-029"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-029\",\"data\":{\"customerId\":\"C-0006\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01WmTK3beVyHZaZME2kfBjYW",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0006"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0119vFKMwLZ3EmxREZ2QGHB9",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0006",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WmTK3beVyHZaZME2kfBjYW",
+     "content": "{\"id\":\"C-0006\",\"name\":\"Quiro Foods\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":434,\"owner\":\"Priya Nair\",\"signupDate\":\"2024-07-07\",\"notes\":\"Procurement requires a purchase order number on each document we send. Asked twice about data residency and was sent the standard answer. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0119vFKMwLZ3EmxREZ2QGHB9",
+     "content": "{\"invoices\":[{\"id\":\"INV-00026\",\"amount\":3978,\"status\":\"overdue\",\"dueDate\":\"2026-09-25\",\"paidDate\":null},{\"id\":\"INV-00027\",\"amount\":6513,\"status\":\"overdue\",\"dueDate\":\"2026-10-16\",\"paidDate\":null},{\"id\":\"INV-00028\",\"amount\":8277,\"status\":\"overdue\",\"dueDate\":\"2026-04-05\",\"paidDate\":null},{\"id\":\"INV-00029\",\"amount\":3749,\"status\":\"overdue\",\"dueDate\":\"2026-04-07\",\"paidDate\":null},{\"id\":\"INV-00030\",\"amount\":6524,\"status\":\"overdue\",\"dueDate\":\"2026-03-02\",\"paidDate\":null},{\"id\":\"INV-00032\",\"amount\":7836,\"status\":\"overdue\",\"dueDate\":\"2026-04-08\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSoQYKEAgUGAI4AUIIdGhpbmtpbmcSDIBD055QarPldlgJHBoMyUGYVRSSK95osCCzIjDssqhUhg15ro3yx2RbJD78uaz6ZvCBnERu0ayBFah39ouHlD4HsqIq3Vz1O57ts/UqvgWcrZSACH9YBsfuT4tfu8gUzm3PzXwEDrfvFQdXAXfm7Rtie0MUl/WKcqZb+7GO9pw3Zerq/05feK5mu0gQCREhugOo5E96DEZsWPzPcv6M4uUlEhGnXVEuXDS+skydHyoTPOEduahZPSzngA4VrgiW+W8TvFoRYqnFsZ3treQ5EPeTLaQYcWsMRy/Wuznc+nJMxx3jvYCsOdTWqqPvhKY+SQTXiPQJ+3mWEpB325doTKJB2zj4/2zFpBhzZrFThfnjONG1F1737z6o8sHmJpO8JE1gQuo3c0VmaSmg/IISAXSkzAKBgrWPM0yi76PQXvySGkK9Cl/AnBZkrAOIaDvOkoFvvARD1TmQABNT/79KFXsNsdDxIFTCy+JLpC58xaITcnUR3Lw6V0SD0qybAclJYtzwwjRg3ThLbl9c6PBDPDRxqgIMamLtcn3WTzTu/JrgBAV3hPLEmA3HdxSEm4MzjXuaAgJmU7wq5OklcewcLYzDJ1v6TlJZ5pEuLY9JqFQTMme+RwdQLxbtezsB9jZGykwp/XNdu7c1o7NDLEHxpS0fXTMiQYDZIyQg5OwdV9OJsdj6BNcOZo2hgB7ne23ff9Um1Nsic2GILDgZkOZOUCxBAoAG9ss9CnJtLe94xNVkmcn82VKb0sIpHnTR++3ZIvPYxUhsJdNKqHWe3/Mx1WLv06d9mRq6ARTMgIkKplRLtv6xUhrtruSqbVWpXCyzI9UoLcyYS7+Rm9bsFPDIZfD8gt9njbT5YZ+ZVWz7+5UicJiXN2S08z5SDjeL4EeIVDzL1i5lsMVbVowoiCFZggB4dyNXGtUwPP69cjtBuw1rT7qxnijfQfAVbTwHHV+OXtgm/F1vXjjT27/DiOw2V+E3wWwR5TZ/HUjq1d7QtjKhF7z0zko5UrU7gE1EsZ3JMwbdlDts9vRooBaTsLkYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "Quiro Foods (C-0006) is segment smb, so under rule 1 I sent no reminders for event evt-029 and took no other action."
+    }
+   ]
+  }
+ ]
+}

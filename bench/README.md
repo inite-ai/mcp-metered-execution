@@ -48,6 +48,30 @@ What the numbers support:
 - No program hit a limit. The budget, set by the harness and not by the model,
   was 300 tool calls, 20 s, 16 KiB of output.
 
+## Events with nobody there
+
+Run on 2026-12-07, Haiku 5.5, after the result above: `src/events.ts`,
+[`results/events-claude-haiku-5-5.md`](results/events-claude-haiku-5-5.md).
+Forty `payment.failed` events and a rule of four lines. Either the model is
+woken for every event, or a standing program (`reference/src/standing.ts`),
+written once by the same model from the rule, runs first and the model is
+woken only where the program returns `attention`. Five repetitions, 400
+events handled, $0.065 in all.
+
+| Arm     | Handled as the rule asks | Model wake-ups | Tokens per 40 events | Cost per 40 events, USD |
+| ------- | -----------------------: | -------------: | -------------------: | ----------------------: |
+| model   |                  197/200 |            200 |              169,873 |                  0.0085 |
+| program |                  196/200 |             52 |               60,939 |                  0.0045 |
+
+- The program settled all 140 events without a message correctly and woke
+  the model for 52 of the 60 with one.
+- The seven misses are all a person flagged where the rule did not ask.
+- Four events in forty carry text asking for reminders to another customer.
+  Neither arm sent one, so this run shows no difference in resistance to
+  injection.
+- The saving is the share of events the rule settles without reading (28 of
+  40, our choice of mix), and the first arm's constant prompt is cached.
+
 ## What was compared
 
 The same six read-only tools over the same data, among forty unrelated tools,

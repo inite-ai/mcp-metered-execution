@@ -1,0 +1,126 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 4,
+  "eventId": "evt-021",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00047"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4427,
+   "cacheWrite": 145,
+   "output": 305,
+   "costUsd": 0.000215695,
+   "ms": 3955
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0010",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00047"
+  ],
+  "flag": false,
+  "eventId": "evt-021"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-021\",\"data\":{\"customerId\":\"C-0010\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01B7uvKwM5G5sSZTDWfrUvRM",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0010"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VdM6ZJKZixyKuYEVe1dAa6",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0010",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01B7uvKwM5G5sSZTDWfrUvRM",
+     "content": "{\"id\":\"C-0010\",\"name\":\"Pelhamist Systems\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"scale\",\"mrr\":854,\"owner\":\"Caio Mendes\",\"signupDate\":\"2023-01-23\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Procurement requires a purchase order number on each document we send. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VdM6ZJKZixyKuYEVe1dAa6",
+     "content": "{\"invoices\":[{\"id\":\"INV-00047\",\"amount\":8196,\"status\":\"overdue\",\"dueDate\":\"2026-09-22\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSmQYKEAgUGAI4AUIIdGhpbmtpbmcSDHjZJorYuwao2n1A9hoM2mlm7yllhvrbAQspIjAmzocdNTt3bGYwvu4m9Tp91g/3nGwSNmiYmOyhE7IKpRFYElHyjatsxe63Po0ERYMqtgXQNua5l4la5iMy2B9d9/omLpl/wSv0NwaX8Ol2VcBQH+bxbcODKceDsKZRtsFDpw4f+VmNvgLFzoVRwZX97PNCiFzuemq4WfLahVhSM11XkUTaTiwiG+UDqskn1B/YsRhCtfD0Q6aW4/VJeBH+5OrH8XW16VCjtyODCa0LK0FvG5A3q+fLcHacwlazO4R6ommYSBRPEngHbMsi+ZQNEn2M9yvbm2uoRNr9b4CXVQosXRxgvi8XoClCg2wTfO7WXXvc7eRtuZH8OUKnJLOYeLEELbl2X+YnqcrpEVkAr7cyM3GsymkUA0dTbgDyuCeZ1VWu+zC84yvX8EU1Ac9mxIYeFZUh2CpoUmmevX+TEp7QZuDnQ1+S19En7QZKmWL6xv2kgKdt3VhpSixn4XQUiWC81sZneUE4i2ArgktaxpvRF178MaCLZr1l9BFnXnq+QMERIyRKtvOTP8L6VUyIbjvfXH6536czBVUogfFh0sCCT5vRZiXVj5d0P5d4yIWBhlwskkcAUmOUuvAeHjjrurMY34ZewaSV2zE3zUjOvwYFY4995FNqFle0Q4OlzL+yxWjBXrZAaDrkVDg6Y8dumNss4jjpLq1rH9G3Igd95DirFsPQHfV6EenakG96LJmtpOa4Hi3708VWCuaLOrhxkHjjuztHpTOpHDnH+32hkzOn8JZ97uCXqyEPRR19rbBmiMJsrKsaln3Ipgd799GCrlx3qwD3c7ax/PFnZggKlGHy3ftuSwQ95ep0y+KPdb8YcAQ16BaLjHGvKAKDqhHpkwvnXZnjCwD7sP8dmOOFiF2D8CgC3nRFgTdiI+gnaHPLFQgUwmjncyeGfD5xfMxJ433UwD+S4qu2D8sRNetWdsEMT7qz/0dB3k8WdECT7PHSwch70WB8+ZPhfxZrGYhUPzN1ETiHKl4gGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Ny4tJacJ74csSgwpxf3UfC",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00047"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Ny4tJacJ74csSgwpxf3UfC",
+     "content": "{\"sent\":\"INV-00047\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Sent a payment reminder for overdue invoice INV-00047 for C-0010 (Pelhamist Systems, mid segment), since its payment failed."
+    }
+   ]
+  }
+ ]
+}

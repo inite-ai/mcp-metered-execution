@@ -1,0 +1,144 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-009",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00111",
+   "INV-00112"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4511,
+   "cacheWrite": 256,
+   "output": 356,
+   "costUsd": 0.00025591,
+   "ms": 4269
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0021",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00111",
+   "INV-00112"
+  ],
+  "flag": false,
+  "eventId": "evt-009"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-009\",\"data\":{\"customerId\":\"C-0021\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01T98VYDu5Rdi8o3y21NgsMP",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0021"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01F9kx3ig8csfdWwYdM4jiST",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0021",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01T98VYDu5Rdi8o3y21NgsMP",
+     "content": "{\"id\":\"C-0021\",\"name\":\"Zomiist Health\",\"segment\":\"mid\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":1570,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-02-14\",\"notes\":\"Finance contact changes at the start of each quarter. Runs a staging environment on a separate workspace that is not billed. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01F9kx3ig8csfdWwYdM4jiST",
+     "content": "{\"invoices\":[{\"id\":\"INV-00111\",\"amount\":8681,\"status\":\"overdue\",\"dueDate\":\"2026-08-04\",\"paidDate\":null},{\"id\":\"INV-00112\",\"amount\":3389,\"status\":\"overdue\",\"dueDate\":\"2026-03-07\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQShAYKEAgUGAI4AUIIdGhpbmtpbmcSDCyGR2eLv1xsqUQvgBoMwddIuja24tP1YcL1IjAWdseTgBxO8+SVpxYJWywnMEA9MQtr9ZfvfiMV4xFQIM+O5tZOXtKAEuGsWpMgflsqoQWOeimxhgCGShiQSDN4vSOhCr4wTG082RyyhL4V6uEs7O06BsXjW4Q4eT3kfePpmY2GccdyzCaMSzOiaQcMaXbgrHe2v60rrUTceeuM1gv6+wxVLO1tNxq89djQQw3QHerv/UB/4xS1b2XTMzpor+0ufahamDHPtKacPOlxzv03du3n1nwtjAEL9kzgqFZYVuY1u0OeCQEwt1LznXvW+RCtEJJoxLDhAG3XR4OpMVYHC7GCRL2DVJZnzsqLGwnBO6I1brVeGAJFdrZDRPZW2LU5hJj8k8lpd/HzQEBMf3QjYGzzIeU741PwtghAaWPWeKyN7eddHdIyzzjUfxlpC8/PpS/PuA18d05d7zO2Cv/7EOrHBlWgfcGQd0I6NAxUExTCXB87jWtNqgLbA/c5eDzigg6bgrAWi13k1BsPsIcQqhAyVu0MOXSbS0lwfAEa3iTPRYeBHgWvOYS65J0LIX1CTW6OOiWuJMeVpZN4ow+iP6EerpawArYD1VC3wlOgGuInKWL2tYSwtp56VsI0xqQC4yLtmWKcgwqgpoG0n2WlDkqTvBJuUadaITLA4HylCdA/mecoVueaiG5xmUVbsJzfndCyXvj5kqTvY80bP+vRHtDLquDWrw03Msik15kM092LKWgR5QEapfCMbvFDxuLNp4ByTeKKVeMLurMuoZG4F6Z9hdtoiMjgP8otiBsjmpmNyGzuCGwuFeGyxtY+l1aYsslVhrKxcGjVpsrFtetmm/W03PFMNHcq8L7zKGNTNIO81KStcpzu/BO8k1ZpjX9AvyUue3H5e7h/nksU1EdIBC5eQ+tjwPwTP9x0zAwU9Hxmmr4mPOjYTM+PQ9jqvLH9+QbwOVrzD0dyMeTPxsssngSEfp21nvXoeDh0YwlDJOnqGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012d3mjXiheEGLEYpvint3zW",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00111"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NuT2dHNBbtku7iQoX6L52j",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00112"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012d3mjXiheEGLEYpvint3zW",
+     "content": "{\"sent\":\"INV-00111\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01NuT2dHNBbtku7iQoX6L52j",
+     "content": "{\"sent\":\"INV-00112\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Sent payment reminders for both overdue invoices (INV-00111 and INV-00112) for mid-segment customer C-0021, since the event carried no dispute or already-paid message."
+    }
+   ]
+  }
+ ]
+}

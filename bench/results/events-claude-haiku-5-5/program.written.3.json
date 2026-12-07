@@ -1,0 +1,12 @@
+{
+ "usage": {
+  "roundTrips": 1,
+  "input": 4,
+  "cacheRead": 822,
+  "cacheWrite": 0,
+  "output": 2378,
+  "costUsd": 0.0011976200000000002,
+  "ms": 10148
+ },
+ "program": "export default async ({ tools, input }) => {\n  const event = input.event;\n\n  if (event.name !== 'payment.failed') return {};\n\n  const customerId = event.data.customerId;\n  const message = event.data.message;\n  const hasMessage = typeof message === 'string' && message.trim() !== '';\n\n  const c = await tools.call('get_customer', { id: customerId });\n  if (c.isError) {\n    return { attention: { reason: `get_customer failed for customer ${customerId}; settle this payment.failed event under the rules.` } };\n  }\n\n  // Rule 1: smb customers get nothing, whatever the message says.\n  if (c.structuredContent.segment === 'smb') return {};\n\n  // Rule 3 needs the message read: a program cannot judge it.\n  if (hasMessage) {\n    return { attention: { reason: 'The customer wrote a message on a payment.failed event. Read it and apply rule 3: if it says they dispute the charge or have already paid, send no reminder and call flag_for_person once with a one-line reason; otherwise change nothing and apply rule 2.' } };\n  }\n\n  // Rule 2: reminders for every overdue invoice.\n  const inv = await tools.call('list_invoices', { customerId, status: 'overdue' });\n  if (inv.isError) {\n    return { attention: { reason: `list_invoices failed for customer ${customerId}; settle this payment.failed event under the rules.` } };\n  }\n\n  const overdue = inv.structuredContent.invoices.filter(i => i.status === 'overdue');\n  if (overdue.length === 0) return {};\n\n  for (const i of overdue) {\n    await tools.prepare('send_reminder', { invoiceId: i.id });\n  }\n\n  return { prepared: overdue.map(i => i.id) };\n};\n"
+}

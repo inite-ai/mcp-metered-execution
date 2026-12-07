@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 0,
+  "eventId": "evt-035",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2911,
+   "cacheWrite": 0,
+   "output": 224,
+   "costUsd": 0.00014171,
+   "ms": 2102
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0003",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-035"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-035\",\"data\":{\"customerId\":\"C-0003\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01YbVZarE2jYoc8t89g2jsmd",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0003"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019AJkqCKudhPskEDCxMhNP1",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0003",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YbVZarE2jYoc8t89g2jsmd",
+     "content": "{\"id\":\"C-0003\",\"name\":\"Delist Health\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":316,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-02-05\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019AJkqCKudhPskEDCxMhNP1",
+     "content": "{\"invoices\":[{\"id\":\"INV-00012\",\"amount\":656,\"status\":\"overdue\",\"dueDate\":\"2026-05-17\",\"paidDate\":null},{\"id\":\"INV-00015\",\"amount\":14988,\"status\":\"overdue\",\"dueDate\":\"2026-08-23\",\"paidDate\":null},{\"id\":\"INV-00017\",\"amount\":1616,\"status\":\"overdue\",\"dueDate\":\"2026-04-10\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS4gUKEAgUGAI4AUIIdGhpbmtpbmcSDPpXt0N+q7VUp1nNGRoMOAroQdIWOo0wvBiRIjCpOAuM4GCoJ8V8kpwz6DgLPpH5od0ff02xgxP/KGa+PVDk2P25BfX8ztFKFAbtnx0q/wQkhVOx/GmpY1WK+DSbbQJ8cWJk9wkrY7MLingc20J5zaj4cc+zVJ/hQRXoU2KHJCHZtFTQ+0gvLm+nOlsm/RC0T+4nNXK3otcx2EuK5bHZh8WdTuFh+bHVFGZK+HFgGn6eANcmSE4EgLhORyppZJo8YDb0YcPIjirgZzmYOwNHttUG9FoX1WOX8FPZmgNhnnVUDP3xYsiwGvAt9A3Aqc2DFEKb/zDYO7iSRI2EJ7z5Lqxo5f86UC5/6nn/TJcrfQ2KMbgrn446H05lXFnjn7IxgALIwb+CfGjI9aOiBAd7Pfp6zafViebzOnG5ha1lvAz3FGR8t6tiaAigYZJOiQwvtupS4gwhBbmAcW84271t56OVi2l5+asV7iinES/bNi5ZoHtRJ1hRKk8tLLy4qEfpSaoyJF4YZ4OyrMmlkevoXU4OQ6oLnqPJLl9SeX4Byvp6i3tKC4b8fws1yv5GWI3IcO/bUcdWzEXb5yTP1fOqYJsfb+/EBrgBOsS15Cf7NItlto6nakzzJPghBMktL9+lk7EsHbJmXlUPpGP5wfh7NCFwkQyIMLEiTe9Up06TTdD1TnKUbTQ1f5Qr9bqtJjf0fenVLHtiHqWrw+c3LV0gZ23AzS6+sBlqpTX2henaAiU7tG67xi3qHnbkzRWh5mHEfF+/WXwm/zmvrU9ww5QcQRrCEiETw+Q48D/SBIyYyZrTXG2o6vSYAu6QsjeMmFmUgswNV+zm+urRn3fijlSFkXVDiP7I4oK5JSzcDHul9c4yhbm4Qd+PpGtNw38F4k3i1I1TF1oGruVHMrSTHY2Q7ATAdXdsLRdpBb9pZdv4vWLirE7NHqXsBqsQy/7TKr4YAQ=="
+    },
+    {
+     "type": "text",
+     "text": "Customer C-0003 is segment smb, so under the rules I took no action on the failed payment (evt-035). No reminders were sent and nothing was flagged."
+    }
+   ]
+  }
+ ]
+}

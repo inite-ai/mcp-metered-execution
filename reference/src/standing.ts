@@ -18,6 +18,9 @@
  *   keeps a sentence in it from becoming an action.
  * - Run once. Events are delivered at least once; the same `eventId` again runs nothing and
  *   answers what the first did.
+ * - Ask for attention. A program that cannot settle an event returns `attention`, and the answer
+ *   to the wake-up carries it. Most events then cost no model at all, and the ones that do reach
+ *   one arrive with what the program already looked up.
  * - Spend within the window. A flood of events stops at the window's limit of runs and of cost,
  *   and each run's own cost limit is cut to what the window has left.
  *
@@ -74,6 +77,12 @@ export interface Woken {
   executionId: string
   /** True when this event had already started a run: nothing ran for this request. */
   replayed: boolean
+  /**
+   * Set when the program finished and returned an object with an `attention` member: the program
+   * could not settle this event by itself, and says so. Whoever called `wake` decides what to wake
+   * for it (a model, a person). The program writes it, so it is no more trusted than the event.
+   */
+  attention?: unknown
   execution: ExecutionResult
 }
 
@@ -237,7 +246,8 @@ export class StandingGrants {
       .then(
         (execution): Woken => {
           if (window.cost) run.cost = micros(execution.receipt.usage.cost?.amount ?? '0')
-          return { standingId: standing.standingId, hash: standing.hash, eventId, executionId, replayed: false, execution }
+          const out = execution.status === 'completed' && execution.output !== null && typeof execution.output === 'object' ? (execution.output as { attention?: unknown }).attention : undefined
+          return { standingId: standing.standingId, hash: standing.hash, eventId, executionId, replayed: false, ...(out !== undefined && out !== null ? { attention: out } : {}), execution }
         },
         (e: unknown) => {
           // Refused before it ran: the event started nothing and may be delivered again.

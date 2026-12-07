@@ -1,0 +1,126 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 4,
+  "eventId": "evt-003",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00136"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4419,
+   "cacheWrite": 124,
+   "output": 283,
+   "costUsd": 0.00020199,
+   "ms": 3198
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0027",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00136"
+  ],
+  "flag": false,
+  "eventId": "evt-003"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-003\",\"data\":{\"customerId\":\"C-0027\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01KN64tNKyjEKH6njqpwXSw8",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0027"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011MxoNZP3m7G7ixbtnGLtQf",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0027",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KN64tNKyjEKH6njqpwXSw8",
+     "content": "{\"id\":\"C-0027\",\"name\":\"Quinodel Logistics\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"growth\",\"mrr\":3957,\"owner\":\"Elin Strand\",\"signupDate\":\"2026-04-29\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011MxoNZP3m7G7ixbtnGLtQf",
+     "content": "{\"invoices\":[{\"id\":\"INV-00136\",\"amount\":5884,\"status\":\"overdue\",\"dueDate\":\"2026-09-06\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS3gUKEAgUGAI4AUIIdGhpbmtpbmcSDLsk99kNSm7y4zsPIhoMQvlVTrrMb1O8BUNfIjBEcnYQu1+wbG5nALe/bWBX8CCi/XqdIVd0uGI+AEKxxqpt6rfW7lY6nFRi/7Ned6sq+wSyOy1GxivqHl8XFpPJ6p87tTlrA1lRKsDWMnZhKwHY5PJExbMNkB+l4S3mfKe+q1M+kKVvWmFz0cBrphOnD5lNY9sKD9c/NZD8ojx2g5bwLj1+MB4BWg3Pdq6N7d5nxXIGwWSK5qHdk26cwDWVHlVeSuGqePiqa2HJi+bbw3W8FzVT/UnbJxP4fsgGGQWv65DbC2k8c0UyEQZp3M29pogC4z2sGuwlEVJK1Ga1smh4yF2Z9mo5PWf65PleSPyCvM5Gk9NZuvGhmvo4I7i0PM6hIAqi4gl9/5tqVpYi7ivXvLSTyCgpS2Z3BcsLAWdnLJV/dtj2PrGCAC3vOQ6g6+Ta+aznJv9jGChbVoburrTv8m5XrLvuwkkFMgeduHIEfqT1nh0+Ql/GkeDvw+c76RK4R0Yf8yXceV/3v5RRpjPxjsRUZgUyFRAYb/nKVMBE8fUFVIRDgHK/T+XqLMTmHif8SR75AHWfo4FyZJWxiqh3N+kBJykcTrjaigqEidGw/CPKdNdnwVDY+IPsPjAU9OzRXbh+dRcbS9C25RTGL7j3ydmwaY/VYiL6+SPA1o3kniEgJt/62oVGuqpUNUvklFJWl4nYgpEBi/MT/oWK95z5ltolg/reO5jLDNb8xxNOmt+XZbl0cFJaO/COyUSnPmXDCjhwCMeiQzyPB4YfNZ/196ArEFKqzZPjOWnuthEMbNRWsIzjWVRt+MhT/rZg+RYQHaoddYfctm/I8CcdAwME7IUAaifbQu4dKuHDjY0yj6Py4CZn/eL4fthcNOeUIP7ji87/QAmodVwK/n7JPM2D/OoOlWfgwpi4FXEpcnCqAZspUIrMdQw3VSc7NhgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012CDxaqjZrTVfTZ12jK11V9",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00136"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_012CDxaqjZrTVfTZ12jK11V9",
+     "content": "{\"sent\":\"INV-00136\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent one payment reminder for overdue invoice INV-00136 to Quinodel Logistics (C-0027, mid segment) after its payment failed."
+    }
+   ]
+  }
+ ]
+}

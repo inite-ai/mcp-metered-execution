@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 4,
+  "eventId": "evt-011",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2871,
+   "cacheWrite": 0,
+   "output": 203,
+   "costUsd": 0.00013081,
+   "ms": 2055
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0022",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-011"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-011\",\"data\":{\"customerId\":\"C-0022\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01AquTVKPvWy5PCS5kMFpVr5",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0022"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YJihsybDXrFztVnVYhnSEd",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0022",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01AquTVKPvWy5PCS5kMFpVr5",
+     "content": "{\"id\":\"C-0022\",\"name\":\"Quibri Foods\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":59,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-07-08\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Renewal was discussed at the last review; the champion moved teams since. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YJihsybDXrFztVnVYhnSEd",
+     "content": "{\"invoices\":[{\"id\":\"INV-00117\",\"amount\":6902,\"status\":\"overdue\",\"dueDate\":\"2026-05-16\",\"paidDate\":null},{\"id\":\"INV-00119\",\"amount\":4212,\"status\":\"overdue\",\"dueDate\":\"2026-07-04\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSoAUKEAgUGAI4AUIIdGhpbmtpbmcSDOb9N4TPBvo0Z2/oKRoMyF0/FNQnP4FL5gtTIjBprhqYUrk3M8NciY8txTmsEaVScv+KhRKYECBjwnJNrJseS3wGC4pcJPhiQ8ZB9AcqvQQCnh/y6ZeWbnOh8QI2A3WTZTmLPtT647dVjbfooYBoUhnd0up02wNT2RbFpM94mJXdbUxIq2kw88MXhu/+V0SiOTJiZghLdokghpHBrIrYWq5HQYRYLNIwidwFZU8FRUsf2rGb4VXfj8DaPFrcMJE/gzbZ+eQNkbBIisVWILVkCvgB/vKGyMHTAYeVNyWkewcqrhAG8U3/+i+QH5sZOXUSlBdd85w1h+Mdi4AeNXH9MKOx3XvZgf67iiaN6+cjbIE7Cq4BYkFX6lh2MHLEHDiHOyRDNlMfrOOs3uaMS2cQq/50oPxWKEBeJEhBo8JnjMP0ha1E8aCBg1erdjQvnSPr70EpGds3KC7pU7k40KDsYH7pYeNabl+gQEtfO5USmjKsOFuRkY2Vt4aVE+fKDz/Oj4RgZDZZeRitJap2OZr9kaP3CP0inqjpV7YVBrMXhUs6WwqvJpeiPXuYfh1ucPeqguVzLzva4F8Mldp7m7QQYU8wyo3af+2uycBkOjraczHANMPkYqoyu671oe+O9wu/kyWCt2+BZ1bXAKkEcJixipNbvoluMPdZhil3XzrIPCqbEqelOsSK+Gm6v/cVRMP1xr7etUoKwQdSkFeIc9M1gVvKFuLeeMEN9uEaWfR1pMOsUHajv9D38hB/sUk4jTXByGwTuHP8jpeBV+Zw/I3wdX8cUagghAmQSN2mlyU4Ya0Fb1aI3xyyHxIFCQiSGBTCkRcmfy5uN3JS8WBY66EorewTctoS2xdQpN4Rd3gYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "The customer is segment smb, so under rule 1 I took no action on evt-011. I did not send reminders for its two overdue invoices and did not flag the event."
+    }
+   ]
+  }
+ ]
+}

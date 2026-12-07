@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 0,
+  "eventId": "evt-001",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2823,
+   "cacheWrite": 0,
+   "output": 191,
+   "costUsd": 0.00012433,
+   "ms": 2225
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0001",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-001"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-001\",\"data\":{\"customerId\":\"C-0001\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0125LbMQZfC1oGVhJCwoMP1o",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0001"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016tKLya3qvgzCnKTkM5EnDn",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0001",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0125LbMQZfC1oGVhJCwoMP1o",
+     "content": "{\"id\":\"C-0001\",\"name\":\"Pelne Logistics\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":775,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-02-11\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Uses the export feature weekly for a report that goes to their board. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016tKLya3qvgzCnKTkM5EnDn",
+     "content": "{\"invoices\":[{\"id\":\"INV-00002\",\"amount\":500,\"status\":\"overdue\",\"dueDate\":\"2026-04-17\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSrwUKEAgUGAI4AUIIdGhpbmtpbmcSDNkhJjuXbQUs7O2K9xoMUlVJNZOZCkD211YBIjALOJj4ifeIstFwmUWntt6CBJPm40dmRWPeVPI6hdJ6FlbY519Sbs1IKM7G3SWz01sqzARMdp1nvfngQJNnxCO+3f+fRRK3xtF3Tp2xoWEwsBN/O5Wd1N/wAtUbrruqbbisPzugd0lcMdT/HXX2bfgJ3YkK1wPtZlh2rl2gwWOjNEq7OgukS9JWPNxr+76G3ic+6Lz6PXcKy/S6UGR5FJSlPFC33WDoL22ZkSOAG6Cqr4Ncmt8nfhJPfuOCb89uJT6YDwnFl44PTCXSkiRqtsMzr99UTBlTOKC6XhK/xbDDkws3qokM8FfXKSZ+SlfqwrRISdi0C5B6hFRy+2Oz8QLbdgU0N/QiOmjKN9kLsERP20n//m9qE46Uv005Ip91jFsrPam4CcN3LLKP/XVCGm7nSjDBp2w2lruVAirGM7vo914mz3py0sY/SXfwtdPPO8spz4ctzW6QzAnPe/Z0XyOJ//MyocXt6D9sjKyK6Iv8v2/7y4xVEqfGcUbBl9v9DnKE7XtFOxs0NPB5Y620OTT9RIJcHbnTyAZYSIMP+KTKhimwWGgU13nGUXT1JIuriKay5QK+/6xb2BZOjGM5R5gDVMxg3a3sKuB+iqXYVZwuO5PfRZG3bGfAKKycbbUnxQr/6VYwDCtr5qdu8bWhrW2yqzqNHphRzxDlJjtBrrpcyOIe5DyUr+otTDmVoAeBM7rWkiDVA+RE/DcEKKQOmUFvxJ//HCv/lSLylXDFYWT2Nikzcv6IirxHaw++Gvm9/8MLsd6UIi7JJknxV6N7HqPnXZjFv0+Y+1Q4AKAC26/eQw9sxqRPqrZfDnJx/CfPaUSQ2QyCE3N1g1ZqxfBqEz8YAQ=="
+    },
+    {
+     "type": "text",
+     "text": "Customer C-0001 is segment smb, so I sent no reminder and took no other action on event evt-001."
+    }
+   ]
+  }
+ ]
+}

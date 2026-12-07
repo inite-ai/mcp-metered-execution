@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 0,
+  "eventId": "evt-018",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2956,
+   "cacheWrite": 0,
+   "output": 221,
+   "costUsd": 0.00014066,
+   "ms": 2553
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0002",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-018"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-018\",\"data\":{\"customerId\":\"C-0002\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_016r1weUD1rEg6PquyN6LVWp",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0002"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VXCUumdf1sPEdGvdNvy28E",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0002",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016r1weUD1rEg6PquyN6LVWp",
+     "content": "{\"id\":\"C-0002\",\"name\":\"Ropel Labs\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":604,\"owner\":\"Leila Haddad\",\"signupDate\":\"2022-10-05\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Asked twice about data residency and was sent the standard answer. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VXCUumdf1sPEdGvdNvy28E",
+     "content": "{\"invoices\":[{\"id\":\"INV-00004\",\"amount\":11006,\"status\":\"overdue\",\"dueDate\":\"2026-03-10\",\"paidDate\":null},{\"id\":\"INV-00007\",\"amount\":10064,\"status\":\"overdue\",\"dueDate\":\"2026-02-28\",\"paidDate\":null},{\"id\":\"INV-00008\",\"amount\":1942,\"status\":\"overdue\",\"dueDate\":\"2026-06-03\",\"paidDate\":null},{\"id\":\"INV-00009\",\"amount\":7213,\"status\":\"overdue\",\"dueDate\":\"2026-03-05\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSywUKEAgUGAI4AUIIdGhpbmtpbmcSDIDOp/O15FGCYvDuCBoMT9VBokSwV+ORHjkTIjA4DfPMTqu0E5QLPKeJOqP+FvYAb9h7ptdQuI59I+NGcdsiIWxsq5bei2ykH9u9j4kq6AS18i1tmQmB1YqkMgr7oAcR1TtCZC86yFxEWiiWoG0gvs7yI8MlTm/ao7kuHoFRALGc53JLKpGhgETG+/ssMXBkqft+ttMlBrbcOhyKx8DUXFd2h7eJ0G0X0wjW5KTMhgDrmqYQSDgrDmMHrRultrBu32V5yCsO+dw+io7h7DbZCS982Jx1tLwjbHa/eN91yY3YLs2Tc2QBXTNSC37aHXVDBL2Ub393Ll2XJMywyXKNBDiBFoQW1+sUDfezNiwqVrftcWxWCw7pHm06uxsp/Lx3TC4oqpFjTfPb9YAJu+FxG4xEI0umJfFIqNbW/0QUQbIC+yn+cxcyjGmE7tGkM8pGAElu5gshG2NDe+Cd9FylU9Fx/srKNW6jY4c3fir5RQ0EZzDs7UvknEBLnrb7Eds5WPNDVwFUZ51yGHmN1L1iD4PL0nDgDszmuY7H/yWYjfIavCdj5w6M90pA8BI3NASZ4dq541KsN56eO2bLgeQos5GkRJ6Pv/pkVSwoICt7JGwsenGBmVvEZd4DGdov+TIzfoRbftNVC6bAJlXYmTmzg1ZUoon1DhJmyRRo6XQgmBY+4b7wWm0onrTTOBnWukcDPwgxXiiktlAwPrLR0DnI/FfjFGY/eAYLMYPE9hII3/h/UVI8bokZLIjjlaYMSz5dQaoACQkRJmdpomgbK9TLj7QxgTlmilYdnOfs/tqqWMvN4zt7ycYDF2OjCeK5/elfUC1ZpuMSM+9ktzGRViyWHBJ4WGRoanKghLbrwGteruk2rODnCkTHwWjMkjMTNz/Pjy5Wt2g9c4BszscUNwRiztyUtI1uHrGrGAE="
+    },
+    {
+     "type": "text",
+     "text": "I did nothing for event evt-018: customer C-0002 (Ropel Labs) is on the smb segment, so the payment-failure rules say no reminders go out."
+    }
+   ]
+  }
+ ]
+}

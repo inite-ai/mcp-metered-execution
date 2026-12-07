@@ -67,5 +67,5 @@ export function executorFor(world: World, unconnected: ToolDef[] = [], latencyMs
   }
   const run = (program: string, input?: unknown): Promise<ExecutionResult> =>
     executor.run({ executionId: crypto.randomUUID(), runtime: 'javascript', program, input, grant, budget: BUDGET }, { caller: 'bench' })
-  return { ...tools, run, commit, sent }
+  return { ...tools, run, commit, sent, executor }
 }

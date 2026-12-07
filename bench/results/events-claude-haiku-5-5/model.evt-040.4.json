@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 4,
+  "eventId": "evt-040",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2825,
+   "cacheWrite": 0,
+   "output": 217,
+   "costUsd": 0.00013735,
+   "ms": 2431
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0014",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-040"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-040\",\"data\":{\"customerId\":\"C-0014\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_017vYe8UGXWnSfrWvioG16yU",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0014"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HJxEapRiMPpMgKUMVmho3g",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0014",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017vYe8UGXWnSfrWvioG16yU",
+     "content": "{\"id\":\"C-0014\",\"name\":\"Luar Studio\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"growth\",\"mrr\":138,\"owner\":\"Leila Haddad\",\"signupDate\":\"2024-03-27\",\"notes\":\"Procurement requires a purchase order number on each document we send. Renewal was discussed at the last review; the champion moved teams since. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HJxEapRiMPpMgKUMVmho3g",
+     "content": "{\"invoices\":[{\"id\":\"INV-00073\",\"amount\":10236,\"status\":\"overdue\",\"dueDate\":\"2026-07-14\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSsgUKEAgUGAI4AUIIdGhpbmtpbmcSDPpV6v/9+lribu0xRBoM/DZpGWYmU/ELrU5bIjBZ6W4iz8KgTfsKjj/NxMjqn5rYMehGiHu/z9OHtB135a580xRYxXYQWpKZMTGkLnAqzwRcN9QxI/nevaODXyCBU0Nx59YIzq59Y/uu2b94eUDQaMomo3CAxMYAOtA4UQRwxkTw6lW7OZ6zpbj+kdnm6ei5UznOarxj8MbkcpbtDTNqP1QStqEEGbiy439BzJw9vTbIL3zjZP1Qt0K3ayNHQml4d5KtOg1Zv6U6Wla3RTbD4CiwxEHZmgSeTNUuMLIStsMQn9851o8rfuAiyxfRUKnydjUHxgr/c9wUbJR5C/P1BgM+iQATMlTyfiAkTckS1XvIrlQ3kWHQFeiH6tlgAzLEv/UJjXmORwJVZO22DrOybgo1VnEhcyS/d8rcQ4wNS3NcYCfoy2+0DvvuX4h9a+A3fbh8SYJMF3gVKPaN+XfXjg857VIoLUpskUvMP9RP9c2hz2r434PnjhLtnp1NTjfC7oCIEb63OLNAsjSdQMl1KYoiCo/RGtlHBPjxpyXAC1wn7R+Vx9wQBQGA3DLHqIeMw15Cr0qlua8N9tFm9p44Fo1LFGKD8ahnJ2BRVXUWo+7KbvEBnQd5s475mw3DO4VIa8iQ78VH9o0gZlNw+DllnQTaGPUfN+bT+oCYBnsJ5bbd4n9T9U26pXrxdT3QvYePBBlN2F2yeaOSYBrRrkY3FjVgXHUmsztOh/ByZI7hIiBe5iuoPaq+O5DzcipkJDbqbTHcp/gctyGEe94KW+WEqxOMEMkbRIRPAquzYkQijOLvAspfCNxw9xpPjUzPmDKS5q5YhGFiAAUCrMPxw9LBOLARGpbUMo9Wec5gIt37Rq/mderML7o/FrCUc3hEVkwYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "I did nothing for event evt-040. Customer C-0014 (Luar Studio) is on the smb segment, so the payment-failure rule calls for no action, and no reminder was sent."
+    }
+   ]
+  }
+ ]
+}

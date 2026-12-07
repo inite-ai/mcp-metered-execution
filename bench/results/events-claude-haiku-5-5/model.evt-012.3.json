@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 3,
+  "eventId": "evt-012",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2824,
+   "cacheWrite": 0,
+   "output": 210,
+   "costUsd": 0.00013384,
+   "ms": 2712
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0005",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-012"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-012\",\"data\":{\"customerId\":\"C-0005\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01WRz64v2xU73EjT9WdeySri",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0005"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01CwT8ZTkGcxgJRH3zo6zrRd",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0005",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WRz64v2xU73EjT9WdeySri",
+     "content": "{\"id\":\"C-0005\",\"name\":\"Zoar Group\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":311,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2025-07-01\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Asked twice about data residency and was sent the standard answer. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CwT8ZTkGcxgJRH3zo6zrRd",
+     "content": "{\"invoices\":[{\"id\":\"INV-00023\",\"amount\":1979,\"status\":\"overdue\",\"dueDate\":\"2026-07-09\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSwgUKEAgUGAI4AUIIdGhpbmtpbmcSDBPFy5nhd4zPdYu8khoM4mjl8ITym5IBvmH/IjAnDnRXKnYlNKU8dsbGLcTp25YTlNLA95LSiE9dP4bcKmWaisK5ANOlhQVMzyClNjAq3wSCpGgbkLyv6zHaWzaOFH27nWR+FwgSuXlB7AbMiitNUhb7gKSV5v89Y4dZNY5hJ+vZq6q75NOrO3zQN+wTZ+8wMjbHsTq+Tr2T3KJs0bNKqXGKbG5kaXoVPfKFWqq6pYqyQdePRcKwgWKCSfVPINkEiGevbWDrmDLWIWByX6/xzjUSVdCCPgvzSg0grLXGSjysbQeQkFOJT32/pWR8uWpJkAN0yk98yNU8J6cBTL4tUDMhTZ7E3NWBrmdBbsfnbPTjSu/AnU7/uZ7R+pdGpkTERImUBerJZI3c8gt9lnuGQr1WIQjPj1uKfepu8E9T4eY1piAv4/C9C4NAcKvPsh1NpBbbun7KFJqoTAtKWQldXQJjkQhhmgBkJNvJNRgzxMn5b8jCryhrIbGSYTS5l7i933fNH2uqJGowvnx8B2seNdmQ6bdLoko1ezCO2rq/5QMXvPpEeOGHf4NorbhSbp+/HVX1fHTnHKdzED2eft14ymJXtIHg+20ft0GMN38IJNcqkb4kYzBTuzK3JPVAGKWBAZj0Yd8aLqdYGKjWZwWsKDA9IvCw1UcCn5wizShFub9Qzux+VxCgnTnXdHECxPnbfHYr9+BU6Nuv8e69rKeCGgjKPyaaEebkAP9gZFlYS2UN+kofdH2sjPZvbba7j0GM1GzLU7vYmYxQUEyhmN3BRoW+Cb1YFhwbRbWeCkzcyVNchxRvYKFFzQSiNMDICyJ5zLiejR8BU1yeIJkDgYc1BPX71OuDS9Jle6iKf1CWdX9jeDLxOrW5LCjo+6LNHv65ym2x1o5wASop6K36ySVfGAE="
+    },
+    {
+     "type": "text",
+     "text": "Zoar Group (C-0005) is on the smb segment, so per the rules I took no action on event evt-012 and sent no reminder."
+    }
+   ]
+  }
+ ]
+}

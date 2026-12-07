@@ -1,0 +1,162 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 0,
+  "eventId": "evt-027",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00020",
+   "INV-00021",
+   "INV-00022"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4135,
+   "cacheWrite": 797,
+   "output": 390,
+   "costUsd": 0.000336775,
+   "ms": 3594
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0004",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00020",
+   "INV-00021",
+   "INV-00022"
+  ],
+  "flag": false,
+  "eventId": "evt-027"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-027\",\"data\":{\"customerId\":\"C-0004\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01WDLQtoefzkS39stopk88p6",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0004"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HnhBgrzh2zyMUxpVnZLmpZ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0004",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WDLQtoefzkS39stopk88p6",
+     "content": "{\"id\":\"C-0004\",\"name\":\"Hamquiar Group\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":1800,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-01-14\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01HnhBgrzh2zyMUxpVnZLmpZ",
+     "content": "{\"invoices\":[{\"id\":\"INV-00020\",\"amount\":4766,\"status\":\"overdue\",\"dueDate\":\"2026-01-16\",\"paidDate\":null},{\"id\":\"INV-00021\",\"amount\":2543,\"status\":\"overdue\",\"dueDate\":\"2026-01-29\",\"paidDate\":null},{\"id\":\"INV-00022\",\"amount\":3300,\"status\":\"overdue\",\"dueDate\":\"2026-07-07\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSzgUKEAgUGAI4AUIIdGhpbmtpbmcSDKOaMePwiKoBx8VeOxoMbEL/6j5a1WeBAKHJIjDPfPHNUGMebKBoDAuozajfvXDO9Op1OELcfpgoy6APmpGUu9HzXsNFYSnuHQAXhQcq6wTevq9+GDmu6QTwxSIi+9UgHjtHjXh6sTy5oGT7nqfkhjfVKcik7/LDk4en7nSMMM2dsDs360VxQ4weAHWFR2q5jy/sZlKSiOONeJULcXX53LGpVb4u5ha+1EbxK5uJC6kwmi5eR23RmtyLI3ZGgJv3RM9fvmLZXZa0dzyfcv73v+ZIYJ6j9gFLutHcyxprBcLkHs658pGzMUZFJKN6YQ1JQGE3VCyjp8ZNiz5Ydugu3MHBBLY3tMWJTEPhOOu3DweIkV+Mb4KA8Mrn9RRHFC4ti+GLEwHLpDyWJ23KjWun8ZF1tAzjwy9PLTeYBvguyNm60yqTQKv/zEqSDM2/ynCFGeJZ5gglbm3XUJ+j0mgvUEBLVlnnZSAdSpqws8ON1nmHhC5ps78WRgyPswzeKFM112RluOd2ztvauop876QcDu5p5EdYLEv4GtFH3w0uyEeAtLm70mAIHjQzTwjkjTdT+sO3dXSN5FM+ChUmEcoQ4W6gxGY1XPZ30bEaBO4O+sjQQVWJtKx1sco91BkvLfVSffCAdZY5De/PMqnij17dlOOKZMx6ZPZLI8cSNLbbUPbbUJUQ5yNYHjgXDSUiIgNt/AhUBrlhOi+G1RmcSs9scSQ1gNL5PMBb3sgiGAAlTrBW4Tn6jFtXoOxoNzc//RU2AHOUop4iLgOwL9juuTR3Br7RNTW/SLigDsxy54ycD+qQ+bLYfYy2iDB5876EmNmcf38Cb/YZnPknqs+ZVxMV0hAHlP9pFSQISbvdZ+S3gxtjAYHtykXlrmZ1MWPOVSq7NXc5IgFhV9jzwfCI/2Q2TCihghyXxx9cqjbNGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017r1BYPzDx2LNZ1tDqbPsqj",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00020"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KAw1amqE2e12yJAj5DiuP3",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00021"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01TDJXPAX8Tr3U58uEN1yonm",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00022"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017r1BYPzDx2LNZ1tDqbPsqj",
+     "content": "{\"sent\":\"INV-00020\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01KAw1amqE2e12yJAj5DiuP3",
+     "content": "{\"sent\":\"INV-00021\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01TDJXPAX8Tr3U58uEN1yonm",
+     "content": "{\"sent\":\"INV-00022\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "I sent payment reminders for C-0004 (Hamquiar Group, segment mid) on its three overdue invoices: INV-00020, INV-00021 and INV-00022."
+    }
+   ]
+  }
+ ]
+}

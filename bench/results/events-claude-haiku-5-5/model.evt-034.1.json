@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-034",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2869,
+   "cacheWrite": 0,
+   "output": 200,
+   "costUsd": 0.00012929,
+   "ms": 2222
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0019",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-034"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-034\",\"data\":{\"customerId\":\"C-0019\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01F2X8kL4y3ma96QN2tdm51A",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0019"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Vq6AyxWyJ1xVYeuxbXvmVc",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0019",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01F2X8kL4y3ma96QN2tdm51A",
+     "content": "{\"id\":\"C-0019\",\"name\":\"Miham Systems\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":314,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-12-20\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Runs a staging environment on a separate workspace that is not billed. Renewal was discussed at the last review; the champion moved teams since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Vq6AyxWyJ1xVYeuxbXvmVc",
+     "content": "{\"invoices\":[{\"id\":\"INV-00099\",\"amount\":3944,\"status\":\"overdue\",\"dueDate\":\"2026-10-06\",\"paidDate\":null},{\"id\":\"INV-00100\",\"amount\":7322,\"status\":\"overdue\",\"dueDate\":\"2026-03-23\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSoAUKEAgUGAI4AUIIdGhpbmtpbmcSDLIeUT5vfOoa/EzfQhoMV8sehz58WVNep6q4IjCPEEJoBN7ikSJPW9YRg1vw5VAKjgAHeQh5nsBwmVrykOsca/QIJ3JU45HgMF32hbAqvQRESjf8bhX9EYnVYyHZTpFJcsjJ4pLdQ0JciwaY7GR+uHc85n3pLfK0O0zVwzyLPVNd0CugY4iRq1W+F52LRVjlb0LBzwRpjAMVgZ88F5EiMBU1V/FSczNUjau0fst+fGst9V/EbB46ngFVJ46eSIT2Av42o2cehvPZMHCAky92qJX7hFLBrEjfdTFd9W7ngp50sMjHGlxLJAUxmkgELJ9VKHbmRKTTNsq6X3vq1tmwRNf8PgIQc3ikQG/ch+SiURImaIJ7fmW5zVsPp+cis+UyoRUV+ovA8MMVKNiZn78YpsmcJKu5oDi238eo24t65gfyUml3aUK22n7NbHEkqtSHnsb/o8JmeW4y4RnB9mkESUtXit5IXC80YevCgmnUCp0mJaL/e+NMcvHVyirl1FQ4xnYWvCd2TYA0Yj6w7EJ65goNh3GjaYH1/6fTVgaJ5oAi3k+lWfzal5VeGVO/gu77xPzEBBPfWxO0CBtSdaLilL8i3y8vYgSl4AAgdrG1zQnAmwHZvaMcngvacghQLB7926gMXJimHlU/MI6AjvyQYJWb8r6c9Z28kKjRJKbmOeH0DbRp1wkeOJ+JpUmRVpykvm3SuGUsBpoALT+2w2kJOYOPmGQl57yYJnMZgYyW52NIiyexzlch6atlEzTvB+E75wj+ccIh5ATDNFqEh4ahRZQB0vGiZOb+uhTv/VouZDZ5odJ7AZPfmy0VtZXsjhFZJ+mNy0/CuIJkHGQAe8g1oEU5KHM63zxCfblxkroYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "The customer is segment smb, so under rule 1 I took no action on evt-034 and sent no reminders. I did not check the overdue invoices further."
+    }
+   ]
+  }
+ ]
+}

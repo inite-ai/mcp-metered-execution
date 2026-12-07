@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-012",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2824,
+   "cacheWrite": 0,
+   "output": 241,
+   "costUsd": 0.00014934,
+   "ms": 2341
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0005",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-012"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-012\",\"data\":{\"customerId\":\"C-0005\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_017bsUzB7BSabNA11Xq4Xz4i",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0005"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Sr3jdQQCye527S78wt6NzR",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0005",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_017bsUzB7BSabNA11Xq4Xz4i",
+     "content": "{\"id\":\"C-0005\",\"name\":\"Zoar Group\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":311,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2025-07-01\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Asked twice about data residency and was sent the standard answer. Had an incident last spring and has been cautious about upgrades since.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Sr3jdQQCye527S78wt6NzR",
+     "content": "{\"invoices\":[{\"id\":\"INV-00023\",\"amount\":1979,\"status\":\"overdue\",\"dueDate\":\"2026-07-09\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS4gUKEAgUGAI4AUIIdGhpbmtpbmcSDMXNC3a2CrEYqqZfvxoMkkHTl2n1/y/LhlaFIjBQeuKfpFbMnfwRas/Xk2QDLbSH7t0Ia2h2qNmiofOsucfChlSuL4P/kBAst3FWiOwq/wQUkMGwJ63MQFsy4xWSD/063cfOSAuwZpgSTjMdVvOKR8zn9ea+tfoK6L+LuAIW7IslCB4JxeBoyY469Dr7m8lsjrgastj566vx/k7AGL7wBNws43id3Wb08+u4evTC5q/6UzGb3XDpVYqdjwOsLbe9s1BEuBEVfyQT7I1sJ2QuGj71tYQtfhTBKz6J6aK9iWlbf+sy/3dEW3WadPv/S6L74PfLpFqQPmHHFQvZ0SclTOEHWx/bUQqP0eEujUn68XvGHnXV+3sdEaq8aqMSdnn0XDOtAkk1AiPt9S1E7Z/4Jb9izF3j16mDNDOH5yMOrSpscbio/Tgk/IDINc47ZOEkFVajUpar9XT9+xApJeUelSQ4cAw++T6UZHB3pt316OVnWV3kHfjcC64hW1RpMJNRbbaO23Ww428erjyerXgTCas7IMVNjpTNIq7uizeYfUJm17JC/wFzY5rSh3nM8dJp9E0PmvW+R+v7SGVUkV/636fYvVHGHF6qB4SB/KaVye1jQKOZzfqrHmB7RqOF1uq15NBOkhAiDT0NpVkvugs1oLWx0UfxzFwuHdWqJSQVVt+ZOnxLeUKviXwzoc5DSp1ltTb1Vaa2H8zuMVDPj2/5yT/96rq7RFEM5TOYtBOigY8p5DvghoQbbW1eI+mRfx5BcvfTgE8VeK/xYa4XCiIiI7c3vOD4EF9dt7YeiRSwHbsdQXg2I++6Zanb8N2VrAZcfjUBjTcPRbTrhwnp8YK7gSeFuLimN4yt+8rasbFJfNEyeXGib/ZmQZlW1eGgWXy1mIvh6XP1/+pmXl7NJYzjGKMc1c+NZa0rq5W+zhijEkrYpLdT9fop6YsgZGzxaLMYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "I did nothing for event evt-012. Zoar Group (C-0005) is an smb customer, so the payment-failure rule says to take no action, and no reminder was sent for its overdue invoice INV-00023."
+    }
+   ]
+  }
+ ]
+}

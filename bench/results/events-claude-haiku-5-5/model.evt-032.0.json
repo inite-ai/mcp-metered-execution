@@ -1,0 +1,154 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 0,
+  "eventId": "evt-032",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00104",
+   "INV-00105"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 4,
+   "input": 10,
+   "cacheRead": 5498,
+   "cacheWrite": 607,
+   "output": 329,
+   "costUsd": 0.000296355,
+   "ms": 3877
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0020",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00104",
+   "INV-00105"
+  ],
+  "flag": false,
+  "eventId": "evt-032"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-032\",\"data\":{\"customerId\":\"C-0020\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01SMwPfvrKQhXKeCuxxDC7d1",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0020"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SMwPfvrKQhXKeCuxxDC7d1",
+     "content": "{\"id\":\"C-0020\",\"name\":\"Shatendel Systems\",\"segment\":\"mid\",\"country\":\"GB\",\"plan\":\"growth\",\"mrr\":1525,\"owner\":\"Ines Ortega\",\"signupDate\":\"2024-11-12\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Finance contact changes at the start of each quarter. Prefers contact by email and asks for a written summary after every call.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSrQUKEAgUGAI4AUIIdGhpbmtpbmcSDNfmEg0gmHeg3AWGWhoMq1Skv47bLv0gWD2zIjAVc7B+aXZiMshyDne68OaW1Fl1LtYivxbAn5YV+fi5obyXCPRf1HQZ8HWsPdp+lg0qygRS+6EPIIerMQIMHvxTlrvkECUs/RLI4uAbFVROm/qwZLLsvF2i4uDaxNhMSNvGXFQX0yispLZuvj+l8e1mmcbj+l5HWjwS7HP4h+a8bU/rM3VEfHRO7B8VmYw1x406uLhxCexEBtb29GYKCw5wTz0FNGTe4EOOVZIZrD4wCC34MiHGzpxM6hpWX6zpf3niTlwEyYiKsWCa86ljvHDsiOmSkqq9hTetFAuhkwwmv/QNCoCmXGAhiyzuUaYqGVKWGwidG2O+7jKrgipr2oXHTzxmjUdwHYTpWqxWEd9dOwOpeqZa5vbQfmG9/0dy9nmfFYViuXzLmbAlQ/NZZO4pded/DpkN6wyhIfvjNFgrwxvPT4vVCv7OGInfxsDgiOi5ZcgQhR9I1OrQuJE7wRQIdT4T85EGdq8X7ZUKi/08b+9czBR1kDPktiDSwZBLSoRsu4zIQzK2TPulLXp1rQWzLLuT7d+fSDoNMMoQhQiJ4HegmXXGHO+sP5+KgxEyuf+mzfcx8Z5NflWYTaWbRLLtFK6OEMZdgwhhfxnh6ycHmpU0xr2iqXEb67RhWlSHoh8gbsOqVjsZN8KQVV6gCpfvf75tCABuc2/OuoGqZomDj0i1K/w+b9LvqvO3iuRPHWMMAjUWlGK3ckSmd996Kcy1VHd6w1XJ8onaP3lgD/el4u/0k0/lm1BavS89MaFrYJhrSPtWCNu3n9SZOch/lEfQlbd8g6guZmEGdQKY4RhxmA+/kxN50xc24Ftt61OBd3bew/dShU2NpcCa7r+gGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DGeCsXrDTDVLEid6FAhL5d",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0020",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01DGeCsXrDTDVLEid6FAhL5d",
+     "content": "{\"invoices\":[{\"id\":\"INV-00104\",\"amount\":12438,\"status\":\"overdue\",\"dueDate\":\"2026-04-25\",\"paidDate\":null},{\"id\":\"INV-00105\",\"amount\":1707,\"status\":\"overdue\",\"dueDate\":\"2026-02-11\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01QV2CaiEAFJ7khhX3EyEivX",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00104"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018ugc2mnLRZvmQRkx9Z3rbW",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00105"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QV2CaiEAFJ7khhX3EyEivX",
+     "content": "{\"sent\":\"INV-00104\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018ugc2mnLRZvmQRkx9Z3rbW",
+     "content": "{\"sent\":\"INV-00105\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Sent payment reminders for the two overdue invoices (INV-00104 and INV-00105) for customer C-0020, a mid-segment customer, after its payment failed."
+    }
+   ]
+  }
+ ]
+}

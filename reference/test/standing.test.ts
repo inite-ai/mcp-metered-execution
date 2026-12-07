@@ -175,6 +175,21 @@ test('the event is data: text in it that asks for an action changes nothing the 
   assert.deepEqual(await metered.standing.prepared(s.standingId, who), [])
 })
 
+test('a program that cannot settle an event asks for attention; one that can says nothing', async () => {
+  const { metered } = billingServer()
+  const program = `export default async ({ tools, input }) => {
+    const { invoices } = (await tools.call('list_invoices', { customerId: input.event.data.customerId })).structuredContent
+    if (!invoices.length) return { handled: 'nothing overdue' }
+    return { attention: { why: 'the customer wrote something', invoices: invoices.map((i) => i.id), message: input.event.data.message } }
+  }`
+  const s = metered.standing.grant(standing({ program, grant: { tools: { list_invoices: {} } } }), who)
+  const deliver = (id: string, customerId: string) => metered.standing.wake({ standingId: s.standingId, hash: s.hash, event: { eventId: id, data: { customerId, message: 'we already paid' } } }, who)
+  assert.equal('attention' in (await deliver('evt-1', 'c2')), false)
+  const asked = await deliver('evt-2', 'c1')
+  assert.deepEqual(asked.attention, { why: 'the customer wrote something', invoices: ['inv-c1'], message: 'we already paid' })
+  assert.deepEqual((await deliver('evt-2', 'c1')).attention, asked.attention, 'a repeat says the same')
+})
+
 test('over the wire: grant, wake twice with one event, commit what it prepared', async () => {
   const { newServer, sent } = billingServer()
   const handler = createMcpHandler(() => newServer(), { legacy: 'reject' })

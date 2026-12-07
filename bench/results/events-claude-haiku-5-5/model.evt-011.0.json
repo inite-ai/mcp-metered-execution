@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 0,
+  "eventId": "evt-011",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2871,
+   "cacheWrite": 0,
+   "output": 195,
+   "costUsd": 0.00012681,
+   "ms": 2165
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0022",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-011"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-011\",\"data\":{\"customerId\":\"C-0022\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01C9DKKwbeTzbry4Shqy1F4q",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0022"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018S5ufcLRWZdn6pXE5uUTxa",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0022",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01C9DKKwbeTzbry4Shqy1F4q",
+     "content": "{\"id\":\"C-0022\",\"name\":\"Quibri Foods\",\"segment\":\"smb\",\"country\":\"US\",\"plan\":\"starter\",\"mrr\":59,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-07-08\",\"notes\":\"Runs a staging environment on a separate workspace that is not billed. Renewal was discussed at the last review; the champion moved teams since. Runs a staging environment on a separate workspace that is not billed.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018S5ufcLRWZdn6pXE5uUTxa",
+     "content": "{\"invoices\":[{\"id\":\"INV-00117\",\"amount\":6902,\"status\":\"overdue\",\"dueDate\":\"2026-05-16\",\"paidDate\":null},{\"id\":\"INV-00119\",\"amount\":4212,\"status\":\"overdue\",\"dueDate\":\"2026-07-04\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSngUKEAgUGAI4AUIIdGhpbmtpbmcSDC2SKXoX39CF12WqCBoMFAvn5176vK1uB4GqIjCEPn9wFr0cpT+UteFw4HPOOms9tX2mhT2w+jeT4ibgYkqqVAUyDqm6ZOQw/bGIZ+cquwTMkBqwvDxQjzgXa+yzXtPSJoBgLy5Ipkwy5v2EjTzPbOt7y/NG8c0Ghekj+OmLyva1gkzcWuszu0cFt71L61Hnnn/aJbsytzxuWsuw6p3j9/4dZkrF9y/bZfWuj0blP1/CJhHsbSqI7/x5ndYYmEPO/GtApcVXK3x25aIah3GqCPnUVWGuukQqyschnvBrQV8/aeaQ24+ItTdu96paIW4huNwCJKkzbB+VXUYu/1k1UwA5kYMiLAZevSzSidx0Du3EY4Vjwt6HCBNbWlfcpOgry2hOw7mhikDmtMhiUlj/gTplk9YTqo5+U+PgNMpQ97VzNLK3+T4GWf1SPjTx1EIxXWdCMm6lfn6RN+QREmWcUTcwJU9lv4yvg7hY7UdJFKcPGfhXyiJeutsBbxCMZ2wPy7W5Jh/0bnE9AuTnQ735reMCDR1INDYkDI/Wcz1Hgb1PdOyMtldNXMF0pw7jODQyDeRE4UQU1Ajgq4sXz1Ixcs9wHaH9O9RMP2ihC0IlOMFBQFsjyi1s0Yi/Tv0rHwXka5dBgpxojma15uxV/cH0CAI6dEGtbyhTKOiF9JOAFLgbJ7LSTf3OGqofBVX0eNOY/2OKe0gQtkrZGUzPJZtIl1KJw/vVW9rvvN0WftQSAd7M1nYx3IXIAh7n7APzxOH+644RWUUeyuFuDnCaJXvXXTSWlo6J4ZbYHXZuqiDP2hAptNlotsy0130ggZslqJ3jC9ecx93EQYsygcHeDHMULvgLc99QJOuwoon5GAE="
+    },
+    {
+     "type": "text",
+     "text": "Quibri Foods (C-0022) is on the smb segment, so under the rules I sent no reminders and took no other action on evt-011."
+    }
+   ]
+  }
+ ]
+}

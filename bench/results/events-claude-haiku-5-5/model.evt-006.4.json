@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 4,
+  "eventId": "evt-006",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2868,
+   "cacheWrite": 0,
+   "output": 204,
+   "costUsd": 0.00013128,
+   "ms": 2843
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0009",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-006"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-006\",\"data\":{\"customerId\":\"C-0009\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01M4KSrit74fwrVrJFxciMnn",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0009"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011mJBP14XpMQxEowZXLRoiJ",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0009",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01M4KSrit74fwrVrJFxciMnn",
+     "content": "{\"id\":\"C-0009\",\"name\":\"Nodelno Group\",\"segment\":\"smb\",\"country\":\"JP\",\"plan\":\"starter\",\"mrr\":290,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-08-05\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011mJBP14XpMQxEowZXLRoiJ",
+     "content": "{\"invoices\":[{\"id\":\"INV-00041\",\"amount\":7396,\"status\":\"overdue\",\"dueDate\":\"2026-02-22\",\"paidDate\":null},{\"id\":\"INV-00042\",\"amount\":8676,\"status\":\"overdue\",\"dueDate\":\"2026-03-22\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSoAUKEAgUGAI4AUIIdGhpbmtpbmcSDGDadbfFIoH4ZfeHgRoMcU4sFQXUVOmyKwb9IjBd6HT5tL2pcTkzrLPyIiTc60Aoc2SKknCSBV3msInoAjNx5m977HNrO1mcvLQ6CqMqvQSs7uazFmntD/jFEYTFnVc006Lssg7av7GUBJCipZGiqNuEdGlbev4Dun0u3ELCXuKPxCFlboqg12AZ0Nn3y7IMK9eXI57eGqz5qgFxyl+xaKGpzVNnmoikeaxOt2c2Cv5v83ViePGgYvKkCTLLl98xh+q09JrBzh5mm0yuml9VbWgOZkEsCd/FFZpVyV/sQsfjemGb2AZPLuXhnFcvTC2Hl0RKhAexh9yDyfOzgFuUEVm7bRaoLiVBQBEmTLixgPxyX2K42nU/YnQmzxqYXLUjxSNpefdB3XjXbtb8b22exj+xVgGUDKx3NB4vh7ynm4RGMpNNFmiPMePpb8CVBkWaRU/NJx/xzbZQgIa+1VCaLaSM6C1ZO0Pgi9ULA6w3Wj3zXgYJqKW4NqMzjzwUSgHxf1fsxeKsthHOC7cU/C1ha9d3Tko+AhZKJiEtuwwmflLrq4tPVcjecB0I8bFh+Xj61RyHZQThF7UsNWnFZ5YKHGUbs+LJkaTNZM7+xMaQ87BG3Pr55AgN0VdLvQFxRp3F+t3L0DEBlV+bqog/6VC21O4JmuthKh74x1xAPUlX0d3t/Lg4p4QNajSNxnT9IQy5Y95GlGw6S5efFq8WkJP+EEXYpbEDtnQd0s3Kl2FSVY3g9hCIWJS/Ua7I8MXimd/jaUFiRxTO9RKfKqElEAIEQmhBnSFCo74bUNCOnAuixj20BsGrEDUuYKQfN5MswvyHdb5igLHHhd50wimVI6auEYaGXLxrVQRMsniA9ikYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "I did nothing for evt-006. Customer C-0009 (Nodelno Group) is in the smb segment, so the payment-failed event requires no reminders."
+    }
+   ]
+  }
+ ]
+}

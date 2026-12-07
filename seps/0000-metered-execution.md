@@ -644,6 +644,12 @@ The one moment somebody is there to decide is when the subscription is made.
   executionId, replayed, execution }`, where `execution` is the result of
   `execution/run`. The `executionId` is derived from the grant's hash and the
   `eventId`, so `execution/get` and `execution/commit` work on it unchanged.
+- A program that cannot settle an event returns an object with an
+  `attention` member. The result of `execution/wake` then carries it as
+  `attention`. It is the program's request that something with judgement (a
+  model, a person) look at this event; what is woken for it is the caller's
+  decision. It is written by the program from the event and from what it
+  read, so it is no more trusted than they are.
 
 Who calls `execution/wake` is not fixed. A client that received the event
 through the Events extension can; so can the server itself, when the event
@@ -651,7 +657,7 @@ source and the tools are the same server, and then no client has to be
 running for the event to be handled.
 
 What this does not do: it does not schedule anything (a timer is not an
-event here), it does not say when a model should be woken, and a prepared
+event here), and a prepared
 call is lost when the server stops keeping its execution (`receiptTtlMs`),
 which is short for decisions a person makes hours later.
 
@@ -867,9 +873,9 @@ revision `2026-07-28` through `createMcpHandler`:
   `execution/pending`, over any executor: the terms and their hash, one run
   per event, the window.
 - `src/client.ts`: the calls a host makes.
-- `test/`: 66 tests (9 for standing grants, 8 for prepared calls, 7 for the soft run and the
+- `test/`: 67 tests (10 for standing grants, 8 for prepared calls, 7 for the soft run and the
   commit of a list, 6 for a commit in one transaction, 4 for the tool facade
-  with a client that declares nothing), 54 of them also on threads, the engine's 24 run both in-process and on threads, one
+  with a client that declares nothing), 55 of them also on threads, the engine's 24 run both in-process and on threads, one
   per rule a reader is likely to doubt (a budget cannot
   be caught, cost is never overshot, a call in flight at the limit is
   `unknown`, an execution never runs twice).
@@ -1025,6 +1031,5 @@ sample, and the difference in accuracy is not significant at this size.
     draft's answer to what an event may start. Whether that belongs here, in
     the Events extension's client guidance (its open question 1), or with
     SEP-2495 (event-driven tool invocation, which this draft has not been
-    read against) is open. So is the model: a standing program that decides
-    an event needs one has no way to ask for it yet. Standing grants are in
+    read against) is open. Standing grants are in
     the TypeScript implementation only.

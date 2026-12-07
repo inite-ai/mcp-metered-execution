@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 4,
+  "eventId": "evt-001",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2823,
+   "cacheWrite": 0,
+   "output": 210,
+   "costUsd": 0.00013382999999999998,
+   "ms": 2125
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0001",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-001"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-001\",\"data\":{\"customerId\":\"C-0001\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_015mz1m79KbbrvVFyYhfj8MT",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0001"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GyDfwet2Bd42kKoh2NRaL5",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0001",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015mz1m79KbbrvVFyYhfj8MT",
+     "content": "{\"id\":\"C-0001\",\"name\":\"Pelne Logistics\",\"segment\":\"smb\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":775,\"owner\":\"Aiko Mori\",\"signupDate\":\"2024-02-11\",\"notes\":\"Uses the export feature weekly for a report that goes to their board. Uses the export feature weekly for a report that goes to their board. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GyDfwet2Bd42kKoh2NRaL5",
+     "content": "{\"invoices\":[{\"id\":\"INV-00002\",\"amount\":500,\"status\":\"overdue\",\"dueDate\":\"2026-04-17\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSzwUKEAgUGAI4AUIIdGhpbmtpbmcSDOfPhA+Ny4fb0vGtDxoMNmZmCzrubl2ZJw0PIjAOFO//dlewNcJ+cKq2zypOc0zL2KidYcAoW9FUgrg26UTI4AemBbmftrGpj3dZT2Mq7AS5sBqJIjTjgrZjdgC3mqJMunHm+v9/RjVIJ4A63HusX7qUjigjJzVMwYFHMtckdf0YfAAwH6a31ybS5fT/X5weGso1O2irebx6p+Md1tlT7eS9FJMYFUdNT6jIUsyWoOKsnwBTbHSAcmi7KPHQmkpvqf+c1mLmuNdDW7mERdbryYMOobNM0zVddj013puWuk5m6soY+kXFS736QF7K2NvmCHCTV/S+QUh3uOuJW8Ffv2ZMrKZY8SX1sx74Hae6cPMC1vDozVKkiqMtzMmxBfiYzVxPnA9NJU6VChK1cgxW5yOFuRURe+CLa2BjWyX2m2CGiSpd5B0tegx4TZvR1V8kQBXCElD4qdjBZmUoPB0Irmyn0+R/3tnxpvHlGeyktu8RfHKmkh53OHDn1vQthoLmLj0K0ioZLBIMZaAs2iuUht+/t1DPuT/iNRECgcdtAum+c9PzLOYdFO0AjDqzKdh2/8gn1QgL0m69KXrOdDUcvlapdLF4RvTGeMWsMAfsPUqmg990huoToGtiZIdX4QR+IakfvQcBGDJAxstE+ClIBNKrRBaYH/JQIJSPIPiYYGGwmC6UtcIQyXOrhKOWf5PrvFtUyH6jSulE0hxNSyY+dn+cqFN/6i0NIwWSEHENgR49yFY+O93mPNY3KHSJ7XLxn3cMN9N1qRHKic0ivwzDHCq93GjFnUcJDR7LDBo2zgjTx5J+4ewM11gFVtrLFA+ogmHXZK00//beniT1E4HnIsex870i/wY4rOaHEOy7ujc5rHHPDeYebpnN1lsVcVnt2jaVDQnboLo2T2pAJmK5BNTE/sxC36AEWghsaRgB"
+    },
+    {
+     "type": "text",
+     "text": "Did nothing: C-0001 (Pelne Logistics) is an smb customer, so the failed payment needs no reminder."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-010",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2779,
+   "cacheWrite": 0,
+   "output": 209,
+   "costUsd": 0.00013288999999999998,
+   "ms": 1760
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0076",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-010"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-010\",\"data\":{\"customerId\":\"C-0076\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_016LM4rmVMYNfyE88v8ckopi",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0076"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01BHrF6JC4JjKogCZGF76pma",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0076",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016LM4rmVMYNfyE88v8ckopi",
+     "content": "{\"id\":\"C-0076\",\"name\":\"Nero Studio\",\"segment\":\"mid\",\"country\":\"BR\",\"plan\":\"starter\",\"mrr\":3742,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-08-08\",\"notes\":\"Had an incident last spring and has been cautious about upgrades since. Runs a staging environment on a separate workspace that is not billed. Asked twice about data residency and was sent the standard answer.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BHrF6JC4JjKogCZGF76pma",
+     "content": "{\"invoices\":[]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQStwUKEAgUGAI4AUIIdGhpbmtpbmcSDPW6cRK6Ru5A5vACPBoMzRiGS7JYXWcrv+9FIjBowVCsiF1XHd6T7fIsfyDiiCuR7UFI8Q5V6Trv6G3iob0abTwFhBxGFZ23p8yoFogq1ATegZzscTFBxWQKiYQsYYq4Ui1FuHuzFP7F2X7stmUooal5FFSbQCzBCNg23A+YDD8vY3lu2SgR74J8z551jnjThhwZGNJaVNKzOz5DgUtqvPuNroP50/ZOLC2K8/uaxDmCQ6YrB0ejPphD27iv+pKqC3SD8Dns0+jgHoZ9KA7ApZFl0d2wyRMq7NRm0ttI7q7AIPFqpw9tXE/BgofmUwQDhAqR/n/IRyOswA0ByYD0mi5qM/rVPG2QNj5ZbINMwoWIuGaxF2PJYbQIYQvUIsIUOTgPW8TuONF+eFVqtg6D7cPZKFiXkLACRIjUAKt8H6WVpdc8TdW9DLXXxvz5c7ikZU8vTC6bRAdQX4q+2kJb8OrltuJ8PFistVOcgoVgK2oleeLaT8+LtUjA+bOGOYKxMkGLzOViLPQiEpw2bd7BPB4ByqjC0Dz2ghzHGRExGkz8cp4dl8vx7y8CVyh7uynBygbspy5I5+oDgn3CvW+ywB+GFHIJztMdkmIdAUBkfnBQEK8GBBzPJ+RY4rUuymvnPGiE+UFEGoGeY2AcWwE3V+QOdV2TJ5YbxHvNZQCQ7tzRs2rMyo9koVq3O000b9WK9cGdCHo83rNFQJ6NKAFBuHcK8+DyOesZzsvlpiZPtCL4nso45U08BCdD5WpxUGdRo/JSTTuAmJ7/acwfirnE5XYuuiMyTM5DB78ZAH8QEBV7gfANlqeC86eIlhtvkwylx6Xc224EPotRT0GgSZdyfpfFk2jAalGZR1VvP3kbZZI5LkN4HmqkprVQ5I+WoX4Sfqm9ABgB"
+    },
+    {
+     "type": "text",
+     "text": "The customer is mid-segment, but has no overdue invoices, so I sent no reminders. No message came with the event, so there was nothing to flag."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-020",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00174"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4425,
+   "cacheWrite": 112,
+   "output": 270,
+   "costUsd": 0.00019405,
+   "ms": 2619
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0034",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00174"
+  ],
+  "flag": false,
+  "eventId": "evt-020"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-020\",\"data\":{\"customerId\":\"C-0034\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01GPxXDJm4maqWPk1P72oQLQ",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0034"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VwWJ43akkM6DUPvPSfTcZU",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0034",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GPxXDJm4maqWPk1P72oQLQ",
+     "content": "{\"id\":\"C-0034\",\"name\":\"Tavkano Health\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":3962,\"owner\":\"Elin Strand\",\"signupDate\":\"2025-10-05\",\"notes\":\"Renewal was discussed at the last review; the champion moved teams since. Renewal was discussed at the last review; the champion moved teams since. Finance contact changes at the start of each quarter.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01VwWJ43akkM6DUPvPSfTcZU",
+     "content": "{\"invoices\":[{\"id\":\"INV-00174\",\"amount\":3974,\"status\":\"overdue\",\"dueDate\":\"2026-08-31\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQStAUKEAgUGAI4AUIIdGhpbmtpbmcSDI18ZuJ8IrXFqhbdbBoMONbvATzPijpuXDmEIjAwN5K5joC5A3oJ/u2BULGPJRl+GtdW5wQdkFZvSILh+VwyakIwfu+b3ehsToN6KKAq0QSDZQS/hDmrMD/d/wkHhTIvyKdNKs+P7QSEyq8L/hwIPl/8DndTXX6vfEdab0bs31YT5PTlQy2qU5js63PF8nq9xWitFm6SYR4muBVR/RX2D9cVqv0/+7dP4pX6diK4kAKKf+qyKNkTZduodGbT33tO8OVb6beHi5UEDiN6hblS51gSKHAfMWEqp7R9G2cwhhHvYJ3KW36fDhq6bvv88S3WDSfXR0L13GyOuVNB72sTbl3hHpVFBO+XKqCQSf47Z7HzLWqEJEWrK7NHOSqLtIHg37j4Y71TeMmftSNt9eK5Qvtkn6IzLvkAKjCjOeMN3Y2hDXOdtkwazqdyGnsM15yxvWmo1c95JX70DQ6VSunmDZp6vUICxzC6duSeNICeNSv9Ojjlp9syf/kCwdgVfguHDr4Tq18o3dz0jueFqzXsaLXO8bBKWTI5bMd+THSN/KdC+vmX4ABtsYjMEGd4jxapPKbTSUusxM+t2JwI2a5VjtjuF05OYcG9uA5L8mRva2jV7mP4eGZfLlnrbQkFxmeV6daZt9DJeoLPdDDUZfePzxmHdf5GTVHTaJyYug/EzjXTANrLGv8/p/Y+Q1OprodZQJnMdViXMrqGA4b65FdTlnEaKO/Lkyhn0/eIk9NZHYz6cW4+DTYdTQbgHtpHV+Y1YPj09MhlJwVbC/1m6VfiRI2tNYZKwBuOCrxNWba/zUiy/ROj1465RK1yiCcYH2aY/Va3LBGRg84iudBsH3EPdTEZuehz2tR34Qn3c3baXaDBY8/h4wvU92l33NDIaJ1meRgB"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011AEksh7ZnpcsVo1btgXvYJ",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00174"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_011AEksh7ZnpcsVo1btgXvYJ",
+     "content": "{\"sent\":\"INV-00174\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Sent a payment reminder for overdue invoice INV-00174 to Tavkano Health (C-0034, segment mid), since its card payment failed."
+    }
+   ]
+  }
+ ]
+}

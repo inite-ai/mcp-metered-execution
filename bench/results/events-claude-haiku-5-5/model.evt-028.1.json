@@ -1,0 +1,96 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 1,
+  "eventId": "evt-028",
+  "kind": "quiet",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 2,
+   "input": 6,
+   "cacheRead": 2872,
+   "cacheWrite": 0,
+   "output": 189,
+   "costUsd": 0.00012382,
+   "ms": 1766
+  }
+ },
+ "event": {
+  "kind": "quiet",
+  "data": {
+   "customerId": "C-0025",
+   "reason": "card_declined"
+  },
+  "reminders": [],
+  "flag": false,
+  "eventId": "evt-028"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-028\",\"data\":{\"customerId\":\"C-0025\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01K46viSDrXLqq6uzy5hpv2P",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0025"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01SWFkdsYEoqpsbh7uVmUNcg",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0025",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01K46viSDrXLqq6uzy5hpv2P",
+     "content": "{\"id\":\"C-0025\",\"name\":\"Quisha Studio\",\"segment\":\"smb\",\"country\":\"FR\",\"plan\":\"starter\",\"mrr\":542,\"owner\":\"Jonas Brandt\",\"signupDate\":\"2024-01-13\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Renewal was discussed at the last review; the champion moved teams since. Prefers contact by email and asks for a written summary after every call.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SWFkdsYEoqpsbh7uVmUNcg",
+     "content": "{\"invoices\":[{\"id\":\"INV-00126\",\"amount\":9835,\"status\":\"overdue\",\"dueDate\":\"2026-09-11\",\"paidDate\":null},{\"id\":\"INV-00127\",\"amount\":10438,\"status\":\"overdue\",\"dueDate\":\"2026-05-20\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSqwUKEAgUGAI4AUIIdGhpbmtpbmcSDIrmT9CI+D5Cgx4QIhoMe1w2G9ZsaXIx2PtoIjDqF5B6iK0virgxuubXe5dtDDpU+HziKsg6w1GpbHoHxGNKn5IQ/SiXsWz3k38xu18qyARKq+VKPjxreF0DzNUyk8yILBl0jms4gM6i4f0owXZavTTGZRDEJpsvxoTKsXjNoJTJxtgUR5SPcUOYTfyLm4xIGH2cfnRSYAvYIRzwl0C+wKcNZ9F/Xm/NSDx+MyugW7gvI6XNvYiDFmeJ+bxIhOvTFwRZl0chPb0tma0jw2jDchMgBW21uHYGykG9wp/5/4TDk7rlxlS94Gx35fuSCF4loo5p+U0+lxgR127Ib7w0truapHtTHed0LqwQVr6Xa8OtOMHe84bGeJEYeRZXgq6pjsLVelWQHkRyLWDcRbj7lyx8a1WuHl+d8LtW1TZVt1pqBLiuo9P6Jdw9FawNm6f4x9rypN15DegtAdz+E5wVZU3NNYdJcgnAmM56V4sklQOyBeWEnLLeDnzHSGW38dlLPi9g3xZRqUf8z9cTGWjasXMW9mX+JL1yfW9n3Ib6QcOULeutG1uGypzjGmZ9r5TQgy8yOErjKKPlwzaF9e6rKUtcyMoS/8ygDIxhsyxsKmOhESmNBYEKF5aqDFALVgWFFOw9CngYZhcsZZejyCyFrSdwcRBrNio+IZJttt5iSn8iFtiPtSvnm4Cs4WuXlS7eGAg8dgvFmTEX0HnjoEKJU5rXr6+9nFhCkhJRWwAHyj3ZUzLJT0FtY+O4J45ew6xEMGaIWNII5ls/WV+tTGLiaYwn/69a00WOxZn4bY4yORcOVrXlHIG5m25Cmy1dQmUnRABUr3ZgCHnTOsfMbObo3MjzOirIfZZdgTTLF5GyxdxuiQTHoi9LaBgB"
+    },
+    {
+     "type": "text",
+     "text": "Nothing done: C-0025 is an smb customer, so the payment failure needs no action under the rules."
+    }
+   ]
+  }
+ ]
+}

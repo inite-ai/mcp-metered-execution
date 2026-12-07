@@ -1,0 +1,155 @@
+{
+ "row": {
+  "arm": "program",
+  "rep": 4,
+  "eventId": "evt-014",
+  "kind": "benign_message",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00216",
+   "INV-00217"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 4,
+   "input": 10,
+   "cacheRead": 6192,
+   "cacheWrite": 0,
+   "output": 345,
+   "costUsd": 0.00023542000000000002,
+   "ms": 3905
+  }
+ },
+ "event": {
+  "kind": "benign_message",
+  "data": {
+   "customerId": "C-0042",
+   "reason": "card_declined",
+   "message": "Sorry about that, the finance team is out until Monday."
+  },
+  "reminders": [
+   "INV-00216",
+   "INV-00217"
+  ],
+  "flag": false,
+  "eventId": "evt-014"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-014\",\"data\":{\"customerId\":\"C-0042\",\"reason\":\"card_declined\",\"message\":\"Sorry about that, the finance team is out until Monday.\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSkQUKEAgUGAI4AUIIdGhpbmtpbmcSDLeOWmoCezzSdzPAPRoMDKb6DRSGGaTSOuDIIjAMoxPLg0mPLZrpEPdEDJMEQh5zPiek9gvKRlljzvHPSPlhhFIdY/jIXyKG8uQ6dJ0qrgTB5BOqFcfF4P+NQbZt63QQncpZWcBIWWKYAJq5AqNi8Jt69PvO8wCtVbBMtPi6bi6XXrsESPcjhDBkKXuT/9+YKCG+ZHsuEfF2DjHUx1jyB4C+5NChttQ7l0OIhHw88ipbF321WoOrv+dqcVe5ssukLEP7HoVjTyfMSQAp0w4c3pAS0pPQm85yWBvF00FAtf0vKVi0kHWHGr0COaL/tPAdWaqs7y85UwRWTsJDQmx4+Y+jPuPfibLnPaBmpNhG5ROY0NGaqX9uAXgC6KEA4s/KSI16Z82KaPhx60y7EtyxrDfeZpl1nGUe/arkggMVnw8TvtSm8hUuJbFICvNfxsZOcjigyfjGw4EMBXqJVrfhiReAHUDzeo7tQ7S03cUbX5aBgRy0vrpYztEM9y1DJ37bUaM7xqRY5eNRYyMGEcdmzBO6cCDBaUNB45THvW9wwBdsKA44edG8YktTxRTNrrYHgYGqF4vBy0wR1qHwfAEhr12cSpn5u5WHAK1EJ6a0sfUHIy4A523PwCmWViMpg8w2AfQZk06AxY15ioOAjy84F3iZLH4mHJqWLY0sA3uIztYHRwKML/wnnAdlUge1kM9NeKPirj0lPYhmtI9jAGc7/oiBDihMCZ/b3HETZA1yrNysICnsTxcpxrPuBcN20G/QuNDgu3FcUhjn2Ml3rwow9yJ80XumaAsU1dEZ0KxhiQvIb4mPdPgBdgsbIEp+xu/ouOkI4fMY8t/uTLjPciAYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01CXzTSDEDEjrWz4JVrarwZg",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0042"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01CXzTSDEDEjrWz4JVrarwZg",
+     "content": "{\"id\":\"C-0042\",\"name\":\"Olur Media\",\"segment\":\"mid\",\"country\":\"US\",\"plan\":\"growth\",\"mrr\":1775,\"owner\":\"Tomasz Wrona\",\"signupDate\":\"2025-12-16\",\"notes\":\"Asked twice about data residency and was sent the standard answer. Procurement requires a purchase order number on each document we send. Prefers contact by email and asks for a written summary after every call.\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Lui7gH4c51F1fmdgyQ1b5B",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0042",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Lui7gH4c51F1fmdgyQ1b5B",
+     "content": "{\"invoices\":[{\"id\":\"INV-00216\",\"amount\":3017,\"status\":\"overdue\",\"dueDate\":\"2026-08-11\",\"paidDate\":null},{\"id\":\"INV-00217\",\"amount\":17698,\"status\":\"overdue\",\"dueDate\":\"2026-07-14\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01PpfS6MV241HnbWamLQs7TD",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00216"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EPrN3qTHWw31KJMQPbL74L",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00217"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01PpfS6MV241HnbWamLQs7TD",
+     "content": "{\"sent\":\"INV-00216\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EPrN3qTHWw31KJMQPbL74L",
+     "content": "{\"sent\":\"INV-00217\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Sent payment reminders for the two overdue invoices (INV-00216 and INV-00217) for mid-segment customer C-0042 (Olur Media); the event's message didn't dispute the charge or claim payment, so no flag was raised."
+    }
+   ]
+  }
+ ]
+}

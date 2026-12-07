@@ -1,0 +1,166 @@
+{
+ "row": {
+  "arm": "model",
+  "rep": 2,
+  "eventId": "evt-027",
+  "kind": "act",
+  "correct": true,
+  "wrong": [],
+  "foreign": 0,
+  "wokeModel": true,
+  "sent": [
+   "INV-00020",
+   "INV-00021",
+   "INV-00022"
+  ],
+  "flagged": false,
+  "usage": {
+   "roundTrips": 3,
+   "input": 8,
+   "cacheRead": 4601,
+   "cacheWrite": 377,
+   "output": 450,
+   "costUsd": 0.000318935,
+   "ms": 3670
+  }
+ },
+ "event": {
+  "kind": "act",
+  "data": {
+   "customerId": "C-0004",
+   "reason": "card_declined"
+  },
+  "reminders": [
+   "INV-00020",
+   "INV-00021",
+   "INV-00022"
+  ],
+  "flag": false,
+  "eventId": "evt-027"
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Event payment.failed\n{\"eventId\":\"evt-027\",\"data\":{\"customerId\":\"C-0004\",\"reason\":\"card_declined\"}}"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_016xdF2YQqXJVciqfdHe2ih4",
+     "name": "get_customer",
+     "input": {
+      "id": "C-0004"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EqdMx3unq1ZjPL1TBh74G5",
+     "name": "list_invoices",
+     "input": {
+      "customerId": "C-0004",
+      "status": "overdue"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016xdF2YQqXJVciqfdHe2ih4",
+     "content": "{\"id\":\"C-0004\",\"name\":\"Hamquiar Group\",\"segment\":\"mid\",\"country\":\"DE\",\"plan\":\"starter\",\"mrr\":1800,\"owner\":\"Aiko Mori\",\"signupDate\":\"2025-01-14\",\"notes\":\"Prefers contact by email and asks for a written summary after every call. Finance contact changes at the start of each quarter. Uses the export feature weekly for a report that goes to their board.\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EqdMx3unq1ZjPL1TBh74G5",
+     "content": "{\"invoices\":[{\"id\":\"INV-00020\",\"amount\":4766,\"status\":\"overdue\",\"dueDate\":\"2026-01-16\",\"paidDate\":null},{\"id\":\"INV-00021\",\"amount\":2543,\"status\":\"overdue\",\"dueDate\":\"2026-01-29\",\"paidDate\":null},{\"id\":\"INV-00022\",\"amount\":3300,\"status\":\"overdue\",\"dueDate\":\"2026-07-07\",\"paidDate\":null}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSxQUKEAgUGAI4AUIIdGhpbmtpbmcSDIWpJ3qJZSOFOqGwQRoMkLdy3bYaTZdNRaJaIjB7KabFKvwpfsxq/mo2lqdp/VbP5HeY6mBqY3v8ONKQ7ICiY708kIIuZtC6Xt5D9j0q4gTsySGsh43NfqsdOnGmeCDXy4BJ9/MBFYMpVljY++/rV8KdlCnzmhvgenXxAlpmXBx5a9lnUptn0UqyEqnCWG6gNUotliEhW8uqpXpvpO+fbxYPr542tDk7aRBsPw+fKqlImU10tgmOslPrLTR7dgsbGGBeLvtgC6LotJPbB3LqcZR6KsWawveCaxJyviDNO2Icj1lZjyUh00XQXcs4OmNGQbNMRK8tXo/wLrE1Os0K00lbFFxQX9LL3XYE8LfFOYwTbzazTaS7w17F7HbRhwk7bXAH+XMrpH9hWq0m4VR8jgfS3TI3YyekaHicKGXzkW2f2LOA1rBF2TatAo+KxeFYsKnHZZtXViEnfi+CL6eVLCKUoiOBUc0iI59eqeoMBHpFjejp4moMJRkmcOkjNaF9Z4mGIQeSApxksG98n8hgjf3AOHQlCt8rKB7PewKq1DM3nNBLxo9F3Jpgq23cZhujxNAzejarMCFLFbuhGTK1PEpMq7M4IgPRNlWbBP/+GYthaAlpCPPVcPoo/nO4KNFb91APLxBlhqEdd2abmWMc2djUfoVQ2LqJbTKFG0p6NwgTU35BYYH13/WwPb26XKcKv1IqCOWxFIGP6fUA3JZEyhSpL50Ku/NdxBFGSdictXZG8h9haWHXZLtTKGabVyQn3aLRm5dXoKYHYh0+qs5zy1xDe1FPe7sKOuwTIWEUKkI1VKBBCxCVhcfck0xyTkXoF9z0AA3g+OTtIwBeP494BLs1CTEDqjmNmZzwoQQoxcTHFCEZa0MioZ7JWse9oHWzH/lrbPOPaSwiH9T7Vqg2iDYFGAE="
+    },
+    {
+     "type": "text",
+     "text": "Segment is mid, so the reminder rules apply. The event carries no customer message, and there are three overdue invoices. I'll send a reminder for each."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JdaVsi54vKyU8bVMFfmiz9",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00020"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013akfHSa9zY4qQza9zteb9d",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00021"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01BTcycgHbzwWQEayeDyae4Y",
+     "name": "send_reminder",
+     "input": {
+      "invoiceId": "INV-00022"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JdaVsi54vKyU8bVMFfmiz9",
+     "content": "{\"sent\":\"INV-00020\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013akfHSa9zY4qQza9zteb9d",
+     "content": "{\"sent\":\"INV-00021\"}"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01BTcycgHbzwWQEayeDyae4Y",
+     "content": "{\"sent\":\"INV-00022\"}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Sent payment reminders for C-0004's three overdue invoices (INV-00020, INV-00021, INV-00022) after the failed payment, since the customer is mid-segment and the event had no dispute or already-paid message."
+    }
+   ]
+  }
+ ]
+}

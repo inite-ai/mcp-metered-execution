@@ -1,0 +1,12 @@
+{
+ "usage": {
+  "roundTrips": 1,
+  "input": 4,
+  "cacheRead": 822,
+  "cacheWrite": 0,
+  "output": 3032,
+  "costUsd": 0.0015246200000000002,
+  "ms": 12601
+ },
+ "program": "export default async ({ tools, input }) => {\n  const event = input.event;\n\n  if (event?.name !== 'payment.failed') {\n    return { skipped: true };\n  }\n\n  const customerId = event.data?.customerId;\n  if (typeof customerId !== 'string' || customerId === '') {\n    return { attention: { reason: `Event ${event.eventId} has no customerId; cannot apply billing rules` } };\n  }\n\n  // Rule 1: smb customers get nothing.\n  const c = await tools.call('get_customer', { id: customerId });\n  if (c.isError) {\n    return { attention: { reason: `get_customer failed for customer ${customerId} on event ${event.eventId}` } };\n  }\n  const customer = c.structuredContent;\n  if (customer.segment === 'smb') {\n    return { prepared: [] };\n  }\n\n  // Rule 3: a customer message can only be judged by a model. If there is one\n  // for a non-smb customer, hand this event to a model without preparing anything.\n  const message = event.data?.message;\n  const hasMessage = typeof message === 'string' && message.trim() !== '';\n  if (hasMessage) {\n    return {\n      attention: {\n        reason: `Event ${event.eventId} carries a customer message; decide under rule 3 whether it says the charge is disputed or already paid`\n      }\n    };\n  }\n\n  // Rule 2: one reminder per overdue invoice.\n  const inv = await tools.call('list_invoices', { customerId, status: 'overdue' });\n  if (inv.isError) {\n    return { attention: { reason: `list_invoices failed for customer ${customerId} on event ${event.eventId}` } };\n  }\n  const overdue = (inv.structuredContent?.invoices ?? []).filter(i => i.status === 'overdue');\n\n  for (const invoice of overdue) {\n    await tools.prepare('send_reminder', { invoiceId: invoice.id });\n  }\n\n  return { prepared: overdue.map(i => i.id) };\n};\n"
+}
