@@ -286,6 +286,22 @@ today: these terms carry no expiry, and the server need not keep them. They
 hold no time and nothing random, so a server can state them again from the
 call and its prices, and a changed price is another hash.
 
+With `x402`, a payer MAY bind its payment to the terms. What it signs names
+an amount and a payee and nothing about the tool or its arguments, so the
+`termsHash` beside a payment is the server's word (raised in the same
+discussion). The payment's nonce is 32 bytes the payer also signs. A payer
+that sets it to SHA-256 over the JCS text of
+`{ "idempotencyKey": …, "termsHash": … }` and sends `"binding": "nonce"`
+with `termsHash` in the authorization is refused (`invalid_payment`) when
+the nonce is anything else, before the payment is taken. A server that
+offers this lists `bindings: ["nonce"]` in its capability, and its statement
+says `"binding": "nonce"` for a payment whose nonce is the bound one. The key
+is in the digest so that a retry is one nonce and a second purchase of the
+same thing is another. The derivation is this draft's proposal on that
+thread and is not agreed there. Built on the seller's side
+(inite-ai/inite-billing-service, pull request 345); the wallet does not
+derive this nonce yet.
+
 An error and not a tool result, because the one who can act on it is the
 host: it holds the limits and the means of payment, and it retries with an
 authorization. The model is told what the host decides to tell it.
