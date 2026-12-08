@@ -352,7 +352,8 @@ gateway and that wallet, with the chain a local stand-in. Its chain check
 covers EIP-3009 and both of x402's Permit2 proxies, and reads five real
 settlements on Base right, one for each way of settling; no paid call of
 this convention has been settled on a chain. A Permit2 settlement inside a
-batch needs a trace and is not passed. The version of the derivation is
+batch is read from the node's call trace; no real one was found on Base to
+test that on. The version of the derivation is
 named in signed data (`version` in the receipt, `scheme` in the offer) and
 not in the nonce: the two rails keep separate nonce ledgers, so a scheme in
 the digest would stop no double payment; signing once under a key does.

@@ -50,8 +50,12 @@ encodes them.
 Limits. No paid call of ours has been settled on a chain, so the whole
 bundle (signatures and chain together) has not been checked on one real
 call. A Permit2 settlement inside a batch (x402's
-`erc20ApprovalGasSponsoring`) is not a call to the proxy and needs a trace:
-the verifier says so and does not pass it. Results are hashed as RFC 8785
+`erc20ApprovalGasSponsoring`) is not a call to the proxy, so the verifier
+asks the node for the call trace (`debug_traceTransaction`) and reads the
+proxy's call from it; a node that gives no trace gets a failure that says
+so. Six days of the proxies' logs on Base held 3311 settlements and none
+inside a batch, so that path is tested on a real trace put under a made-up
+outer call (`fixtures/base-mainnet-trace.json`), never on a real batch. Results are hashed as RFC 8785
 writes them: numbers as ECMAScript does (`21.0` is `21`), so a seller whose
 serializer keeps `21.0` signs a hash no verifier reproduces. An integer
 beyond 2^53 in a result is hashed as the double it parses to. A DID document
