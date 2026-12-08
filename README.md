@@ -22,6 +22,9 @@ which side effects were applied before the program ended, however it ended.
   implementation written from the draft and checked against the first.
 - [`bench/`](bench/): an evaluation against direct calls and against tool
   search, with every episode of the run.
+- [`verify/`](verify/): `node verify/paid-call.mjs bundle.json` checks one
+  paid call from what the buyer kept (the seller's signed offer and receipt,
+  the terms, the answer), and with `--rpc` against the chain. No dependencies.
 
 ## Status
 

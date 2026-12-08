@@ -297,10 +297,47 @@ the nonce is anything else, before the payment is taken. A server that
 offers this lists `bindings: ["nonce"]` in its capability, and its statement
 says `"binding": "nonce"` for a payment whose nonce is the bound one. The key
 is in the digest so that a retry is one nonce and a second purchase of the
-same thing is another. The derivation is this draft's proposal on that
-thread and is not agreed there. Built on the seller's side
-(inite-ai/inite-billing-service, pull request 345); the wallet does not
-derive this nonce yet.
+same thing is another. The derivation was agreed on that thread, with test
+vectors, and with one rule for the payer: a client that has signed under a
+key sends that signed payment again and never signs again under that key,
+because a new price under the same key is a new nonce and both transfers
+could settle. The key carries the protection against guessing the terms from
+the public nonce, so it SHOULD be at least 128 random bits.
+
+The bound nonce is the payer's signature over the terms. A server MAY sign
+its own side, so that the whole purchase can be checked by somebody who
+trusts neither party. The form is x402's signed offers and receipts
+(`format: "jws"`), with this extension's members beside x402's own:
+
+- **The offer**, on the `x402` terms of a refusal as `offer` and in x402's
+  `extensions["offer-receipt"]`: `resourceUrl`, `scheme`, `network`, `asset`,
+  `payTo`, `amount`, `termsId`, `termsHash`. It holds no time and nothing
+  random, so a server signs the same offer again and remembers none.
+- **The receipt**, on the statement of a paid result as `receipt` and in
+  `x402/payment-response`: `resourceUrl`, `network`, `asset`, `payer`,
+  `amount`, `transaction`, `issuedAt`, `termsId`, `termsHash`,
+  `idempotencyKey`, the payment's `nonce`, `bound`, and `resultHash`:
+  SHA-256 over the JCS text of the result without the members the server
+  itself added to its `_meta`.
+
+The payload of both is JCS text. The signing key is named by a DID URL
+(`kid`), and a verifier MUST confirm that the DID is the one of
+`resourceUrl`, as x402's extension requires. With the offer, the receipt
+and the chain's record of the spent nonce (EIP-3009 emits
+`AuthorizationUsed(authorizer, nonce)`), three things hold without trusting
+anyone's log: the server offered these terms, the payer signed for them,
+and this answer is what the payment bought. x402's receipt alone names the
+resource and the payer; it does not name the arguments, the terms, the
+nonce or the answer.
+
+Built on both sides (inite-ai/inite-billing-service: the gateway's nonce
+check in pull request 345, the signed offer and receipt and the wallet's
+bound nonce in pull request 347, not merged at the time of writing).
+[`verify/paid-call.mjs`](../verify/paid-call.mjs) is a verifier with no
+dependencies and its own JCS; it passes every check on a call made by that
+gateway and that wallet, with the chain a local stand-in. Not built: the
+check on chain for `upto`, because Permit2 emits no event for a nonce, and
+receipts for calls paid from a balance.
 
 An error and not a tool result, because the one who can act on it is the
 host: it holds the limits and the means of payment, and it retries with an
