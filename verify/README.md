@@ -29,9 +29,30 @@ to the payee.
 `fixtures/demo.json` is one call on the INITE gateway paid by an INITE wallet
 (inite-ai/inite-billing-service, `npm run demo:paid-call -- --bundle …`).
 The gateway and the wallet are the real code. The chain was a stand-in, so
-the transaction in it does not exist and the chain check was tested against
-made-up logs, never against a node.
+the transaction in it does not exist.
 
-Limits. The chain check is for the `exact` scheme (EIP-3009) only: Permit2
-emits no event for a nonce. A DID document says who signs today, not who
-signed last year: keep it with the receipt.
+The chain check reads the spent nonce in one of two places. EIP-3009 logs it:
+`AuthorizationUsed(authorizer, nonce)` from the token. Permit2 logs nothing
+and keeps nonces in a bitmap, so there the verifier reads the arguments of
+the call to x402's proxy (`settle` or `settleWithPermit` on
+`x402ExactPermit2Proxy` or `x402UptoPermit2Proxy`): the token, the nonce, the
+payer, the payee and the amount, then requires the proxy's own event and the
+token's transfer. It needs no ABI library, because every argument before the
+signature has a fixed place.
+
+`fixtures/base-mainnet.json` is five settlements other people made on Base,
+one for each of those five ways, read from a public node. They are not paid
+calls of this convention; they show the verifier reads real transactions,
+and the test checks the words read from each call against what the token
+logged. `fixtures/permit2-calldata.json` is the four proxy calls as viem
+encodes them.
+
+Limits. No paid call of ours has been settled on a chain, so the whole
+bundle (signatures and chain together) has not been checked on one real
+call. A Permit2 settlement inside a batch (x402's
+`erc20ApprovalGasSponsoring`) is not a call to the proxy and needs a trace:
+the verifier says so and does not pass it. Results are hashed as RFC 8785
+writes them: numbers as ECMAScript does (`21.0` is `21`), so a seller whose
+serializer keeps `21.0` signs a hash no verifier reproduces. An integer
+beyond 2^53 in a result is hashed as the double it parses to. A DID document
+says who signs today, not who signed last year: keep it with the receipt.

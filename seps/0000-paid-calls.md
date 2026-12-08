@@ -320,11 +320,24 @@ trusts neither party. The form is x402's signed offers and receipts
   SHA-256 over the JCS text of the result without the members the server
   itself added to its `_meta`.
 
+Unlike the terms, a result holds numbers, and that is where serializers
+part. `resultHash` is over RFC 8785 text with its number rule (section
+3.2.2.3, the ECMAScript one): `21.0` is written `21`, `1e-7` stays `1e-7`,
+`-0.0` is `0`. A serializer that only sorts keys gives another hash for an
+honest answer. A number is the IEEE 754 double it parses to, so a result
+that needs an integer beyond 2^53 to survive SHOULD carry it as a string.
+One vector, from the review of this text (FSIG issue 22): the result
+`{"content":[{"type":"text","text":"21 C, wind 4 m/s"}],"structuredContent":{"tempC":21.0,"windMs":4.0,"humidity":0.62}}`
+has `resultHash`
+`584a72e4f2bdf6286a57a41c4ecd88433542c429ebb03ba4d86cdc6cfdabe1f6`.
+
 The payload of both is JCS text. The signing key is named by a DID URL
 (`kid`), and a verifier MUST confirm that the DID is the one of
 `resourceUrl`, as x402's extension requires. With the offer, the receipt
 and the chain's record of the spent nonce (EIP-3009 emits
-`AuthorizationUsed(authorizer, nonce)`), three things hold without trusting
+`AuthorizationUsed(authorizer, nonce)`; Permit2 emits nothing, and the nonce
+is an argument of the call to x402's proxy, which a verifier reads from the
+transaction), three things hold without trusting
 anyone's log: the server offered these terms, the payer signed for them,
 and this answer is what the payment bought. x402's receipt alone names the
 resource and the payer; it does not name the arguments, the terms, the
@@ -335,9 +348,15 @@ check in pull request 345, the signed offer and receipt and the wallet's
 bound nonce in pull request 347).
 [`verify/paid-call.mjs`](../verify/paid-call.mjs) is a verifier with no
 dependencies and its own JCS; it passes every check on a call made by that
-gateway and that wallet, with the chain a local stand-in. Not built: the
-check on chain for `upto`, because Permit2 emits no event for a nonce, and
-receipts for calls paid from a balance.
+gateway and that wallet, with the chain a local stand-in. Its chain check
+covers EIP-3009 and both of x402's Permit2 proxies, and reads five real
+settlements on Base right, one for each way of settling; no paid call of
+this convention has been settled on a chain. A Permit2 settlement inside a
+batch needs a trace and is not passed. The version of the derivation is
+named in signed data (`version` in the receipt, `scheme` in the offer) and
+not in the nonce: the two rails keep separate nonce ledgers, so a scheme in
+the digest would stop no double payment; signing once under a key does.
+Not built: receipts for calls paid from a balance.
 
 An error and not a tool result, because the one who can act on it is the
 host: it holds the limits and the means of payment, and it retries with an

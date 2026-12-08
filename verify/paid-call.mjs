@@ -25,7 +25,9 @@
  *                 the payer's own signature covers these terms
  *   7. answer     `result` hashes to the receipt's `resultHash` (if given)
  *   8. chain      with --rpc: the transaction spent that nonce for that payer
- *                 on that token, and moved the amount to the payee
+ *                 on that token, and moved the amount to the payee. EIP-3009
+ *                 says so in a log; Permit2 says nothing, so there the nonce
+ *                 is read from the arguments of the call to x402's proxy
  *
  * No dependencies: Node 20 or later.
  */
@@ -40,7 +42,40 @@ const AUTHORIZATION_USED = '0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e
 /** keccak256("Transfer(address,address,uint256)"). */
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 
-/** RFC 8785 for values parsed from JSON. */
+/** keccak256 of the two events x402's Permit2 proxies emit. */
+const SETTLED = '0x97088ec3606cfe8cc112180570d03fcde05f9b8e1bfef8e27784eaf5dd5691b6';
+const SETTLED_WITH_PERMIT = '0xde5b89d10fc800c459329c382fabfcad0be0ed7e5328e01fae04e507b09ef5d8';
+/**
+ * x402's Permit2 proxies (contracts/evm/src in the x402 repository), the same
+ * address on every chain. Every argument before the signature is of fixed
+ * size, so each sits at a known word of the call: `at` is the word where the
+ * Permit2 permit begins (token, permitted amount, nonce, deadline). `upto`
+ * has the settled amount after the permit; `exact` settles the permitted one.
+ * `settleWithPermit` has the five words of an EIP-2612 permit in front.
+ */
+const PROXIES = [
+  {
+    scheme: 'exact',
+    address: '0x402085c248EeA27D92E8b30b2C58ed07f9E20001',
+    calls: {
+      '0x13cd3b53': { at: 0, event: SETTLED },
+      '0xfa340378': { at: 5, event: SETTLED_WITH_PERMIT },
+    },
+  },
+  {
+    scheme: 'upto',
+    address: '0x4020A4f3b7b90ccA423B9fabCc0CE57C6C240002',
+    calls: {
+      '0xff11e7b4': { at: 0, event: SETTLED },
+      '0x016c1748': { at: 5, event: SETTLED_WITH_PERMIT },
+    },
+  },
+];
+
+/**
+ * RFC 8785 for values parsed from JSON. Numbers are written as ECMAScript
+ * writes them, which is the rule of RFC 8785 (section 3.2.2.3): 21.0 is `21`.
+ */
 export function canonical(value) {
   if (Array.isArray(value)) return `[${value.map((v) => canonical(v ?? null)).join(',')}]`;
   if (value && typeof value === 'object') {
@@ -107,28 +142,49 @@ function signedBy(part, jwk) {
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const topicOf = (address) => `0x${String(address).slice(2).toLowerCase().padStart(64, '0')}`;
 
+const addressOf = (word) => `0x${word.slice(24)}`;
+
+/** What a call to one of x402's Permit2 proxies says it settles, or why it cannot be read. */
+function permit2Call(tx, scheme) {
+  const proxy = PROXIES.find((p) => same(p.address, tx.to));
+  if (!proxy) {
+    return {
+      problem:
+        'the transaction is not a call to x402’s Permit2 proxy: a settlement inside a batch needs a trace',
+    };
+  }
+  if (proxy.scheme !== scheme) return { problem: `the transaction settles ${proxy.scheme}, the offer is ${scheme}` };
+  const input = String(tx.input ?? '').toLowerCase();
+  const call = proxy.calls[input.slice(0, 10)];
+  if (!call) return { problem: 'the transaction calls something other than settle on the proxy' };
+  const word = (i) => input.slice(10 + 64 * i, 74 + 64 * i);
+  const upto = scheme === 'upto' ? 1 : 0;
+  if (word(call.at + 5 + upto).length !== 64) return { problem: 'the call is cut short' };
+  return {
+    proxy: proxy.address,
+    event: call.event,
+    token: addressOf(word(call.at)),
+    permitted: BigInt(`0x${word(call.at + 1)}`),
+    nonce: BigInt(`0x${word(call.at + 2)}`),
+    amount: BigInt(`0x${word(call.at + (upto ? 4 : 1))}`),
+    owner: addressOf(word(call.at + 4 + upto)),
+    to: addressOf(word(call.at + 5 + upto)),
+  };
+}
+
 async function onChain(rpc, receipt, offer, fetcher) {
-  const answer = await fetcher(rpc, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'eth_getTransactionReceipt',
-      params: [receipt.transaction],
-    }),
-  });
-  const mined = (await answer.json()).result;
-  if (!mined) return 'the chain does not know this transaction';
-  if (mined.status !== '0x1') return 'the transaction reverted';
+  const ask = async (method, params) => {
+    const answer = await fetcher(rpc, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    });
+    return (await answer.json()).result;
+  };
+  const mined = await ask('eth_getTransactionReceipt', [receipt.transaction]);
+  if (!mined) return { problem: 'the chain does not know this transaction' };
+  if (mined.status !== '0x1') return { problem: 'the transaction reverted' };
   const fromToken = mined.logs.filter((l) => same(l.address, receipt.asset));
-  const spent = fromToken.some(
-    (l) =>
-      l.topics[0] === AUTHORIZATION_USED &&
-      same(l.topics[1], topicOf(receipt.payer)) &&
-      same(l.topics[2], receipt.nonce),
-  );
-  if (!spent) return 'the transaction did not spend this nonce for this payer on this token';
   const moved = fromToken.some(
     (l) =>
       l.topics[0] === TRANSFER &&
@@ -136,7 +192,33 @@ async function onChain(rpc, receipt, offer, fetcher) {
       same(l.topics[2], topicOf(offer.payTo)) &&
       BigInt(l.data) === BigInt(receipt.amount),
   );
-  return moved ? null : 'the transaction did not move this amount from the payer to the payee';
+  const notMoved = { problem: 'the transaction did not move this amount from the payer to the payee' };
+
+  const spent = fromToken.some(
+    (l) =>
+      l.topics[0] === AUTHORIZATION_USED &&
+      same(l.topics[1], topicOf(receipt.payer)) &&
+      same(l.topics[2], receipt.nonce),
+  );
+  if (offer.scheme === 'exact' && spent) return moved ? { how: 'the token’s log' } : notMoved;
+
+  // No log names the nonce: Permit2 keeps it in a bitmap. The call does.
+  const tx = await ask('eth_getTransactionByHash', [receipt.transaction]);
+  const call = tx ? permit2Call(tx, offer.scheme) : { problem: 'the chain does not know this transaction' };
+  if (call.problem) {
+    return offer.scheme === 'exact' && !same(tx?.to, PROXIES[0].address)
+      ? { problem: 'the transaction did not spend this nonce for this payer on this token' }
+      : call;
+  }
+  if (!same(call.token, receipt.asset)) return { problem: 'the call settles another token' };
+  if (!same(call.owner, receipt.payer)) return { problem: 'the call settles another payer’s permit' };
+  if (!same(call.to, offer.payTo)) return { problem: 'the call pays another payee' };
+  if (call.nonce !== BigInt(receipt.nonce)) return { problem: 'the call spends another nonce' };
+  if (call.amount !== BigInt(receipt.amount)) return { problem: 'the call settles another amount' };
+  if (call.permitted < call.amount) return { problem: 'the call settles more than the payer signed for' };
+  const settled = mined.logs.some((l) => same(l.address, call.proxy) && l.topics[0] === call.event);
+  if (!settled) return { problem: 'the proxy did not say it settled' };
+  return moved ? { how: 'the call to x402’s Permit2 proxy' } : notMoved;
 }
 
 /**
@@ -226,11 +308,17 @@ export async function verify(bundle, options = {}) {
 
   if (!options.rpc) say('chain', null, 'no --rpc given');
   else if (!r.transaction) say('chain', false, 'the receipt names no transaction');
-  else if (o.scheme !== 'exact') {
-    say('chain', null, `not implemented for the ${o.scheme} scheme: Permit2 emits no event for a nonce`);
+  else if (o.scheme !== 'exact' && o.scheme !== 'upto') {
+    say('chain', null, `not implemented for the ${o.scheme} scheme`);
   } else {
-    const problem = await onChain(options.rpc, r, o, fetcher).catch((e) => `the node failed: ${e.message}`);
-    say('chain', !problem, problem ?? `${r.transaction} spent the nonce and paid ${r.amount}`);
+    const seen = await onChain(options.rpc, r, o, fetcher).catch((e) => ({
+      problem: `the node failed: ${e.message}`,
+    }));
+    say(
+      'chain',
+      !seen.problem,
+      seen.problem ?? `${r.transaction} spent the nonce and paid ${r.amount}, by ${seen.how}`,
+    );
   }
 
   return { ok: checks.every((c) => c.ok !== false), checks, offer: o, receipt: r };

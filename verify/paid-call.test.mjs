@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { boundNonce, didOf, didUrl, verify } from './paid-call.mjs';
+import { boundNonce, canonical, didOf, didUrl, resultHash, verify } from './paid-call.mjs';
 
 /**
  * fixtures/demo.json is what a buyer kept from one call on the INITE gateway
@@ -125,4 +125,156 @@ test('the chain: the transaction spent that nonce and paid that amount', async (
   assert.equal(await chain({ status: '0x1', logs: logs(r.nonce, '1') }), false);
   assert.equal(await chain({ status: '0x0', logs: logs(r.nonce, r.amount) }), false);
   assert.equal(await chain(null), false);
+});
+
+test('Dera219’s vector for a result with numbers: RFC 8785 writes 21.0 as 21', () => {
+  const result = JSON.parse(
+    '{"content":[{"type":"text","text":"21 C, wind 4 m/s"}],"structuredContent":{"tempC":21.0,"windMs":4.0,"humidity":0.62}}',
+  );
+  assert.equal(
+    canonical(result),
+    '{"content":[{"text":"21 C, wind 4 m/s","type":"text"}],"structuredContent":{"humidity":0.62,"tempC":21,"windMs":4}}',
+  );
+  assert.equal(resultHash(result), '584a72e4f2bdf6286a57a41c4ecd88433542c429ebb03ba4d86cdc6cfdabe1f6');
+  // The numbers of RFC 8785, appendix B, that a shortcut gets wrong.
+  assert.equal(
+    canonical(JSON.parse('[1e-7, 1.2345678901234568e+20, -0.0, 1e21, 333333333.33333329, 4.50]')),
+    '[1e-7,123456789012345680000,0,1e+21,333333333.3333333,4.5]',
+  );
+});
+
+/**
+ * fixtures/permit2-calldata.json: the four settlement calls of x402's two
+ * Permit2 proxies, encoded by viem from the contracts' signatures. The
+ * verifier reads them by word, with no ABI library.
+ */
+test('the chain, Permit2: the nonce is read from the call to x402’s proxy', async () => {
+  const f = JSON.parse(readFileSync(new URL('./fixtures/permit2-calldata.json', import.meta.url)));
+  const pad = (a) => `0x${a.slice(2).toLowerCase().padStart(64, '0')}`;
+  const UPTO = '0x4020A4f3b7b90ccA423B9fabCc0CE57C6C240002';
+  const EXACT = '0x402085c248EeA27D92E8b30b2C58ed07f9E20001';
+  const SETTLED = '0x97088ec3606cfe8cc112180570d03fcde05f9b8e1bfef8e27784eaf5dd5691b6';
+  const WITH_PERMIT = '0xde5b89d10fc800c459329c382fabfcad0be0ed7e5328e01fae04e507b09ef5d8';
+  const paid = (scheme, amount, change = {}) => {
+    const b = bundle();
+    b.offer = withPayload(b.offer, (p) => ({ ...p, scheme, payTo: f.to, asset: f.token }));
+    b.receipt = withPayload(b.receipt, (p) => ({
+      ...p,
+      asset: f.token,
+      payer: f.owner,
+      nonce: f.nonce,
+      amount,
+      ...change,
+    }));
+    return b;
+  };
+  const logs = (proxy, event, amount) => [
+    {
+      address: f.token.toLowerCase(),
+      topics: [
+        '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',
+        pad(f.owner),
+        pad(f.to),
+      ],
+      data: `0x${BigInt(amount).toString(16).padStart(64, '0')}`,
+    },
+    { address: proxy.toLowerCase(), topics: [event], data: '0x' },
+  ];
+  const chain = async (b, tx, mined) =>
+    (
+      await outcome(b, {
+        rpc: 'http://node',
+        fetch: async (_url, request) => ({
+          json: async () => ({
+            result: JSON.parse(request.body).method === 'eth_getTransactionByHash' ? tx : mined,
+          }),
+        }),
+      })
+    ).chain;
+  const ok = (proxy, event, amount) => ({ status: '0x1', logs: logs(proxy, event, amount) });
+
+  // upto: 1200 settled of the 5000 the payer signed for.
+  const upto = { to: UPTO.toLowerCase(), input: f.calldata.uptoSettle };
+  assert.equal(await chain(paid('upto', f.settled), upto, ok(UPTO, SETTLED, f.settled)), true);
+  assert.equal(
+    await chain(
+      paid('upto', f.settled),
+      { to: UPTO, input: f.calldata.uptoSettleWithPermit },
+      ok(UPTO, WITH_PERMIT, f.settled),
+    ),
+    true,
+  );
+  // exact through Permit2: the permitted amount is the amount.
+  assert.equal(
+    await chain(paid('exact', f.max), { to: EXACT, input: f.calldata.exactSettle }, ok(EXACT, SETTLED, f.max)),
+    true,
+  );
+  assert.equal(
+    await chain(
+      paid('exact', f.max),
+      { to: EXACT, input: f.calldata.exactSettleWithPermit },
+      ok(EXACT, WITH_PERMIT, f.max),
+    ),
+    true,
+  );
+
+  // Another nonce, another payer, another amount: not this payment.
+  const other = `0x${'11'.repeat(32)}`;
+  assert.equal(await chain(paid('upto', f.settled, { nonce: other }), upto, ok(UPTO, SETTLED, f.settled)), false);
+  assert.equal(
+    await chain(paid('upto', f.settled, { payer: `0x${'9'.repeat(40)}` }), upto, ok(UPTO, SETTLED, f.settled)),
+    false,
+  );
+  assert.equal(await chain(paid('upto', '1300'), upto, ok(UPTO, SETTLED, '1300')), false);
+  // The same call sent to a contract that is not the proxy proves nothing.
+  assert.equal(
+    await chain(paid('upto', f.settled), { ...upto, to: `0x${'7'.repeat(40)}` }, ok(UPTO, SETTLED, f.settled)),
+    false,
+  );
+  // The call was made and the money did not move, or the proxy said nothing.
+  assert.equal(await chain(paid('upto', f.settled), upto, ok(UPTO, SETTLED, '1')), false);
+  assert.equal(await chain(paid('upto', f.settled), upto, ok(UPTO, WITH_PERMIT, f.settled)), false);
+  assert.equal(await chain(paid('upto', f.settled), upto, { status: '0x0', logs: [] }), false);
+  // The exact proxy's call does not settle an upto offer.
+  assert.equal(
+    await chain(paid('upto', f.max), { to: EXACT, input: f.calldata.exactSettle }, ok(EXACT, SETTLED, f.max)),
+    false,
+  );
+});
+
+/**
+ * fixtures/base-mainnet.json: five settlements other people made on Base,
+ * read from a public node on 8 December 2026: one by EIP-3009 and one by each
+ * settlement call of x402's two Permit2 proxies. They are not paid calls of
+ * this convention and their nonces bind nothing; they show that the verifier
+ * reads real transactions. The payer, the payee and the amount in the fixture
+ * come from the token's Transfer log, so the words read from the call are
+ * checked against what the chain logged.
+ */
+test('the chain: five real settlements on Base are read right', async () => {
+  const real = JSON.parse(readFileSync(new URL('./fixtures/base-mainnet.json', import.meta.url)));
+  assert.equal(real.length, 5);
+  for (const one of real) {
+    const paid = (nonce) => {
+      const b = bundle();
+      b.offer = withPayload(b.offer, (p) => ({ ...p, scheme: one.scheme, payTo: one.payTo, asset: one.asset }));
+      b.receipt = withPayload(b.receipt, (p) => ({
+        ...p,
+        asset: one.asset,
+        payer: one.payer,
+        amount: one.amount,
+        transaction: one.transaction,
+        nonce,
+      }));
+      return b;
+    };
+    const node = async (_url, request) => ({
+      json: async () => ({
+        result: JSON.parse(request.body).method === 'eth_getTransactionByHash' ? one.tx : one.receipt,
+      }),
+    });
+    const chain = async (nonce) => (await outcome(paid(nonce), { rpc: 'http://node', fetch: node })).chain;
+    assert.equal(await chain(one.nonce), true, one.what);
+    assert.equal(await chain(`0x${'11'.repeat(32)}`), false, one.what);
+  }
 });
