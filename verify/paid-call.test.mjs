@@ -278,3 +278,61 @@ test('the chain: five real settlements on Base are read right', async () => {
     assert.equal(await chain(`0x${'11'.repeat(32)}`), false, one.what);
   }
 });
+
+/**
+ * fixtures/base-mainnet-trace.json is the call trace of one of those five
+ * (the upto `settleWithPermit`), as a Base node gives it. No settlement inside
+ * a batch was found on Base in six days of the proxies' logs, so the batch
+ * here is made up: that real trace, put under an outer call.
+ */
+test('the chain: a settlement inside a batch is read from the trace', async () => {
+  const real = JSON.parse(readFileSync(new URL('./fixtures/base-mainnet.json', import.meta.url)));
+  const { transaction, trace } = JSON.parse(
+    readFileSync(new URL('./fixtures/base-mainnet-trace.json', import.meta.url)),
+  );
+  const one = real.find((r) => r.transaction === transaction);
+  const b = bundle();
+  b.offer = withPayload(b.offer, (p) => ({ ...p, scheme: one.scheme, payTo: one.payTo, asset: one.asset }));
+  b.receipt = withPayload(b.receipt, (p) => ({
+    ...p,
+    asset: one.asset,
+    payer: one.payer,
+    amount: one.amount,
+    transaction,
+    nonce: one.nonce,
+  }));
+  const batcher = `0x${'7'.repeat(40)}`;
+  const chain = async (traced) => {
+    const seen = await verify(b, {
+      rpc: 'http://node',
+      fetch: async (_url, request) => {
+        const method = JSON.parse(request.body).method;
+        return {
+          json: async () =>
+            method === 'eth_getTransactionByHash'
+              ? { result: { to: batcher, input: '0x82ad56cb' } }
+              : method === 'debug_traceTransaction'
+                ? traced === null
+                  ? { error: { code: -32601, message: 'not available' } }
+                  : { result: traced }
+                : { result: one.receipt },
+        };
+      },
+    });
+    return seen.checks.find((c) => c.name === 'chain');
+  };
+  const under = (inner) => ({ type: 'CALL', to: batcher, input: '0x82ad56cb', calls: [inner] });
+
+  const read = await chain(under(trace));
+  assert.equal(read.ok, true);
+  assert.match(read.detail, /read from the trace/);
+  // The proxy's call reverted, or the batch around it did: nothing was settled by it.
+  assert.equal((await chain(under({ ...trace, error: 'execution reverted' }))).ok, false);
+  assert.equal((await chain({ ...under(trace), error: 'execution reverted' })).ok, false);
+  // The proxy's code run as somebody else is not the proxy.
+  assert.equal((await chain(under({ ...trace, type: 'DELEGATECALL' }))).ok, false);
+  // A node that gives no trace: not passed, and the reason is said.
+  const blind = await chain(null);
+  assert.equal(blind.ok, false);
+  assert.match(blind.detail, /gives no trace/);
+});

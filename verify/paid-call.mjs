@@ -27,7 +27,8 @@
  *   8. chain      with --rpc: the transaction spent that nonce for that payer
  *                 on that token, and moved the amount to the payee. EIP-3009
  *                 says so in a log; Permit2 says nothing, so there the nonce
- *                 is read from the arguments of the call to x402's proxy
+ *                 is read from the arguments of the call to x402's proxy,
+ *                 and from the node's trace when that call is inside a batch
  *
  * No dependencies: Node 20 or later.
  */
@@ -147,12 +148,7 @@ const addressOf = (word) => `0x${word.slice(24)}`;
 /** What a call to one of x402's Permit2 proxies says it settles, or why it cannot be read. */
 function permit2Call(tx, scheme) {
   const proxy = PROXIES.find((p) => same(p.address, tx.to));
-  if (!proxy) {
-    return {
-      problem:
-        'the transaction is not a call to x402’s Permit2 proxy: a settlement inside a batch needs a trace',
-    };
-  }
+  if (!proxy) return { problem: 'the transaction is not a call to x402’s Permit2 proxy' };
   if (proxy.scheme !== scheme) return { problem: `the transaction settles ${proxy.scheme}, the offer is ${scheme}` };
   const input = String(tx.input ?? '').toLowerCase();
   const call = proxy.calls[input.slice(0, 10)];
@@ -170,6 +166,26 @@ function permit2Call(tx, scheme) {
     owner: addressOf(word(call.at + 4 + upto)),
     to: addressOf(word(call.at + 5 + upto)),
   };
+}
+
+/**
+ * The calls to x402's proxies inside a transaction that calls something else
+ * (a batch, as x402's `erc20ApprovalGasSponsoring` sends), from the node's
+ * call trace. Only a plain call that did not revert, under callers that did
+ * not revert, counts: a delegate call runs the proxy's code as somebody else,
+ * and Permit2 would not take the payer's signature from it.
+ */
+function settlementsIn(trace) {
+  const found = [];
+  const walk = (frame) => {
+    if (!frame || frame.error) return;
+    if (frame.type === 'CALL' && PROXIES.some((p) => same(p.address, frame.to))) {
+      found.push({ to: frame.to, input: frame.input });
+    }
+    for (const inner of frame.calls ?? []) walk(inner);
+  };
+  walk(trace);
+  return found;
 }
 
 async function onChain(rpc, receipt, offer, fetcher) {
@@ -204,12 +220,26 @@ async function onChain(rpc, receipt, offer, fetcher) {
 
   // No log names the nonce: Permit2 keeps it in a bitmap. The call does.
   const tx = await ask('eth_getTransactionByHash', [receipt.transaction]);
-  const call = tx ? permit2Call(tx, offer.scheme) : { problem: 'the chain does not know this transaction' };
-  if (call.problem) {
-    return offer.scheme === 'exact' && !same(tx?.to, PROXIES[0].address)
-      ? { problem: 'the transaction did not spend this nonce for this payer on this token' }
-      : call;
+  if (!tx) return { problem: 'the chain does not know this transaction' };
+  let call = permit2Call(tx, offer.scheme);
+  let how = 'the call to x402’s Permit2 proxy';
+  if (!PROXIES.some((p) => same(p.address, tx.to))) {
+    // The settlement, if there is one, is inside another call: ask for the trace.
+    const trace = await ask('debug_traceTransaction', [receipt.transaction, { tracer: 'callTracer' }]);
+    if (!trace) {
+      return {
+        problem:
+          'no log names the nonce and the transaction is not a call to x402’s Permit2 proxy; if the settlement is inside a batch, this node gives no trace to read it from (debug_traceTransaction)',
+      };
+    }
+    const inside = settlementsIn(trace).map((c) => permit2Call(c, offer.scheme));
+    call =
+      inside.find((c) => !c.problem && c.nonce === BigInt(receipt.nonce) && same(c.owner, receipt.payer)) ??
+      inside.find((c) => !c.problem) ??
+      inside[0] ?? { problem: 'the transaction did not spend this nonce for this payer on this token' };
+    how = 'a call to x402’s Permit2 proxy inside the transaction, read from the trace';
   }
+  if (call.problem) return call;
   if (!same(call.token, receipt.asset)) return { problem: 'the call settles another token' };
   if (!same(call.owner, receipt.payer)) return { problem: 'the call settles another payer’s permit' };
   if (!same(call.to, offer.payTo)) return { problem: 'the call pays another payee' };
@@ -218,7 +248,7 @@ async function onChain(rpc, receipt, offer, fetcher) {
   if (call.permitted < call.amount) return { problem: 'the call settles more than the payer signed for' };
   const settled = mined.logs.some((l) => same(l.address, call.proxy) && l.topics[0] === call.event);
   if (!settled) return { problem: 'the proxy did not say it settled' };
-  return moved ? { how: 'the call to x402’s Permit2 proxy' } : notMoved;
+  return moved ? { how } : notMoved;
 }
 
 /**
