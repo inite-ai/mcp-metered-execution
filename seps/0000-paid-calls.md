@@ -332,7 +332,7 @@ nonce or the answer.
 
 Built on both sides (inite-ai/inite-billing-service: the gateway's nonce
 check in pull request 345, the signed offer and receipt and the wallet's
-bound nonce in pull request 347, not merged at the time of writing).
+bound nonce in pull request 347).
 [`verify/paid-call.mjs`](../verify/paid-call.mjs) is a verifier with no
 dependencies and its own JCS; it passes every check on a call made by that
 gateway and that wallet, with the chain a local stand-in. Not built: the
