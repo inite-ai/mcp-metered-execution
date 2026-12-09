@@ -47,9 +47,20 @@ and the test checks the words read from each call against what the token
 logged. `fixtures/permit2-calldata.json` is the four proxy calls as viem
 encodes them.
 
-Limits. No paid call of ours has been settled on a chain, so the whole
-bundle (signatures and chain together) has not been checked on one real
-call. A Permit2 settlement inside a batch (x402's
+`fixtures/base-mainnet-call.json` is one paid call of this convention
+settled on Base: 0.02 USDC, transaction
+`0xd401e7142ee747101f68265982a3040bf256dc79c25e7da768050e35ab3224b9`. All
+eight checks pass on it against two public Base nodes:
+
+    node verify/paid-call.mjs verify/fixtures/base-mainnet-call.json --rpc https://base-rpc.publicnode.com
+
+The gateway and the wallet were the real code (`npm run demo:paid-call --
+--live` in inite-ai/inite-billing-service). The keys were local ones, the
+tool a stand-in, and `billing.example` in the DID is not a host: the DID
+document is in the bundle and cannot be fetched.
+
+Limits. That one call is `exact` by EIP-3009; no `upto` call of ours has
+been settled. A Permit2 settlement inside a batch (x402's
 `erc20ApprovalGasSponsoring`) is not a call to the proxy, so the verifier
 asks the node for the call trace (`debug_traceTransaction`) and reads the
 proxy's call from it; a node that gives no trace gets a failure that says

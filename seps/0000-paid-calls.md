@@ -350,8 +350,10 @@ bound nonce in pull request 347).
 dependencies and its own JCS; it passes every check on a call made by that
 gateway and that wallet, with the chain a local stand-in. Its chain check
 covers EIP-3009 and both of x402's Permit2 proxies, and reads five real
-settlements on Base right, one for each way of settling; no paid call of
-this convention has been settled on a chain. A Permit2 settlement inside a
+settlements on Base right, one for each way of settling. One paid call of
+this convention has been settled on Base (0.02 USDC, `exact`, transaction
+`0xd401e7142ee747101f68265982a3040bf256dc79c25e7da768050e35ab3224b9`, from
+local keys) and passes all eight checks against the chain; none by `upto`. A Permit2 settlement inside a
 batch is read from the node's call trace; no real one was found on Base to
 test that on. The version of the derivation is
 named in signed data (`version` in the receipt, `scheme` in the offer) and

@@ -336,3 +336,37 @@ test('the chain: a settlement inside a batch is read from the trace', async () =
   assert.equal(blind.ok, false);
   assert.match(blind.detail, /gives no trace/);
 });
+
+/**
+ * fixtures/base-mainnet-call.json is what the buyer kept from one paid call
+ * of this convention settled on Base on 9 December 2026: 0.02 USDC, block
+ * 68168062, transaction 0xd401e714…3224b9. The gateway and the wallet
+ * are the real code of inite-ai/inite-billing-service
+ * (`npm run demo:paid-call -- --live`); the keys were local, the tool a
+ * stand-in, the host name in the DID not a real host. The chain's answer is
+ * kept beside it so the test needs no node; with `--rpc` the same bundle
+ * passes against Base itself.
+ */
+test('one real paid call, settled on Base: all eight checks', async () => {
+  const kept = JSON.parse(readFileSync(new URL('./fixtures/base-mainnet-call.json', import.meta.url)));
+  const chain = JSON.parse(
+    readFileSync(new URL('./fixtures/base-mainnet-call-chain.json', import.meta.url)),
+  );
+  const node = async (_url, request) => ({
+    json: async () => ({
+      result: JSON.parse(request.body).method === 'eth_getTransactionByHash' ? chain.tx : chain.receipt,
+    }),
+  });
+  const seen = await verify(kept, { rpc: 'http://node', fetch: node });
+  assert.equal(seen.ok, true);
+  assert.deepEqual(
+    seen.checks.map((c) => c.ok),
+    [true, true, true, true, true, true, true, true],
+  );
+  assert.equal(seen.receipt.transaction, chain.transaction);
+  // Another answer under the same receipt, or the receipt of the made-up call: not this payment.
+  const other = await verify({ ...kept, result: { content: [{ type: 'text', text: 'rain' }] } }, { rpc: 'http://node', fetch: node });
+  assert.equal(other.checks.find((c) => c.name === 'answer').ok, false);
+  const madeUp = await verify(bundle(), { rpc: 'http://node', fetch: node });
+  assert.equal(madeUp.checks.find((c) => c.name === 'chain').ok, false);
+});
