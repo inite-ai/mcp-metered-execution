@@ -516,6 +516,38 @@ schemes is two payments: a payer that derives its nonce from the request
 MUST include the scheme, since each scheme has its own ledger of spent
 nonces.
 
+### Rails where the client settles (proposed, not built)
+
+Everything above is for a rail where the client authorizes and the server
+settles. On some rails the client completes the payment itself and shows
+evidence of it: a Lightning invoice, an EIP-3009 authorization the wallet
+submits, a plain transfer, a bank payment. Money has then moved before the
+server sees anything, so a mismatch of terms costs a refund and not a
+released claim. Five rules were proposed for that side in the review of
+this text (frostyhand, FSIG issue 22, 2026-12-09), and this draft takes
+them as written:
+
+1. The terms ride inside the payment where the rail has a slot: the bound
+   nonce where the client signs; on Lightning the invoice's description
+   hash (`h`), with the JCS text of `terms` as the description, so `h` is
+   `termsHash` and the payee's signature on the invoice is the offer. A
+   rail with no slot says it does not bind.
+2. The host checks the offer's signature and what the payment will commit
+   to before it pays. Here that check is the only one that stops money
+   moving under other terms.
+3. The server confirms the payment with the rail, not from the client's
+   word, before the tool runs.
+4. A proof is spent once. The same proof again gets the kept answer,
+   `replayed`.
+5. A paid call that does not run gets a signed receipt that says so:
+   `termsHash`, the key, the rail's reference, no `resultHash`, and the
+   outcome `not_executed` (the word [metered execution](0000-metered-execution.md)
+   uses for an execution that did nothing). Where the server settles this
+   case does not arise: a call that does not run is not settled.
+
+Of these, INITE's gateway has rule 4 and nothing else: it has no rail on
+which the client settles.
+
 ### Agents that pay, agents that are paid
 
 Nothing on the wire differs when the payer is an agent with a wallet of its
@@ -590,7 +622,9 @@ program digest, the calls and their prices from the server's own statement.
   a bug it asked for.
 - **Why no proof-of-payment flow.** Every rail in the SEP-2007 thread
   authorizes first and settles after. Proof of a payment already made can be
-  a method's `payload` without shaping the framework around it.
+  a method's `payload` without shaping the framework around it. The review
+  since asked for that side to be written down; see "Rails where the client
+  settles". It stays a profile of a method and changes nothing above.
 - **Why units and not only currencies.** Credits are how most servers that
   charge today keep accounts. Leaving them out would leave those servers out.
 
@@ -722,6 +756,15 @@ of it turned up.
 8. **Many small calls outside a program.** x402 specifies a
    `batch-settlement` scheme. Its fit with a charge statement per call was
    not examined.
-9. **Which group.** SEP-2007 had none. The Financial Services IG cannot
+9. **Which side settles, said in the terms.** Proposed in the review: one
+   member in a method's entry, `"settles": "server"` or `"client"`, so that a
+   host knows whether its own check is the last one. Not in the gateway
+   until the name is agreed.
+10. **A deadline and a slow payment.** Where the client settles and the
+   rail is slow, whether `validUntil` is held against the rail's own time
+   of payment or the time the server saw it. This draft leans to the
+   rail's time, with the server bound to honour or refund what was paid
+   before it.
+11. **Which group.** SEP-2007 had none. The Financial Services IG cannot
    sponsor and its charter excludes pricing discussions. A working group for
    payments does not exist.
