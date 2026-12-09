@@ -317,8 +317,20 @@ trusts neither party. The form is x402's signed offers and receipts
   `x402/payment-response`: `resourceUrl`, `network`, `asset`, `payer`,
   `amount`, `transaction`, `issuedAt`, `termsId`, `termsHash`,
   `idempotencyKey`, the payment's `nonce`, `bound`, and `resultHash`:
-  SHA-256 over the JCS text of the result without the members the server
-  itself added to its `_meta`.
+  SHA-256 over the JCS text of the result as the tool gave it.
+
+To get the result as the tool gave it, a verifier removes two members from
+the result's `_meta` and nothing else: `x402/payment-response`, and this
+extension's statement, which is the member keyed by the extension's
+identifier (`ai.inite/paid-calls` while the identifier is a vendor's). If
+`_meta` is then empty, it removes `_meta` too. Any other member of `_meta`
+is the tool's own and stays in the hash. The rule names the statement by
+its role, so a new identifier changes the key to remove and no hash. The
+rule for an empty `_meta` is not a detail: the result of the call settled
+on Base (below) hashes to `589105c0…5e3508` with `_meta` removed and to
+`c01bafda…7c1015` with `_meta: {}` kept, and a second implementation found
+the difference by guessing wrong first (FSIG issue 22, 2026-12-09). Both
+hashes are a test of the verifier.
 
 Unlike the terms, a result holds numbers, and that is where serializers
 part. `resultHash` is over RFC 8785 text with its number rule (section
@@ -353,7 +365,14 @@ covers EIP-3009 and both of x402's Permit2 proxies, and reads five real
 settlements on Base right, one for each way of settling. One paid call of
 this convention has been settled on Base (0.02 USDC, `exact`, transaction
 `0xd401e7142ee747101f68265982a3040bf256dc79c25e7da768050e35ab3224b9`, from
-local keys) and passes all eight checks against the chain; none by `upto`. A Permit2 settlement inside a
+local keys) and passes all eight checks against the chain; none by `upto`.
+A second implementation, sharing no code with ours, passed its own 39
+checks on that call against two Base nodes (Dera219, FSIG issue 22,
+2026-12-09), among them four ours does not make: the `kid` is the RFC 7638
+thumbprint of the key, the payer's signature recovers from the calldata,
+the block time is inside the authorization's window, and
+`x402/payment-response` names the same payer, transaction and amount as
+the receipt. A Permit2 settlement inside a
 batch is read from the node's call trace; no real one was found on Base to
 test that on. The version of the derivation is
 named in signed data (`version` in the receipt, `scheme` in the offer) and
@@ -533,7 +552,16 @@ them as written:
    nonce where the client signs; on Lightning the invoice's description
    hash (`h`), with the JCS text of `terms` as the description, so `h` is
    `termsHash` and the payee's signature on the invoice is the offer. A
-   rail with no slot says it does not bind.
+   rail with no slot says it does not bind. Two purchases of the same
+   thing then share `h`; what tells them apart is the invoice's payment
+   hash, which the receipt carries where an x402 receipt carries the
+   `nonce`, and the replay key on Lightning is the call and the payment
+   hash. The other way, also proposed there and left to the interest
+   group's call: the description is the JCS text of `{ idempotencyKey,
+   termsHash }`, so `h` is the bound nonce itself and a client checks an
+   invoice as it checks an EIP-3009 authorization; the client must then
+   send its key before the invoice is issued. The payment hash is in the
+   receipt either way.
 2. The host checks the offer's signature and what the payment will commit
    to before it pays. Here that check is the only one that stops money
    moving under other terms.

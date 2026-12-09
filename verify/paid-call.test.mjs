@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { boundNonce, canonical, didOf, didUrl, resultHash, verify } from './paid-call.mjs';
@@ -364,9 +365,34 @@ test('one real paid call, settled on Base: all eight checks', async () => {
     [true, true, true, true, true, true, true, true],
   );
   assert.equal(seen.receipt.transaction, chain.transaction);
+  assert.match(seen.checks.find((c) => c.name === 'terms').detail, /which is these arguments/);
+  // Other arguments than the ones the terms name: not the call that was paid for.
+  const elsewhere = await verify({ ...kept, arguments: { city: 'Porto' } }, { rpc: 'http://node', fetch: node });
+  assert.equal(elsewhere.checks.find((c) => c.name === 'terms').ok, false);
   // Another answer under the same receipt, or the receipt of the made-up call: not this payment.
   const other = await verify({ ...kept, result: { content: [{ type: 'text', text: 'rain' }] } }, { rpc: 'http://node', fetch: node });
   assert.equal(other.checks.find((c) => c.name === 'answer').ok, false);
   const madeUp = await verify(bundle(), { rpc: 'http://node', fetch: node });
   assert.equal(madeUp.checks.find((c) => c.name === 'chain').ok, false);
+});
+
+/**
+ * Which `_meta` members are left out of `resultHash`, with the two hashes a
+ * second implementation got for the real call (Dera219, FSIG issue 22): the
+ * right one, and the one it gets if an emptied `_meta` is kept as `{}`.
+ */
+test('resultHash: the gateway’s two members go, and an emptied _meta with them', () => {
+  const kept = JSON.parse(readFileSync(new URL('./fixtures/base-mainnet-call.json', import.meta.url)));
+  const sha = (value) => createHash('sha256').update(canonical(value), 'utf8').digest('hex');
+  const { _meta, ...answer } = kept.result;
+  assert.deepEqual(Object.keys(_meta).sort(), ['ai.inite/paid-calls', 'x402/payment-response']);
+  const right = '589105c0d63a71497cc6864548f71b48381b2486a97cf68896c07903885e3508';
+  assert.equal(resultHash(kept.result), right);
+  assert.equal(sha(answer), right);
+  assert.equal(sha({ ...answer, _meta: {} }), 'c01bafda855bbed3a63ae23ae50a5ec0130e2b5bb9f71332da986f1c5c7c1015');
+  // A tool's own empty `_meta` is the same answer; a member of its own stays in the hash.
+  assert.equal(resultHash({ ...answer, _meta: {} }), right);
+  const own = { ...answer, _meta: { ..._meta, 'example.com/trace': 'abc' } };
+  assert.equal(resultHash(own), sha({ ...answer, _meta: { 'example.com/trace': 'abc' } }));
+  assert.notEqual(resultHash(own), right);
 });

@@ -16,6 +16,7 @@ A bundle is a JSON object:
 | `receipt` | the seller's signed receipt (compact JWS), from the statement on the result |
 | `did` | the seller's DID document; or leave it out and pass `--fetch-did` |
 | `terms` | optional: the terms object the offer names by `termsHash` |
+| `arguments` | optional: the arguments the call was made with, checked against `argumentsHash` in the terms |
 | `result` | optional: the tool's result as it came back |
 
 What it checks is listed at the top of the file. In short: the key belongs

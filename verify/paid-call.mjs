@@ -10,6 +10,7 @@
  *   receipt  the seller's signed receipt (compact JWS), from the result
  *   did      the seller's DID document (or --fetch-did to get it by the kid)
  *   terms    optional: the terms object the offer names by its hash
+ *   arguments optional: the arguments the call was made with
  *   result   optional: the tool's result, to check against the receipt
  *
  * What is checked, in order:
@@ -20,10 +21,14 @@
  *   3. receipt    the seller signed the receipt
  *   4. same deal  offer and receipt name the same terms, payee, asset, network;
  *                 the receipt charges no more than the offer
- *   5. terms      `terms` hashes to the `termsHash` both name (if given)
+ *   5. terms      `terms` hashes to the `termsHash` both name, and
+ *                 `arguments` to the `argumentsHash` in the terms (if given)
  *   6. payer      the payment's nonce is SHA-256(JCS({idempotencyKey, termsHash})):
  *                 the payer's own signature covers these terms
- *   7. answer     `result` hashes to the receipt's `resultHash` (if given)
+ *   7. answer     `result` hashes to the receipt's `resultHash` (if given).
+ *                 Hashed without `_meta["x402/payment-response"]` and without
+ *                 the extension's own statement in `_meta`; a `_meta` that is
+ *                 then empty is left out too
  *   8. chain      with --rpc: the transaction spent that nonce for that payer
  *                 on that token, and moved the amount to the payee. EIP-3009
  *                 says so in a log; Permit2 says nothing, so there the nonce
@@ -93,7 +98,11 @@ const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
 export const boundNonce = (termsHash, idempotencyKey) =>
   `0x${sha256(canonical({ idempotencyKey, termsHash }))}`;
 
-/** The result as the seller's tool gave it: without the two members the gateway adds. */
+/**
+ * The result as the seller's tool gave it: without the two `_meta` members the
+ * gateway adds, and without `_meta` itself when nothing else is in it (an
+ * empty `_meta: {}` would hash differently from none).
+ */
 export function resultHash(result) {
   const { _meta, ...rest } = result;
   const kept = Object.entries(_meta && typeof _meta === 'object' ? _meta : {}).filter(
@@ -309,12 +318,17 @@ export async function verify(bundle, options = {}) {
 
   if (bundle.terms) {
     const hash = sha256(canonical(bundle.terms));
+    const called =
+      bundle.arguments === undefined ? null : `sha256:${sha256(canonical(bundle.arguments))}`;
+    const asCalled = called === null || called === bundle.terms.argumentsHash;
     say(
       'terms',
-      hash === o.termsHash,
-      hash === o.termsHash
-        ? `${bundle.terms.tool}, ${bundle.terms.argumentsHash}`
-        : 'these terms are not the ones the offer names',
+      hash === o.termsHash && asCalled,
+      hash !== o.termsHash
+        ? 'these terms are not the ones the offer names'
+        : !asCalled
+          ? 'these arguments are not the ones the terms name'
+          : `${bundle.terms.tool}, ${bundle.terms.argumentsHash}${called ? ', which is these arguments' : ' (no arguments in the bundle)'}`,
     );
   } else say('terms', null, 'no terms in the bundle');
 
