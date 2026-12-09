@@ -317,13 +317,16 @@ trusts neither party. The form is x402's signed offers and receipts
   `x402/payment-response`: `resourceUrl`, `network`, `asset`, `payer`,
   `amount`, `transaction`, `issuedAt`, `termsId`, `termsHash`,
   `idempotencyKey`, the payment's `nonce`, `bound`, and `resultHash`:
-  SHA-256 over the JCS text of the result as the tool gave it.
+  SHA-256 over the JCS text of the result after the removal below.
 
-To get the result as the tool gave it, a verifier removes two members from
-the result's `_meta` and nothing else: `x402/payment-response`, and this
+The server, before it signs, and the verifier, before it checks, hash the
+same thing. Each takes the result and removes two members from its `_meta`
+and nothing else: `x402/payment-response`, and this
 extension's statement, which is the member keyed by the extension's
 identifier (`ai.inite/paid-calls` while the identifier is a vendor's). If
-`_meta` is then empty, it removes `_meta` too. Any other member of `_meta`
+`_meta` is then empty, it removes `_meta` too, and that holds for a server
+whose tool itself returned `_meta: {}`: a server that hashed the tool's raw
+output there would sign a hash no verifier computes. Any other member of `_meta`
 is the tool's own and stays in the hash. The rule names the statement by
 its role, so a new identifier changes the key to remove and no hash. The
 rule for an empty `_meta` is not a detail: the result of the call settled
