@@ -86,6 +86,8 @@ export class Execution {
   private vm!: QuickJSContext
   private alive = true
   private ticks = 0
+  /** Polls of the interpreter's interrupt counter the program has been let through. */
+  private steps = 0
   private wake = () => {}
   private readonly abort = new AbortController()
   private readonly deferreds: QuickJSDeferredPromise[] = []
@@ -103,12 +105,18 @@ export class Execution {
     return { amount: decimal(u), currency: this.settings.dimensions.cost!.currency }
   }
 
-  private amounts(v: { wallTimeMs: number; toolCalls: number; outputBytes: number; memoryBytes: number; cost: bigint }): Amounts {
+  /** What the tool calls and the steps so far come to. */
+  private cost(): bigint {
+    return this.spent + BigInt(this.steps) * this.admitted.stepPrice
+  }
+
+  private amounts(v: { wallTimeMs: number; toolCalls: number; outputBytes: number; memoryBytes: number; computeUnits?: number; cost: bigint }): Amounts {
     return {
       wallTimeMs: v.wallTimeMs,
       toolCalls: v.toolCalls,
       outputBytes: v.outputBytes,
       memoryBytes: v.memoryBytes,
+      ...(v.computeUnits !== undefined ? { computeUnits: v.computeUnits } : {}),
       ...(this.settings.dimensions.cost ? { cost: this.money(v.cost) } : {}),
     }
   }
@@ -138,13 +146,14 @@ export class Execution {
       receipt: {
         ...(disposition ? { disposition } : {}),
         programDigest: sha256(this.params.program),
-        limits: this.amounts({ ...limit, cost: costLimit }),
+        limits: this.amounts({ ...limit, ...(this.admitted.stepLimit !== undefined ? { computeUnits: this.admitted.stepLimit } : {}), cost: costLimit }),
         usage: this.amounts({
           wallTimeMs: status === 'running' ? Date.now() - this.startedAt : this.wallTimeMs,
           toolCalls: this.dispatched,
           outputBytes: this.outputBytes,
           memoryBytes: this.memoryPeak,
-          cost: this.spent,
+          ...(this.admitted.stepLimit !== undefined ? { computeUnits: this.steps } : {}),
+          cost: this.cost(),
         }),
         effects,
         trace,
@@ -215,7 +224,16 @@ export class Execution {
     runtime.setMemoryLimit(limit.memoryBytes + (limit.memoryBytes >> 2) + (1 << 20))
     runtime.setMaxStackSize(512 * 1024)
     const vm = (this.vm = runtime.newContext())
+    const { stepLimit, stepPrice } = this.admitted
     runtime.setInterruptHandler(() => {
+      // The step is refused before it is counted, so the receipt never says more than the limit.
+      // Steps come first and the clock second: where both would stop the program, the one that
+      // is the same on every machine is the one named.
+      if (!this.over() && stepLimit !== undefined) {
+        if (this.steps + 1 > stepLimit) this.exhausted('computeUnits')
+        else if (stepPrice > ZERO && this.cost() + stepPrice > costLimit) this.exhausted('cost')
+        else this.steps++
+      }
       if (!this.over() && Date.now() > this.deadline) this.exhausted('wallTimeMs')
       if (!this.over() && ++this.ticks % 8 === 0) this.sampleMemory()
       return this.over()
@@ -229,7 +247,8 @@ export class Execution {
             wallTimeMs: Math.max(0, this.deadline - Date.now()),
             toolCalls: limit.toolCalls - this.dispatched,
             outputBytes: limit.outputBytes,
-            ...(this.settings.dimensions.cost ? { cost: this.money(costLimit - this.spent) } : {}),
+            ...(stepLimit !== undefined ? { computeUnits: stepLimit - this.steps } : {}),
+            ...(this.settings.dimensions.cost ? { cost: this.money(costLimit - this.cost()) } : {}),
           }),
         ),
       ),
@@ -348,7 +367,7 @@ export class Execution {
     // Checked before dispatch, so never overshot.
     if (this.dispatched + 1 > limit.toolCalls) return this.exhausted('toolCalls'), this.never()
     const price = tool.price ? micros(tool.price) : ZERO
-    if (costDim && this.spent + price > costLimit) return this.exhausted('cost'), this.never()
+    if (costDim && this.cost() + price > costLimit) return this.exhausted('cost'), this.never()
 
     this.dispatched++
     this.spent += price

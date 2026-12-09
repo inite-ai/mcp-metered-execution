@@ -88,7 +88,11 @@ server that does not use the SDK.
   process does not see them.
 - `memoryBytes` usage is sampled, not exact, and can pass the limit by up to a
   quarter before the program is stopped.
-- No `computeUnits` dimension, no progress notifications.
+- `computeUnits` counts QuickJS's interrupt polls: about five thousand jumps
+  or calls to a unit, and nothing for the work inside one built-in call.
+  The count is the same on every run; it has been compared across two
+  builds of one version of the interpreter, not across versions.
+- No progress notifications.
 - In isolated mode every execution starts a thread and loads the interpreter
   again, about 40 ms; there is no pool. An execution whose thread had to be
   ended reports as `unknown` any call that finished after the thread's last

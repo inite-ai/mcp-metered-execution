@@ -65,7 +65,9 @@ function admit(params: RunParams, settings: ExecutorSettings, resolve: (name: st
   const { tools, prepareOnly } = admitTools(params, settings, resolve)
 
   const budget = params.budget ?? {}
-  const strangers = Object.keys(budget).filter((k) => !(DIMENSIONS as readonly string[]).includes(k) || (k === 'cost' && !settings.dimensions.cost))
+  const strangers = Object.keys(budget).filter(
+    (k) => !(DIMENSIONS as readonly string[]).includes(k) || (k === 'cost' && !settings.dimensions.cost) || (k === 'computeUnits' && !settings.dimensions.computeUnits),
+  )
   if (strangers.length) throw new ExecutionRejected('unsupported_dimension', `Not metered here: ${strangers.join(', ')}.`, { dimensions: strangers })
 
   const limit = {} as Admitted['limit']
@@ -76,7 +78,17 @@ function admit(params: RunParams, settings: ExecutorSettings, resolve: (name: st
       throw new ExecutionRejected('unsupported_dimension', `budget.${d} must be a non-negative number.`, { dimensions: [d] })
     limit[d] = Math.min(asked ?? dim.default ?? dim.max, dim.max)
   }
+  const stepDim = settings.dimensions.computeUnits
+  let stepLimit: number | undefined
+  if (stepDim) {
+    const asked = budget.computeUnits
+    if (asked !== undefined && (typeof asked !== 'number' || !Number.isInteger(asked) || asked < 0))
+      throw new ExecutionRejected('unsupported_dimension', 'budget.computeUnits must be a non-negative integer.', { dimensions: ['computeUnits'] })
+    stepLimit = Math.min((asked as number | undefined) ?? stepDim.default ?? stepDim.max, stepDim.max)
+  }
   const costDim = settings.dimensions.cost
+  // Steps are sold only where cost is metered: a price with no currency is no price.
+  const stepPrice = stepDim?.price && costDim ? micros(stepDim.price) : BigInt(0)
   let costLimit = BigInt(0)
   if (costDim) {
     const asked = budget.cost as Money | undefined
@@ -85,7 +97,7 @@ function admit(params: RunParams, settings: ExecutorSettings, resolve: (name: st
     const want = asked !== undefined ? micros(asked.amount) : micros(costDim.default ?? costDim.max)
     costLimit = want < max ? want : max
   }
-  return { tools, prepareOnly, limit, costLimit, trace: params.trace ?? 'digest' }
+  return { tools, prepareOnly, limit, ...(stepLimit !== undefined ? { stepLimit } : {}), stepPrice, costLimit, trace: params.trace ?? 'digest' }
 }
 
 interface Entry {

@@ -134,7 +134,7 @@ A server declares the extension in the `server/discover` result:
           "toolCalls":    { "max": 100,   "default": 20 },
           "outputBytes":  { "max": 65536, "default": 16384 },
           "memoryBytes":  { "max": 67108864 },
-          "computeUnits": { "max": 1000000000, "unit": "com.example/fuel" },
+          "computeUnits": { "max": 100000, "default": 2000, "unit": "quickjs-interrupt", "price": "0.000001" },
           "cost":         { "max": "1.00", "currency": "USD" }
         },
         "effects": ["read", "write"],
@@ -270,8 +270,48 @@ Dimensions defined by this revision:
 | `toolCalls`    | calls                        | Nested calls dispatched, whatever their outcome.                       | before dispatch     |
 | `outputBytes`  | bytes                        | The program's output, serialized as UTF-8 JSON.                        | at completion       |
 | `memoryBytes`  | bytes                        | Peak sandbox memory.                                                   | by interruption     |
-| `computeUnits` | named by the server's `unit` | Runtime-defined work (instructions, fuel).                             | by interruption     |
+| `computeUnits` | named by the server's `unit` | Work the runtime counts and a clock does not: see Compute units.          | before the unit     |
 | `cost`         | decimal string + ISO 4217    | What the server charges for nested calls and for the execution itself. | before dispatch     |
+
+##### Compute units
+
+A tool call has a price a server can state. The computation between calls
+does not: a program may loop twice or two million times. Time is the
+obvious measure and the wrong one to charge by, because no two runs take
+the same time and nobody can check it. `computeUnits` is the measure that
+can be checked.
+
+- **A unit is counted by the runtime, not by a clock.** The same program,
+  with the same input and the same tool results, MUST use the same number
+  of units on every run and every machine. A server that cannot promise
+  that MUST NOT offer the dimension.
+- **`unit` names what is counted**, exactly enough for someone else to
+  count it: the interpreter and its counter. The capability carries it
+  (`"unit": "quickjs-interrupt"`). A receipt's `usage.computeUnits` is then
+  a claim that can be tested by running the program again in that
+  interpreter with the same tool results. A receipt of this revision does
+  not carry the results (it carries their sizes), so a caller who means to
+  test it has to have kept them; see the open questions.
+- **`price`, if present, is what one unit costs**, a decimal string in the
+  currency of `cost`. `usage.cost` is then the prices of the calls plus
+  `usage.computeUnits` times `price`, and a caller can add it up from the
+  receipt. Without `price` the units are a limit and cost nothing.
+- **A unit is refused before it is counted.** `usage.computeUnits` never
+  exceeds the limit, and where units are sold `usage.cost` never exceeds
+  the cost limit: a payment signed for a ceiling is never settled above it
+  because of computation.
+- **Where units and the clock would both stop a program, the units are
+  named**, so the same program ends the same way everywhere.
+- **`wallTimeMs` stays a limit and SHOULD NOT be a price.** It bounds what
+  units do not see.
+
+What units do not see is real. A counter in an interpreter sees the
+program's own jumps and calls; it does not see the work inside one built-in
+call. In the reference, a program that builds a string of five megabytes
+with one call uses the units of a program that does nothing. `memoryBytes`,
+`outputBytes` and `wallTimeMs` bound that work; they do not price it. An
+exact count (every instruction of the interpreter itself, as WebAssembly
+runtimes count fuel) is the stronger form and is an open question.
 
 Rules:
 
@@ -881,7 +921,14 @@ revision `2026-07-28` through `createMcpHandler`:
   `unknown`, an execution never runs twice).
 
 It meters `wallTimeMs`, `toolCalls`, `outputBytes`, `memoryBytes` and `cost`,
-and does not offer `computeUnits`.
+and `computeUnits` where the server's settings name the dimension. Its unit
+is `quickjs-interrupt`: one poll of QuickJS's interrupt counter, which the
+interpreter counts down on calls and backward jumps. Measured: a loop of a
+million additions is 201 units on every run, in process and on a thread,
+on the release and the debug build of the interpreter; a program that
+never ends stops at exactly its limit; sold units stop exactly at the cost
+limit. Ten tests (`reference/test/steps.test.ts`). It is coarse, about five
+thousand jumps to a unit, and it does not see work inside a built-in call.
 
 Two things the implementation taught that the text now reflects:
 
@@ -1033,3 +1080,15 @@ sample, and the difference in accuracy is not significant at this size.
     SEP-2495 (event-driven tool invocation, which this draft has not been
     read against) is open. Standing grants are in
     the TypeScript implementation only.
+18. **An exact count.** `quickjs-interrupt` counts jumps and calls, not
+    work. The exact form counts every instruction of the interpreter
+    itself, which needs an interpreter built to count (WebAssembly fuel, or
+    a counter compiled into the bytecode loop). Whether the unit should be
+    one the standard names, so that receipts from two servers can be
+    compared, or stays the server's own, is open; so is who publishes the
+    interpreter build a unit refers to.
+19. **Checking a count needs the results.** Units depend on what the tools
+    answered. A receipt carries the size of each result and not the
+    result, so a caller cannot run the program again from the receipt
+    alone. A digest of each result in the trace would let a caller who
+    kept the results show they are the ones the count rests on.

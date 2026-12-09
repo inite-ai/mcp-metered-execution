@@ -63,6 +63,14 @@ export interface ExecutorSettings {
     outputBytes: Dim
     memoryBytes: Dim
     cost?: { max: string; default?: string; currency: string }
+    /**
+     * Computation between tool calls, counted by the interpreter and not by a clock: the same
+     * program with the same input and the same tool results uses the same number of steps on
+     * every machine. `unit` names what one step is, so a receipt can be checked by running the
+     * program again in the same interpreter. `price` is what one step costs, in the cost
+     * dimension's currency; a server that counts steps and does not sell them leaves it out.
+     */
+    computeUnits?: Dim & { unit: string; price?: string }
   }
   effects: Effect[]
   receiptTtlMs: number
@@ -124,6 +132,8 @@ export interface Amounts {
   toolCalls: number
   outputBytes: number
   memoryBytes: number
+  /** Present where the server meters steps. */
+  computeUnits?: number
   cost?: Money
 }
 
@@ -201,7 +211,12 @@ export function decimal(u: bigint): string {
   return (u / MICRO).toString() + (frac ? '.' + frac : '')
 }
 
-export const DIMENSIONS = ['wallTimeMs', 'toolCalls', 'outputBytes', 'memoryBytes', 'cost'] as const
+export const DIMENSIONS = ['wallTimeMs', 'toolCalls', 'outputBytes', 'memoryBytes', 'computeUnits', 'cost'] as const
+/**
+ * What one step is in this reference: one poll of QuickJS's interrupt counter, which the
+ * interpreter decrements on every call and every backward jump and polls when it reaches zero.
+ */
+export const STEP_UNIT = 'quickjs-interrupt'
 export const NUMERIC = ['wallTimeMs', 'toolCalls', 'outputBytes', 'memoryBytes'] as const
 
 /** What the check before anything runs leaves for the execution: the tools it may call and its limits. */
@@ -210,6 +225,10 @@ export interface Admitted {
   /** Tools the program may prepare and may not call. */
   prepareOnly: Set<string>
   limit: Record<(typeof NUMERIC)[number], number>
+  /** Undefined where steps are not metered. */
+  stepLimit?: number
+  /** What one step costs, in millionths of the currency. Zero where steps are not sold. */
+  stepPrice: bigint
   costLimit: bigint
   trace: TraceLevel
 }
