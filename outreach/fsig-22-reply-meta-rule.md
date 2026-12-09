@@ -6,6 +6,6 @@ The draft now says it as you put it. A verifier removes two members of the resul
 
 @frostyhand, the Lightning addition and both ways of filling `h` are in the draft as yours, left to the call. I lean to the payment hash: it needs no key from the client before the invoice exists.
 
-Commit: inite-ai/mcp-metered-execution@COMMIT
+Commit: inite-ai/mcp-metered-execution@e2b5497
 
 Drafted with AI assistance (Claude); the code and the runs are ours.
