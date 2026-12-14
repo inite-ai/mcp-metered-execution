@@ -396,3 +396,29 @@ test('resultHash: the gateway’s two members go, and an emptied _meta with them
   assert.equal(resultHash(own), sha({ ...answer, _meta: { 'example.com/trace': 'abc' } }));
   assert.notEqual(resultHash(own), right);
 });
+
+test('FSIG #22 case 9b: the recovered answer still matches the original receipt', async () => {
+  const kept = JSON.parse(readFileSync(new URL('./fixtures/base-mainnet-call.json', import.meta.url)));
+  const signed = payloadOf(kept.receipt).resultHash;
+  assert.equal(resultHash(kept.result), signed);
+
+  // Model just the lookup response. The original tool result travels inside it.
+  const lookup = { outcome: 'occurred', replayed: true, answer: structuredClone(kept.result) };
+  const statement = lookup.answer._meta['ai.inite/paid-calls'];
+  assert.equal(statement.receipt.signature, kept.receipt);
+  assert.equal(resultHash(lookup.answer), signed);
+  const recovered = await outcome({ ...kept, receipt: statement.receipt.signature, result: lookup.answer });
+  assert.equal(recovered.receipt, true);
+  assert.equal(recovered.answer, true);
+  // A same-payment x402 retry can also mark the excluded charge statement.
+  statement.replayed = true;
+  assert.equal(resultHash(lookup.answer), signed);
+  statement.replayed = false;
+
+  // Adding #20 metadata after signing changes the answer, even with the same content.
+  lookup.answer._meta['io.github.kingyewchoo/call-outcome'] = { outcome: 'occurred' };
+  assert.equal(resultHash(lookup.answer), 'bfd1f166db6ae06a0846c9c02121ed8a05c08eafe265d53e51b1946b13b3b5b2');
+  const checks = await outcome({ ...kept, result: lookup.answer });
+  assert.equal(checks.receipt, true);
+  assert.equal(checks.answer, false);
+});

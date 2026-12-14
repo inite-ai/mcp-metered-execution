@@ -167,10 +167,13 @@ Rules:
   arguments never carry it.
 - A key pays for one call, once, with every method. A server MUST NOT charge
   twice under one key of one caller.
-- A key that already carries a charge opens nothing. A server MUST answer it,
-  before it does any work, in one of two ways: with the result of the call
+- If a method forbids reusing a payment credential, the server MUST
+  reject a spent credential without returning a saved answer. Recovery
+  needs a separate lookup (see rule 4 under Rails where the client settles).
+- On a permitted retry, a key that already carries a charge opens nothing.
+  Before doing any work, a server MUST return either the result of the call
   the key paid for and that call's statement marked `replayed`, if it kept
-  that result and the request is the same call; or with `key_used` (see
+  that result and the request is the same call, or `key_used` (see
   Errors). It MUST NOT run the call again for the one charge: a repeat that
   runs is the tool used a second time for nothing, as often as the caller
   cares to repeat. The same call means the same method and the same
@@ -179,8 +182,8 @@ Rules:
   client that lost the first answer knows it paid once. To a different call
   it says only that the key is used.
 - A server SHOULD keep the result for as long as it remembers the key. A
-  caller told only that its key is used has paid and holds nothing, and its
-  one way to the result is to pay again under a new key. A measurement of
+  caller told only that its key is used has paid and holds nothing.
+  A new key would buy another execution. A measurement of
   agents paying by x402 (github.com/frostyhand/pay-twice, simulated seller
   and wallet) found that a seller's answer after a settled payment decides
   whether the agent signs a second one. A kept result is the client's
@@ -326,8 +329,9 @@ extension's statement, which is the member keyed by the extension's
 identifier (`ai.inite/paid-calls` while the identifier is a vendor's). If
 `_meta` is then empty, it removes `_meta` too, and that holds for a server
 whose tool itself returned `_meta: {}`: a server that hashed the tool's raw
-output there would sign a hash no verifier computes. Any other member of `_meta`
-is the tool's own and stays in the hash. The rule names the statement by
+output there would sign a hash no verifier computes. Every other member of
+`_meta` stays in the hash, including any supplied by another extension.
+The rule names the statement by
 its role, so a new identifier changes the key to remove and no hash. The
 rule for an empty `_meta` is not a detail: the result of the call settled
 on Base (below) hashes to `589105c0…5e3508` with `_meta` removed and to
@@ -489,8 +493,10 @@ and this extension's authorization with `method: "x402"`, `max` and
    held to. A server MUST compute it for every paid call and MUST refuse,
    with `invalid_payment`, a key it has seen with another fingerprint or with
    another payment. A server MUST NOT settle a payment for any call but the
-   one whose fingerprint it was presented with. Because the terms are in the
-   fingerprint, a retry after the price or the payee changed takes a new key.
+   one whose fingerprint it was presented with. For a charged key, check
+   the call and payment against the saved purchase before consulting today's
+   prices. A change of price or payee cannot change what the caller already
+   bought. Only a separately approved purchase takes a fresh key.
 5. **Verify, run, settle.** The server verifies the payment (signature,
    unused, funded) before it runs the tool and settles after. It SHOULD also
    run the settlement as a simulation before the tool, and refuse a call
@@ -507,7 +513,10 @@ and this extension's authorization with `method: "x402"`, `max` and
    `validBefore`, a signed authorization the server did not settle can be
    settled by whoever holds it. A payer MUST count it against its limits
    until it expires or is seen used. A server SHOULD ask for the shortest
-   validity that covers the call (`maxTimeoutSeconds`).
+   validity that covers the call (`maxTimeoutSeconds`). This duration
+   helps set the payment window. An optional `validUntil` would say how
+   long the seller honours a price. Neither extends the other. For example,
+   a five-minute quote cannot extend a sixty-second authorization.
 7. **The statement names the settlement.** `charged` is the amount settled.
    `settlement` repeats `transaction`, `network` and `payer` from the
    `SettlementResponse`. If the server answered before the transaction was
@@ -527,6 +536,13 @@ itself refuses a second settlement of the same call, and anyone holding the
 request can check that a transfer paid for it. No x402 scheme derives the
 nonce today; this would have to be agreed there, not here.
 
+When a signed offer is present, the host checks its `resourceUrl` against
+the intended resource. The wallet checks the [EIP-712 domain](https://eips.ethereum.org/EIPS/eip-712)
+against the contract on the selected chain. For [x402 exact](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_evm.md)
+that contract is the token for EIP-3009 and Permit2 for a Permit2 signature.
+Two servers taking the same token on the same chain by EIP-3009 share
+that domain and can have different origins.
+
 **What a payer checks before it signs** (the host or the wallet acting for
 it, never the model): the terms are a scheme, network and asset it supports;
 the amount is within `max`, within its limit per payment and within what is
@@ -535,10 +551,10 @@ and the payee is one it allows. An allow-list of origins is not enough: the
 origin says who asked and `payTo` says who is paid, so the list SHOULD hold
 both. Whose limits these are depends on whose money it is: a person's, set
 where the model cannot reach, for an agent spending a person's money; the
-agent's own for an agent that owns its wallet. One request paid under two
-schemes is two payments: a payer that derives its nonce from the request
-MUST include the scheme, since each scheme has its own ledger of spent
-nonces.
+agent's own for an agent that owns its wallet. Each scheme has its own
+ledger of spent nonces. A payer using the bound nonce defined above MUST
+keep the original scheme with the purchase and MUST NOT sign again under
+the same key, even if offered another scheme.
 
 ### Rails where the client settles (proposed, not built)
 
@@ -548,8 +564,8 @@ evidence of it: a Lightning invoice, an EIP-3009 authorization the wallet
 submits, a plain transfer, a bank payment. Money has then moved before the
 server sees anything, so a mismatch of terms costs a refund and not a
 released claim. Five rules were proposed for that side in the review of
-this text (frostyhand, FSIG issue 22, 2026-12-09), and this draft takes
-them as written:
+this text (frostyhand, FSIG issue 22, 2026-12-09). Rule 4 incorporates
+[the proposed split of case 9](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7677431754).
 
 1. The terms ride inside the payment where the rail has a slot: the bound
    nonce where the client signs; on Lightning the invoice's description
@@ -570,16 +586,51 @@ them as written:
    moving under other terms.
 3. The server confirms the payment with the rail, not from the client's
    word, before the tool runs.
-4. A proof is spent once. The same proof again gets the kept answer,
-   `replayed`.
+4. A proof is spent once. If the method permits resubmission, the same
+   caller presenting the same call and proof gets the kept answer marked
+   `replayed`, or `key_used` if the answer is gone. If the method forbids
+   resubmission, reject the duplicate. Neither path runs the tool or moves
+   money again. Losing the reply never authorizes a second payment.
 5. A paid call that does not run gets a signed receipt that says so:
    `termsHash`, the key, the rail's reference, no `resultHash`, and the
    outcome `not_executed` (the word [metered execution](0000-metered-execution.md)
    uses for an execution that did nothing). Where the server settles this
    case does not arise: a call that does not run is not settled.
 
-Of these, INITE's gateway has rule 4 and nothing else: it has no rail on
-which the client settles.
+#### Recovering a lost answer (proposed)
+
+[MPP over MCP §§12.2 and 12.4](https://paymentauth.org/draft-payment-transport-mcp-00#section-12.2)
+requires rejection of a credential for a used challenge and bars the
+client from keeping the credential beyond immediate use. Two tests follow.
+In each, count payments on the ledger and executions at the tool.
+Both counts must be one.
+
+- **9a. Duplicate delivery.** Deliver the paid request twice in the
+  harness. The second delivery fails the credential check.
+- **9b. Lost reply.** Drop the successful reply and start a fresh session.
+  Before sending the original call, the host durably saves the
+  [#20](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/20)
+  `operationKey` with the approved purchase and payment idempotency key.
+  It asks for the outcome under that key without a payment credential.
+  The server authenticates the original caller, checks current access
+  and matches the saved call and payment. Possession of the key alone
+  gives no access.
+
+In 9b the proposed addition to `occurred` is the saved answer and original
+signed receipt, when available. Put `replayed` on the lookup response.
+Check both the dropped and recovered answers against the original
+`resultHash`. Adding lookup metadata to the saved answer changes that hash.
+An `occurred` record alone says the tool ran. It cannot reconstruct an
+answer the server discarded.
+
+On `unknown`, `expired` or a missing record, hold the purchase for
+reconciliation. Even `none` for the tool leaves a client-submitted
+transfer to check separately.
+
+INITE's gateway supports the same-payment retry with x402. It implements
+neither a client-settled method nor this lookup. The
+[verifier test](../verify/paid-call.test.mjs) checks only the receipt and
+answer part of 9b on a saved x402 call.
 
 ### Agents that pay, agents that are paid
 
@@ -639,7 +690,7 @@ program digest, the calls and their prices from the server's own statement.
 | -------- | ----------------- | ----------------------------------------------------------- |
 | `-32402` | see Refusal       | The call was not run for want of payment.                   |
 | `-32602` | `invalid_payment` | The authorization is malformed (a number where a decimal string belongs, an empty key), or, with `x402`, its key was seen with another call or another payment. |
-| `-32602` | `key_used`        | The key already carries a charge. `data.sameCall` says whether it was for this call; if so `data.charged` and `data.chargedAt` say what and when. The fix is a new key, not a payment. |
+| `-32602` | `key_used`        | The key already carries a charge. `data.sameCall` says whether it was for this call. If so, `data.charged` and `data.chargedAt` say what and when. A client MUST NOT automatically retry with a fresh key. |
 
 ## Rationale
 
@@ -789,10 +840,12 @@ of it turned up.
 8. **Many small calls outside a program.** x402 specifies a
    `batch-settlement` scheme. Its fit with a charge statement per call was
    not examined.
-9. **Which side settles, said in the terms.** Proposed in the review: one
-   member in a method's entry, `"settles": "server"` or `"client"`, so that a
-   host knows whether its own check is the last one. Not in the gateway
-   until the name is agreed.
+9. **Which side settles, said in the terms.** Put `"settles": "server"`
+   or `"client"` on each offered credential option? One method can allow
+   both. For a non-zero [Tempo charge](https://paymentauth.org/draft-tempo-charge-00#section-4.5)
+   the server broadcasts a signed transaction in pull mode and the client
+   broadcasts in push mode. The host needs to know which before it pays.
+   This field remains a proposal.
 10. **A deadline and a slow payment.** Where the client settles and the
    rail is slow, whether `validUntil` is held against the rail's own time
    of payment or the time the server saw it. This draft leans to the

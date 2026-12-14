@@ -6,7 +6,7 @@ dependencies.
 
     node verify/paid-call.mjs verify/fixtures/demo.json
     node verify/paid-call.mjs bundle.json --rpc https://mainnet.base.org --fetch-did
-    node --test verify/
+    node --test verify/paid-call.test.mjs
 
 A bundle is a JSON object:
 
