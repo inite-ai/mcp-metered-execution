@@ -23,7 +23,7 @@
  *                 the receipt charges no more than the offer
  *   5. terms      `terms` hashes to the `termsHash` both name, and
  *                 `arguments` to the `argumentsHash` in the terms (if given)
- *   6. payer      the payment's nonce is SHA-256(JCS({idempotencyKey, termsHash})):
+ *   6. payer      the payment's nonce is SHA-256(JCS({operationKey, termsHash})) for receipt v2:
  *                 the payer's own signature covers these terms
  *   7. answer     `result` hashes to the receipt's `resultHash` (if given).
  *                 Hashed without `_meta["x402/payment-response"]` and without
@@ -95,20 +95,35 @@ export function canonical(value) {
 
 const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
 
-export const boundNonce = (termsHash, idempotencyKey) =>
-  `0x${sha256(canonical({ idempotencyKey, termsHash }))}`;
+export const boundNonce = (termsHash, operationKey) =>
+  `0x${sha256(canonical({ operationKey, termsHash }))}`;
+
+// Historical evidence is immutable. Only the signed receipt version chooses
+// the digest. Never try a second key or a second spelling after a mismatch.
+export function receiptNonce(receipt) {
+  const { version, operationKey, idempotencyKey, termsHash } = receipt;
+  if (version === 2 && typeof operationKey === 'string' && /^[A-Za-z0-9_-]{16,128}$/.test(operationKey) && !Object.hasOwn(receipt,'idempotencyKey'))
+    return boundNonce(termsHash, operationKey);
+  if (version === 1 && typeof idempotencyKey === 'string' && idempotencyKey && !Object.hasOwn(receipt,'operationKey'))
+    return `0x${sha256(canonical({ idempotencyKey, termsHash }))}`;
+  return null;
+}
 
 /**
  * The result as the seller's tool gave it: without the two `_meta` members the
  * gateway adds, and without `_meta` itself when nothing else is in it (an
  * empty `_meta: {}` would hash differently from none).
  */
-export function resultHash(result) {
+export function canonicalResult(result) {
   const { _meta, ...rest } = result;
   const kept = Object.entries(_meta && typeof _meta === 'object' ? _meta : {}).filter(
     ([k]) => k !== PAID_CALLS && k !== X402_RESPONSE,
   );
-  return sha256(canonical(kept.length ? { ...rest, _meta: Object.fromEntries(kept) } : rest));
+  return canonical(kept.length ? { ...rest, _meta: Object.fromEntries(kept) } : rest);
+}
+
+export function resultHash(result) {
+  return sha256(canonicalResult(result));
 }
 
 /** `https://host/a/b` as did:web, which resolves to `https://host/a/b/did.json`. */
@@ -262,12 +277,22 @@ async function onChain(rpc, receipt, offer, fetcher) {
 
 /**
  * Every check with its outcome: `ok` true, false, or null for a check that
- * was not made, with the reason in `detail`.
+ * was not made, with the reason in `detail`. Optional onCompare receives
+ * the exact comparison inputs for local inspection. Canonical JSON can
+ * contain private tool data. Only opt in for evidence safe to display.
  */
 export async function verify(bundle, options = {}) {
   const fetcher = options.fetch ?? fetch;
   const checks = [];
   const say = (name, ok, detail) => checks.push({ name, ok, ...(detail ? { detail } : {}) });
+  // Derive the verdict and the optional explanation from the same operands.
+  const matches = (metric, input, expected) => {
+    const digest = sha256(input);
+    const actual = metric === 'argumentsHash' ? 'sha256:' + digest : digest;
+    const ok = actual === expected;
+    options.onCompare?.({ metric, input, expected, actual, ok });
+    return ok;
+  };
   const offer = open(bundle.offer);
   const receipt = open(bundle.receipt);
   if (!offer || !receipt) {
@@ -295,8 +320,10 @@ export async function verify(bundle, options = {}) {
   say('key', !keyProblem, keyProblem ?? `${offer.header.kid}`);
   const jwk = method?.publicKeyJwk;
 
-  say('offer', Boolean(jwk) && signedBy(offer, jwk), 'the seller signed the offer');
-  say('receipt', Boolean(jwk) && signedBy(receipt, jwk), 'the seller signed the receipt');
+  for (const [name, document] of Object.entries({ offer, receipt })) {
+    const valid = Boolean(jwk) && signedBy(document, jwk);
+    say(name, valid, valid ? `the seller signed the ${name}` : `the ${name} signature did not verify`);
+  }
 
   const o = offer.payload;
   const r = receipt.payload;
@@ -317,36 +344,44 @@ export async function verify(bundle, options = {}) {
   );
 
   if (bundle.terms) {
-    const hash = sha256(canonical(bundle.terms));
-    const called =
-      bundle.arguments === undefined ? null : `sha256:${sha256(canonical(bundle.arguments))}`;
-    const asCalled = called === null || called === bundle.terms.argumentsHash;
+    const validTerms = matches('termsHash', canonical(bundle.terms), o.termsHash);
+    const hasArguments = bundle.arguments !== undefined;
+    const asCalled = !hasArguments ||
+      matches('argumentsHash', canonical(bundle.arguments), bundle.terms.argumentsHash);
     say(
       'terms',
-      hash === o.termsHash && asCalled,
-      hash !== o.termsHash
+      validTerms && asCalled,
+      !validTerms
         ? 'these terms are not the ones the offer names'
         : !asCalled
           ? 'these arguments are not the ones the terms name'
-          : `${bundle.terms.tool}, ${bundle.terms.argumentsHash}${called ? ', which is these arguments' : ' (no arguments in the bundle)'}`,
+          : `${bundle.terms.tool}, ${bundle.terms.argumentsHash}${hasArguments ? ', which is these arguments' : ' (no arguments in the bundle)'}`,
     );
   } else say('terms', null, 'no terms in the bundle');
 
-  const nonce = boundNonce(r.termsHash, r.idempotencyKey);
+  const nonce = receiptNonce(r);
+  const bound = nonce !== null && same(nonce, r.nonce);
   say(
     'payer',
-    same(nonce, r.nonce),
-    same(nonce, r.nonce)
+    bound,
+    bound
       ? `the payer signed nonce ${r.nonce}, which is these terms and this key`
       : 'the payment’s nonce does not name these terms: the payer signed the money only',
   );
 
-  if (bundle.result) {
-    const hash = resultHash(bundle.result);
+  if (r.outcome === 'not_executed') {
+    const conflict = Object.hasOwn(r, 'resultHash') || Object.hasOwn(bundle, 'result');
     say(
       'answer',
-      hash === r.resultHash,
-      hash === r.resultHash ? `sha-256 ${hash}` : 'this is not the answer the receipt names',
+      !conflict,
+      conflict ? 'not_executed conflicts with result or resultHash' : 'no answer or resultHash, as required',
+    );
+  } else if (bundle.result) {
+    const validResult = matches('resultHash', canonicalResult(bundle.result), r.resultHash);
+    say(
+      'answer',
+      validResult,
+      validResult ? `sha-256 ${r.resultHash}` : 'this is not the answer the receipt names',
     );
   } else say('answer', null, 'no result in the bundle');
 
@@ -358,14 +393,25 @@ export async function verify(bundle, options = {}) {
     const seen = await onChain(options.rpc, r, o, fetcher).catch((e) => ({
       problem: `the node failed: ${e.message}`,
     }));
-    say(
-      'chain',
-      !seen.problem,
-      seen.problem ?? `${r.transaction} spent the nonce and paid ${r.amount}, by ${seen.how}`,
-    );
+    if ('how' in seen) say('chain', true, `${r.transaction} spent the nonce and paid ${r.amount}, by ${seen.how}`);
+    else say('chain', false, seen.problem);
   }
 
   return { ok: checks.every((c) => c.ok !== false), checks, offer: o, receipt: r };
+}
+
+// Verification can succeed for a paid call that never ran. Never present
+// an unverified receipt as the outcome, or infer delivery from a payment.
+export function receiptSummary(report) {
+  if (!report.ok) return 'Receipt outcome unverified. Evidence checks failed.';
+  const { outcome, reason } = report.receipt;
+  if (outcome === 'not_executed') {
+    const why = reason === 'paid_after_validUntil' ? ' (paid_after_validUntil)' : '';
+    return `Receipt outcome  not_executed${why}. No tool run. Reconcile payment before retrying.`;
+  }
+  const label = outcome === 'executed' ? 'executed' : outcome === undefined ? 'unspecified' : 'unrecognized';
+  const checked = report.checks.some(c => c.name === 'answer' && c.ok === true);
+  return `Receipt outcome  ${label}. ${checked ? 'Answer matches the receipt.' : 'Answer unavailable for verification.'}`;
 }
 
 async function main(argv) {
@@ -377,6 +423,7 @@ async function main(argv) {
   const rpc = argv.includes('--rpc') ? argv[argv.indexOf('--rpc') + 1] : undefined;
   const bundle = JSON.parse(readFileSync(file, 'utf8'));
   const outcome = await verify(bundle, { rpc, fetchDid: argv.includes('--fetch-did') });
+  console.log(receiptSummary(outcome));
   for (const c of outcome.checks) {
     const mark = c.ok === true ? 'ok  ' : c.ok === false ? 'FAIL' : 'skip';
     console.log(`${mark}  ${c.name.padEnd(10)} ${c.detail ?? ''}`);
@@ -384,7 +431,7 @@ async function main(argv) {
   const skipped = outcome.checks.filter((c) => c.ok === null).map((c) => c.name);
   console.log(
     outcome.ok
-      ? `\nEvery check made has passed.${skipped.length ? ` Not checked: ${skipped.join(', ')}.` : ''}`
+      ? `\nEvidence checks passed.${skipped.length ? ` Not checked: ${skipped.join(', ')}.` : ''}`
       : '\nNot proven.',
   );
   process.exit(outcome.ok ? 0 : 1);

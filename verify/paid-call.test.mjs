@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { boundNonce, canonical, didOf, didUrl, resultHash, verify } from './paid-call.mjs';
+import { boundNonce, receiptNonce, canonical, didOf, didUrl, receiptSummary, resultHash, verify } from './paid-call.mjs';
 
 /**
  * fixtures/demo.json is what a buyer kept from one call on the INITE gateway
@@ -33,16 +35,60 @@ test('a call from the gateway is proven without trusting either side', async () 
   });
 });
 
+// frostyhand's public buyer bundles in FSIG #22, comment 7720870782.
+const sepolia = n => new URL(`./fixtures/base-sepolia-case-${n}.json`, import.meta.url);
+test('the CLI leads with the signed outcome even when both bundles verify', () => {
+  const cli = fileURLToPath(new URL('./paid-call.mjs', import.meta.url));
+  const run = n => execFileSync(process.execPath, [cli, fileURLToPath(sepolia(n))], { encoding: 'utf8' });
+  assert.match(run(7), /^Receipt outcome  executed\. Answer matches the receipt\./);
+  const late = run(10);
+  assert.match(late, /^Receipt outcome  not_executed \(paid_after_validUntil\)\. No tool run\./);
+  assert.match(late, /Evidence checks passed\. Not checked: chain/);
+  assert.doesNotMatch(late, /Answer matches/);
+});
+
+test('a not_executed receipt cannot cover an answer or name its hash', async () => {
+  const late = JSON.parse(readFileSync(sepolia(10)));
+  const appended = await verify({ ...late, result: bundle().result });
+  assert.equal(appended.ok, false);
+  assert.equal(appended.checks.find(c => c.name === 'answer').ok, false);
+  const edited = withPayload(late.receipt, p => ({ ...p, resultHash: '00'.repeat(32) }));
+  const forged = await verify({ ...late, receipt: edited });
+  assert.equal(forged.checks.find(c => c.name === 'answer').ok, false);
+  assert.match(receiptSummary(forged), /unverified/);
+  assert.doesNotMatch(receiptSummary(forged), /not_executed/);
+});
+
+test('a missing answer alone says nothing about the execution outcome', async () => {
+  const older = bundle();
+  delete older.result;
+  assert.match(receiptSummary(await verify(older)), /unspecified\. Answer unavailable/);
+  const executed = JSON.parse(readFileSync(sepolia(7)));
+  delete executed.result;
+  assert.match(receiptSummary(await verify(executed)), /executed\. Answer unavailable/);
+});
+
 test('Dera219’s vectors for the bound nonce (FSIG issue 22)', () => {
   const terms = 'fb8527c97ef028313b85610802fbbbd3fb6d766d218a9db4d3c2d2a95623bd6b';
   assert.equal(
-    boundNonce(terms, '75dccc19c8f705c3250a582b39f22d08'),
+    receiptNonce({version:1, termsHash:terms,idempotencyKey:'75dccc19c8f705c3250a582b39f22d08'}),
     '0x7b980e8ff493369e379ebccc4d01e7bfd18b1303c4d0be02e296410281a417f7',
   );
   assert.equal(
-    boundNonce(terms, 'ebb338f840434ac509b920e436a96729'),
+    receiptNonce({version:1, termsHash:terms,idempotencyKey:'ebb338f840434ac509b920e436a96729'}),
     '0x62e50d82b620cac2cebb365c911740c9fbcc45ee5cb506aecd24f288e032f744',
   );
+});
+
+test('v2 commits to operationKey only, without trying other versions or names', () => {
+  const termsHash = 'fb8527c97ef028313b85610802fbbbd3fb6d766d218a9db4d3c2d2a95623bd6b';
+  const operationKey = '75dccc19c8f705c3250a582b39f22d08';
+  const receipt = {version:2, operationKey, termsHash};
+  assert.equal(boundNonce(termsHash, operationKey), '0x367c1f5aee3bcb61450bf7e4e06c5a63303cad51ffb98e8574dce89da6ffcf72');
+  assert.equal(receiptNonce(receipt),boundNonce(termsHash,operationKey));
+  assert.equal(receiptNonce({...receipt,idempotencyKey:operationKey}),null);
+  assert.equal(receiptNonce({...receipt,version:1}),null);
+  assert.equal(receiptNonce({...receipt,version:3}),null);
 });
 
 test('a seller cannot raise the amount of an offer it signed', async () => {

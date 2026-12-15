@@ -10,7 +10,7 @@
 | Author(s)   | Mikhail Savchenko (mikefluff.com), INITE                           |
 | Sponsor     | None yet                                                           |
 | Extension   | `ai.inite/paid-calls` (unofficial, vendor-prefixed)                |
-| Revision    | 0.1.0, written against protocol revision `2026-07-28`              |
+| Revision    | 0.3.0, written against protocol revision `2026-07-28`              |
 | Related     | SEP-2007 (dormant), x402 v2 MCP transport, `ai.inite/metered-execution` |
 
 > **Disclosure.** This draft was prepared with AI assistance. It describes a
@@ -78,7 +78,7 @@ A server declares the extension in `capabilities.extensions`:
 | --------- | ----------------------------------------------------------------------------------------- |
 | `units`   | Units the server prices in: an ISO 4217 code, an asset as a CAIP-19 identifier, or a unit of its own under a reverse-DNS name. |
 | `methods` | Payment methods the server accepts, in the server's order of preference.                  |
-| `keyLifetime` | Optional. The least time, in seconds, for which the server remembers a charged `idempotencyKey` (see Authorizing a spend). Absent: it does not forget. |
+| `keyLifetime` | Optional. The least time, in seconds, for which the server remembers a charged `operationKey` (see Authorizing a spend). Absent: it does not forget. |
 
 A client declares it with the methods it can use:
 
@@ -86,9 +86,44 @@ A client declares it with the methods it can use:
 "ai.inite/paid-calls": { "methods": ["prepaid"] }
 ```
 
-Each side declares it where its protocol revision declares capabilities: at
-`initialize`, or in `server/discover` and with each request where there is no
-session.
+For MCP `2026-07-28`, use [per-request negotiation](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning).
+A server MUST implement `server/discover`. Its result includes
+`resultType: "complete"`, `supportedVersions` and `capabilities`. A client
+MAY discover first. The server MUST NOT depend on that exchange or infer
+payment support from connection state. Discovery and listing are free.
+
+The client sends [MCP request metadata](https://modelcontextprotocol.io/specification/2026-07-28/basic#_meta)
+on every request, including discovery, listing, authorization and retries.
+Protocol version and client capabilities are required. Client information
+is recommended. A host advertising a method grants no authority to spend.
+For example, the host can ask for the terms of a particular tool call:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "invoice_balance",
+    "arguments": { "invoiceId": "INV-1042" },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": { "name": "INITE", "version": "0.3.0" },
+      "io.modelcontextprotocol/clientCapabilities": {
+        "extensions": { "ai.inite/paid-calls": { "methods": ["x402"] } }
+      }
+    }
+  }
+}
+```
+
+Examples below show extension fields only. Merge them into the same
+`params._meta` object. A client MUST keep the protocol fields when adding
+a payment. Missing required request metadata fails with `-32602`. For an
+unsupported version use `-32022` and report `data.requested` and
+`data.supported`. A missing required client capability uses `-32021`
+and `data.requiredCapabilities`. These failures precede any billing and
+MUST NOT trigger wallet authorization.
 
 Toward a client that did not declare the extension, a server behaves as it
 would without it: nothing below is sent, and a call that is not paid for is
@@ -128,14 +163,13 @@ A priced tool carries its price in the tool definition's `_meta`:
 `chargesErrors` (boolean, default `false`) in the same entry says whether a
 result with `isError: true` is charged.
 
-A tool with no such entry is free. A price in `tools/list` is information for
+When the extension is negotiated, a tool with no such entry is free. A price in `tools/list` is information for
 planning. The terms that bind are the ones in force when the call is made; if
 they differ, the refusal says so (see Refusal). A tool has one listed price;
 a server that also takes another unit states that price in the refusal.
 
-A server MAY price a request that is not a tool call (`resources/read`,
-`prompts/get`). The authorization, the refusal and the statement are the same
-for it; this draft gives such a price no place in a listing.
+Pricing for other methods requires a method-specific profile. This
+revision specifies the payment challenge for `tools/call` only.
 
 ### Authorizing a spend
 
@@ -145,7 +179,7 @@ A client authorizes a spend on the request, in `params._meta`:
 "_meta": {
   "ai.inite/paid-calls": {
     "max": { "amount": "0.02", "unit": "USD" },
-    "idempotencyKey": "6f1c0a2e-…",
+    "operationKey": "6f1c0a2e-…",
     "method": "prepaid"
   }
 }
@@ -154,7 +188,7 @@ A client authorizes a spend on the request, in `params._meta`:
 | Field            | Required | Meaning                                                                 |
 | ---------------- | -------- | ----------------------------------------------------------------------- |
 | `max`            | yes      | The most the caller agrees to be charged for this request.              |
-| `idempotencyKey` | yes      | Chosen by the client, unique per intended call: 1 to 128 printable ASCII characters. A UUID is RECOMMENDED. |
+| `operationKey` | yes      | Chosen by the client, unique per intended call: 1 to 128 printable ASCII characters. A UUID is RECOMMENDED. |
 | `method`         | no       | One of the methods both sides declared. Default: the first of the server's `methods` that the client declared. |
 | `payload`        | no       | Whatever the method's profile needs. `x402` needs none: its payment travels in x402's own entry. |
 
@@ -177,7 +211,11 @@ Rules:
   Errors). It MUST NOT run the call again for the one charge: a repeat that
   runs is the tool used a second time for nothing, as often as the caller
   cares to repeat. The same call means the same method and the same
-  parameters; `_meta` is not part of it.
+  parameters outside `_meta`, including the tool name and arguments.
+  Validate the original payment identity separately. A new JSON-RPC id,
+  client version or catalogue price does not create a new purchase.
+  A different tool at the same price MUST NOT receive the stored result
+  or run against the original charge.
 - A `key_used` answer to the same call carries what the key was charged, so a
   client that lost the first answer knows it paid once. To a different call
   it says only that the key is used.
@@ -204,20 +242,40 @@ Rules:
 
 ### Refusal
 
-A priced call the server will not run for want of payment is answered with a
-JSON-RPC error, code `-32402`:
+For a negotiated `tools/call` without authorization the server MUST
+return an [MCP tool execution error](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling).
+The result has `resultType: "complete"` and `isError: true`. The refusal
+completes this request. The tool MUST NOT run and the refusal MUST NOT
+be charged, regardless of `chargesErrors`. No payment-specific JSON-RPC
+code or HTTP status is required.
+
+This draft places the challenge under `result._meta["ai.inite/paid-calls"]`.
+A host MUST match the response id, extension and reason, select a mutually
+supported method and verify its terms before requesting authorization.
+A text refusal or `isError` alone is insufficient. Where another method
+supports a different result shape, a profile MUST specify the carrier
+before paid calls can be used with that method.
+
+Example of a prepaid-only refusal:
 
 ```json
 {
-  "code": -32402,
-  "message": "Payment required",
-  "data": {
-    "reason": "insufficient_funds",
-    "price": { "amount": "0.02", "unit": "USD" },
-    "basis": "fixed",
-    "accepts": [
-      { "method": "prepaid", "balance": { "amount": "0.005", "unit": "USD" }, "topUpUrl": "https://…" }
-    ]
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "resultType": "complete",
+    "isError": true,
+    "content": [{ "type": "text", "text": "Insufficient prepaid funds" }],
+    "_meta": {
+      "ai.inite/paid-calls": {
+        "reason": "insufficient_funds",
+        "price": { "amount": "0.02", "unit": "USD" },
+        "basis": "fixed",
+        "accepts": [
+          { "method": "prepaid", "balance": { "amount": "0.005", "unit": "USD" } }
+        ]
+      }
+    }
   }
 }
 ```
@@ -242,7 +300,7 @@ without one.
 `max` says how much the payer will pay at most. It does not say for what: if
 the price changes between a refusal and the retry and the ceiling still covers
 it, the payer is charged a price it did not read. So a refusal SHOULD also
-state the terms as objects a payer can name, in `data.terms`, one for each
+state the terms as objects a payer can name, in the challenge’s `terms`, one for each
 entry of `accepts`:
 
 ```json
@@ -294,15 +352,15 @@ an amount and a payee and nothing about the tool or its arguments, so the
 `termsHash` beside a payment is the server's word (raised in the same
 discussion). The payment's nonce is 32 bytes the payer also signs. A payer
 that sets it to SHA-256 over the JCS text of
-`{ "idempotencyKey": …, "termsHash": … }` and sends `"binding": "nonce"`
+`{ "operationKey": …, "termsHash": … }` and sends `"binding": "nonce"`
 with `termsHash` in the authorization is refused (`invalid_payment`) when
 the nonce is anything else, before the payment is taken. A server that
 offers this lists `bindings: ["nonce"]` in its capability, and its statement
 says `"binding": "nonce"` for a payment whose nonce is the bound one. The key
 is in the digest so that a retry is one nonce and a second purchase of the
-same thing is another. The derivation was agreed on that thread, with test
-vectors, and with one rule for the payer: a client that has signed under a
-key sends that signed payment again and never signs again under that key,
+same thing is another. This draft uses the nonce binding discussed in #22 with
+the version 2 field name proposed here. On an x402 retry a client that has
+signed under a key resends that payment and never signs again under that key,
 because a new price under the same key is a new nonce and both transfers
 could settle. The key carries the protection against guessing the terms from
 the public nonce, so it SHOULD be at least 128 random bits.
@@ -319,8 +377,15 @@ trusts neither party. The form is x402's signed offers and receipts
 - **The receipt**, on the statement of a paid result as `receipt` and in
   `x402/payment-response`: `resourceUrl`, `network`, `asset`, `payer`,
   `amount`, `transaction`, `issuedAt`, `termsId`, `termsHash`,
-  `idempotencyKey`, the payment's `nonce`, `bound`, and `resultHash`:
+  `operationKey`, the payment's `nonce`, `bound`, and `resultHash`:
   SHA-256 over the JCS text of the result after the removal below.
+
+On MCP `2026-07-28` a completed tool result MUST include
+`resultType: "complete"`. A server MUST finalize this field and any
+`_meta["io.modelcontextprotocol/serverInfo"]` before computing the digest.
+A verifier hashes the actual wire result, preserving both fields when present.
+It MUST NOT synthesize them in legacy evidence. An `input_required`
+result is intermediate and MUST NOT be treated as a completed purchase.
 
 The server, before it signs, and the verifier, before it checks, hash the
 same thing. Each takes the result and removes two members from its `_meta`
@@ -362,6 +427,12 @@ and this answer is what the payment bought. x402's receipt alone names the
 resource and the payer; it does not name the arguments, the terms, the
 nonce or the answer.
 
+**Signed format.** Receipt version 2 uses `operationKey`. Historical
+version 1 evidence below uses `idempotencyKey` in both the receipt and
+the nonce input. Renaming a signed field changes the canonical bytes.
+Verifiers select the format by signed version and reject mixed formats.
+The old name is invalid on new authorizations.
+
 Built on both sides (inite-ai/inite-billing-service: the gateway's nonce
 check in pull request 345, the signed offer and receipt and the wallet's
 bound nonce in pull request 347).
@@ -387,13 +458,13 @@ not in the nonce: the two rails keep separate nonce ledgers, so a scheme in
 the digest would stop no double payment; signing once under a key does.
 Not built: receipts for calls paid from a balance.
 
-An error and not a tool result, because the one who can act on it is the
-host: it holds the limits and the means of payment, and it retries with an
-authorization. The model is told what the host decides to tell it.
+The host interprets payment challenges, applies the buyer's limits and
+decides whether to retry with an authorization.
 
 ### The charge statement
 
-A result of a priced call carries, in the result's `_meta`:
+A completed execution of a priced call carries the following statement
+in the result's `_meta`:
 
 ```json
 "_meta": {
@@ -411,8 +482,8 @@ already paid (see Authorizing a spend).
 
 `charged` MAY be zero. `chargeId` identifies the charge in the server's own
 records, for a dispute or a reconciliation. A server MUST send the statement
-on every result of a call that carried an authorization, including one that
-cost nothing.
+on every final execution result under an accepted authorization,
+including one that cost nothing. An unpaid challenge carries no statement.
 
 The statement is the server's. Signing it is out of scope; a method's profile
 MAY add a settlement reference the payer can verify on its own rail.
@@ -439,23 +510,25 @@ profile changes none of it and adds what it leaves to each implementer.
 | Payment          | `params._meta["x402/payment"]`: the `PaymentPayload`.                                     |
 | Settlement       | `result._meta["x402/payment-response"]`: the `SettlementResponse`.                        |
 
-Which refusal a call gets follows from what the request chose. A request
-with no authorization, or with a method other than `x402`, is refused with
-`-32402`, and the x402 terms are an entry in `accepts`. A request whose
-authorization says `method: "x402"` and that carries no payment, or one that
-does not pay the call, is answered in x402's form above, so that x402 client
-code handles it as it is (see Open Question 1).
+When x402 is mutually supported the initial tool refusal MUST also
+carry the [x402 v2 PaymentRequired object](https://github.com/x402-foundation/x402/blob/main/specs/transports-v2/mcp.md)
+using the two representations above. Its `accepts` lists x402 payment
+requirements only. The extension metadata lists all proposed methods.
+The host MUST check that the selected payment requirements agree with
+the signed terms before signing. An invalid x402 amount uses the same
+x402 transport. A malformed authorization can still fail parameter
+validation before the seller attempts any payment.
 
 **What this profile adds.** The request carries both entries: x402's payment,
 and this extension's authorization with `method: "x402"`, `max` and
-`idempotencyKey`. `max.unit` is the asset as a CAIP-19 identifier, and
+`operationKey`. `max.unit` is the asset as a CAIP-19 identifier, and
 `max.amount` is in the asset's smallest unit, as x402 writes amounts.
 
 ```json
 "_meta": {
   "ai.inite/paid-calls": {
     "max": { "amount": "20000", "unit": "eip155:8453/erc20:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913" },
-    "idempotencyKey": "call_0123456789abcdef",
+    "operationKey": "call_0123456789abcdef",
     "method": "x402"
   },
   "x402/payment": { "x402Version": 2, "accepted": { "scheme": "exact", "…": "…" }, "payload": { "…": "…" },
@@ -469,7 +542,7 @@ and this extension's authorization with `method: "x402"`, `max` and
 2. **`basis` chooses the scheme.** `fixed` is paid with `exact`. `max` needs a
    scheme that settles less than was authorized: `upto`. A server that
    offers only `exact` prices its tools `fixed`.
-3. **One key, not two.** `idempotencyKey` is the `id` of x402's
+3. **One key, not two.** `operationKey` is the `id` of x402's
    `payment-identifier` extension, and so here 16 to 128 characters of
    letters, digits, hyphens and underscores. A client SHOULD send the
    extension with that `id`; a server MUST refuse a payment whose `id`
@@ -484,7 +557,7 @@ and this extension's authorization with `method: "x402"`, `max` and
    { "server": "<the MCP endpoint URL>", "tool": "<name>",
      "arguments": "sha256:<digest of the arguments, RFC 8785>",
      "payTo": "<address>", "asset": "<CAIP-19>", "max": "<amount>",
-     "idempotencyKey": "<key>" }
+     "operationKey": "<key>" }
    ```
 
    `server` is the endpoint URL as the server advertises it, `payTo` is
@@ -517,6 +590,18 @@ and this extension's authorization with `method: "x402"`, `max` and
    helps set the payment window. An optional `validUntil` would say how
    long the seller honours a price. Neither extends the other. For example,
    a five-minute quote cannot extend a sixty-second authorization.
+
+   **Proposed deadline check** ([FSIG #22, case 10c](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7724971752)).
+   If the signed terms include `validUntil` and the rail supports an
+   enforceable deadline, the payer MUST cap the authorization at the earlier
+   of its own deadline and the quote deadline. A server submitting the
+   authorization SHOULD reject a longer window before running the tool.
+   For an inclusive final UTC second T on [EIP-3009](https://eips.ethereum.org/EIPS/eip-3009),
+   the token checks block time strictly below `validBefore`. Use
+   `validBefore <= T + 1` in Unix seconds. A transfer mined at T can still
+   settle. At T + 1 it cannot. A reverted payment alone warrants no paid
+   receipt. A rail without a deadline can still transfer funds late. Rule 5
+   under client settlement covers payment without execution.
 7. **The statement names the settlement.** `charged` is the amount settled.
    `settlement` repeats `transaction`, `network` and `payer` from the
    `SettlementResponse`. If the server answered before the transaction was
@@ -530,11 +615,10 @@ and this extension's authorization with `method: "x402"`, `max` and
    }
    ```
 
-**A stronger binding, proposed and not required.** For `exact` on EIP-3009
-the nonce is the payer's to choose. If it is the call fingerprint, the chain
-itself refuses a second settlement of the same call, and anyone holding the
-request can check that a transfer paid for it. No x402 scheme derives the
-nonce today; this would have to be agreed there, not here.
+**Call fingerprint and nonce.** The seller uses the fingerprint for
+replay checks. When the buyer selects `binding: "nonce"`, the wallet derives
+the nonce from `operationKey` and `termsHash` as specified above. The
+fingerprint itself is never substituted for this nonce.
 
 When a signed offer is present, the host checks its `resourceUrl` against
 the intended resource. The wallet checks the [EIP-712 domain](https://eips.ethereum.org/EIPS/eip-712)
@@ -576,14 +660,16 @@ this text (frostyhand, FSIG issue 22, 2026-12-09). Rule 4 incorporates
    hash, which the receipt carries where an x402 receipt carries the
    `nonce`, and the replay key on Lightning is the call and the payment
    hash. The other way, also proposed there and left to the interest
-   group's call: the description is the JCS text of `{ idempotencyKey,
+   group's call: the description is the JCS text of `{ operationKey,
    termsHash }`, so `h` is the bound nonce itself and a client checks an
    invoice as it checks an EIP-3009 authorization; the client must then
    send its key before the invoice is issued. The payment hash is in the
    receipt either way.
 2. The host checks the offer's signature and what the payment will commit
-   to before it pays. Here that check is the only one that stops money
-   moving under other terms.
+   to before it pays. Compare the exact approved terms, including the amount
+   and recipient, even if a revised amount fits the spending limit. Apply
+   rule 6's proposed deadline check here too. In a proposed MPP profile the
+   challenge MUST bind the tool name and `argumentsHash` to the purchase.
 3. The server confirms the payment with the rail, not from the client's
    word, before the tool runs.
 4. A proof is spent once. If the method permits resubmission, the same
@@ -608,29 +694,53 @@ Both counts must be one.
 - **9a. Duplicate delivery.** Deliver the paid request twice in the
   harness. The second delivery fails the credential check.
 - **9b. Lost reply.** Drop the successful reply and start a fresh session.
-  Before sending the original call, the host durably saves the
+  Before sending the original call, the host durably saves one
   [#20](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/20)
-  `operationKey` with the approved purchase and payment idempotency key.
-  It asks for the outcome under that key without a payment credential.
+  `operationKey` and the approved `termsHash`. It sends only that key
+  and MCP metadata to `get-outcome`. No payment credential is required.
   The server authenticates the original caller, checks current access
   and matches the saved call and payment. Possession of the key alone
   gives no access.
+
+**One key per intended purchase.** The host sends
+`params._meta["ai.inite/paid-calls"].operationKey` on the paid
+`tools/call`. The x402 payment identifier, if present, MUST match.
+The seller scopes the key to the authenticated buyer and seller.
+A fresh purchase requires a new key even for identical terms.
+
+[FSIG #20](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/20)
+discusses a generic `params._meta["io.github.kingyewchoo/call-outcome"].operationKey`.
+This profile already identifies the purchase in paid-calls. It does
+not require a second entry. In the experimental lookup the key is the
+input to `io.github.kingyewchoo/get-outcome`, so it goes in
+`params.operationKey`. The host checks the signed key and terms hash
+against its saved values. A JSON-RPC request ID correlates one reply.
+An HTTP `Idempotency-Key` header can deduplicate an HTTP request.
+Neither field is the purchase key on the MCP wire.
 
 In 9b the proposed addition to `occurred` is the saved answer and original
 signed receipt, when available. Put `replayed` on the lookup response.
 Check both the dropped and recovered answers against the original
 `resultHash`. Adding lookup metadata to the saved answer changes that hash.
-An `occurred` record alone says the tool ran. It cannot reconstruct an
-answer the server discarded.
+If execution occurred but the saved result is gone, the proposed lookup
+returns `outcome: "occurred"`, `answer: "unavailable"` and the original
+signed receipt. Retain its original `resultHash`. The host closes the
+purchase and shows that the answer is unavailable. A fresh call needs
+a new quote and approval. A missing result by itself proves neither
+execution nor non-execution. A signed `not_executed` receipt instead
+records payment without execution and MUST omit `resultHash`.
 
 On `unknown`, `expired` or a missing record, hold the purchase for
 reconciliation. Even `none` for the tool leaves a client-submitted
 transfer to check separately.
 
-INITE's gateway supports the same-payment retry with x402. It implements
-neither a client-settled method nor this lookup. The
-[verifier test](../verify/paid-call.test.mjs) checks only the receipt and
-answer part of 9b on a saved x402 call.
+[Billing #361](https://github.com/inite-ai/inite-billing-service/pull/361)
+implements a scoped lookup for a settled call with a retained answer.
+It returns `unknown` when the answer cannot be recovered.
+The [local demo](../demo/README.md#one-operationkey-per-purchase) calls
+that handler on step 9 and compares it with x402 replay on step 13.
+[Case 12](../demo/model.mjs)
+models a one-use proof and subsequent loss of the saved result offline.
 
 ### Agents that pay, agents that are paid
 
@@ -688,7 +798,6 @@ program digest, the calls and their prices from the server's own statement.
 
 | Code     | `data.reason`     | When                                                        |
 | -------- | ----------------- | ----------------------------------------------------------- |
-| `-32402` | see Refusal       | The call was not run for want of payment.                   |
 | `-32602` | `invalid_payment` | The authorization is malformed (a number where a decimal string belongs, an empty key), or, with `x402`, its key was seen with another call or another payment. |
 | `-32602` | `key_used`        | The key already carries a charge. `data.sameCall` says whether it was for this call. If so, `data.charged` and `data.chargedAt` say what and when. A client MUST NOT automatically retry with a fresh key. |
 
@@ -701,9 +810,9 @@ program digest, the calls and their prices from the server's own statement.
 - **Why the ceiling is on the request.** A limit kept only in a wallet is a
   limit per rail. A limit on the request is one a host enforces the same way
   for every server and every rail, and the server is bound by it too.
-- **Why an error for the refusal.** See Refusal. The cost is a client that
-  declares the extension and then does not handle `-32402`; that client has
-  a bug it asked for.
+- **Why a tool result.** Payment is a business condition. The client can
+  read the challenge in an ordinary MCP tool result. A malformed
+  authorization remains an invalid parameter.
 - **Why no proof-of-payment flow.** Every rail in the SEP-2007 thread
   authorizes first and settles after. Proof of a payment already made can be
   a method's `payload` without shaping the framework around it. The review
@@ -714,9 +823,14 @@ program digest, the calls and their prices from the server's own statement.
 
 ## Backward Compatibility
 
-None broken. A server sends nothing of the extension to a client that did not
-declare it. A client that declared it and meets a server that did not, sees
-ordinary tools.
+On `2025-11-25` and earlier, a legacy implementation negotiates at
+`initialize`. A modern client MUST NOT silently retry an authorized call
+on a legacy path. When the extension is unavailable, ordinary tools may
+still spend prepaid credits under the seller's policy.
+
+Revision 0.1 used `-32402`. Legacy hosts may still receive that code.
+For a `2026-07-28` tool call using this extension the seller returns the
+tool result defined in Refusal and MUST preserve the original signed terms.
 
 ## Security Implications
 
@@ -769,12 +883,20 @@ ordinary tools.
 
 ## Reference Implementation
 
+The [local paid-call harness](../demo/README.md) runs revision 0.2
+over MCP `2026-07-28`. The Billing gateway returns the x402 PaymentRequired
+tool result directly. The local transport passes the reply through unchanged.
+The SDK supplies
+the tool result before Billing signs. The historical Base fixture retains
+its original wire format.
+
 Being tried on INITE Billing (`inite-ai/inite-billing-service`, open source).
 What exists there, and how far it is from the text above:
 
 | Part                         | State                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------------ |
-| Capability, price in `tools/list`, `max`, `idempotencyKey`, `-32402`, charge statement, `prepaid` | Built on the MCP gateway behind a switch that is off by default, with tests. Declared at `initialize` and in `server/discover`. The upstream's answer is read whether it is one JSON message or an event stream. Not built: `needs_approval` (the gateway has no approval step), and reading the client's `methods` (a request names its method or gets `prepaid`). |
+| Capability, price in `tools/list`, `max`, `operationKey`, charge statement, `prepaid` | Implemented behind a feature flag. The gateway advertises the extension in `server/discover` and in legacy `initialize`. For modern tool calls it returns a completed tool error with the refusal in metadata. When both parties support x402 the body carries PaymentRequired. Legacy hosts retain `-32402`. The gateway does not implement `needs_approval`. |
+| Intermediate results | A response with `resultType: "input_required"` does not consume the prepaid hold or settle an x402 payment. |
 | Reserve before the call      | Built, behind a second switch: credits are held behind the balance's lock before the upstream is called, given back if it fails, and a sweep returns holds whose process died. Tested with twenty concurrent calls on a balance for two. |
 | Price per tool               | Built: a price per named tool, the server's price for the rest. Requests that are not tool calls are charged the server's price and have no listing. |
 | x402 as a payee              | Built for checkout (402 terms in protocol versions 1 and 2, scheme `exact`, USDC on Base, its own relayer, one settlement per `(payer, nonce)`), and offered from a refused tool call as a way to buy balance. For one tool call: built, behind a third switch. The payment is verified and claimed, the operator's server is called, and only then is it settled; a failed call sends nothing to the chain, and an answer whose settlement failed is withheld. These payments go to an address of their own, because the invoice rail matches a transfer into a receiving wallet to an open invoice by its amount. |
@@ -810,21 +932,12 @@ of it turned up.
 
 ## Open Questions
 
-1. **Three carriers for a refusal.** x402's MCP transport and INITE's
-   gateway answer with a tool result (`isError: true`); SEP-2007 used an
-   error, `-32402`, which the core has not reserved; a comment on SEP-2007
-   (2026-11-20) proposes a multi round-trip request (SEP-2322), which needs
-   no new code and leaves each rail's objects unchanged. This draft now has
-   two of them (a result for `x402`, an error for the rest), which is one too
-   many. The round trip fits `tools/call`. It does not replace the ceiling sent
-   with the first request, which saves the round trip when the host already
-   knows the price, and it does not reach a method outside the three the
-   mechanism is defined for, such as `execution/run`. Both may be right: the
-   ceiling up front, the round trip when it is missing or too low.
-2. **Refusal as error or as result.** INITE's gateway has answered with a
-   tool result since it shipped, on the argument that a model can read it and tell
-   its user. This draft moves it to an error for clients that declared the
-   extension. Evidence from other operators is wanted.
+1. **Multi round-trip requests.** Which payments require additional user
+   input via MCP elicitation? A wallet capability alone grants no authority
+   to spend. The current x402 flow uses its defined tool result.
+2. **Other MCP methods.** Which result shape carries a payment challenge
+   for a resource read or program execution? Those methods have no
+   `CallToolResult` and need their own profile.
 3. **Holds.** "Reserve first" is a MUST here and the hardest thing to build
    on a ledger that only debits. Whether it should be a SHOULD with the
    failure mode named is open.
@@ -846,11 +959,11 @@ of it turned up.
    the server broadcasts a signed transaction in pull mode and the client
    broadcasts in push mode. The host needs to know which before it pays.
    This field remains a proposal.
-10. **A deadline and a slow payment.** Where the client settles and the
-   rail is slow, whether `validUntil` is held against the rail's own time
-   of payment or the time the server saw it. This draft leans to the
-   rail's time, with the server bound to honour or refund what was paid
-   before it.
+10. **A deadline and a slow payment.** With the proposed EIP-3009 cap
+   in rule 6, block time decides. For rails without an enforceable payment
+   deadline, should the server use the rail's time or when it saw the
+   payment? This draft favours the rail's time and requires the seller
+   to honour or refund a timely payment.
 11. **Which group.** SEP-2007 had none. The Financial Services IG cannot
    sponsor and its charter excludes pricing discussions. A working group for
    payments does not exist.

@@ -15,7 +15,8 @@ which side effects were applied before the program ended, however it ended.
   `2026-07-28`.
 - [`seps/0000-paid-calls.md`](seps/0000-paid-calls.md): a second draft,
   `ai.inite/paid-calls`: how a server charges for a call and how a client
-  caps what a call may cost. Where the two meet is in its text.
+  caps what a call may cost. Revision 0.3 targets MCP `2026-07-28`.
+  The payment challenge is specific to this draft.
 - [`reference/`](reference/): server and client on the official TypeScript
   SDK, with tests.
 - [`python/`](python/): the same on the official Python SDK, a second
@@ -25,6 +26,20 @@ which side effects were applied before the program ended, however it ended.
 - [`verify/`](verify/): `node verify/paid-call.mjs bundle.json` checks one
   paid call from what the buyer kept (the seller's signed offer and receipt,
   the terms, the answer), and with `--rpc` against the chain. No dependencies.
+
+## Paid calls console
+
+Run **`npm start`** from the repository root with Node.js 22+ and npm.
+Use `/agent` to sign in with a saved agent key and read its wallet.
+`/agent register` publishes a new DID and opens a live wallet on first use.
+For a rehearsal without an account, use `/demo` with disposable funds
+or `/fork` on a local Base fork. `/run all` covers 12 checks and two draft
+models. `/check` verifies a separate saved Base transaction offline.
+Compare `/mcp 7` with `/mcp 9` to follow one `operationKey` through a lost reply.
+Use `/inspect 5` for the roles of the RPC id, HTTP header and signed nonce.
+Press `/` to browse commands. Dependencies are prepared automatically.
+
+[Console guide](demo/README.md) · [Инструкция на русском](demo/GUIDE.ru.md)
 
 ## Status
 
