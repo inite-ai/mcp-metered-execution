@@ -8,6 +8,20 @@ dependencies.
     node verify/paid-call.mjs bundle.json --rpc https://mainnet.base.org --fetch-did
     node --test verify/paid-call.test.mjs
 
+The first line reports the signed receipt outcome. Exit status 0 means
+the evidence passed the checks performed. A valid `not_executed` receipt
+records payment without execution and must have neither a result nor a
+result hash. A missing answer alone gives no such information. Older
+receipts without an outcome are labelled `unspecified`.
+
+[frostyhand's Base Sepolia examples in FSIG #22](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7720870782)
+give two different outcomes. These commands use the bundled DID documents.
+The optional RPC checks the transfers. It does not establish domain
+ownership or verify the seller's account of the execution time.
+
+    node verify/paid-call.mjs verify/fixtures/base-sepolia-case-7.json --rpc https://sepolia.base.org
+    node verify/paid-call.mjs verify/fixtures/base-sepolia-case-10.json --rpc https://sepolia.base.org
+
 A bundle is a JSON object:
 
 | member | what it is |
@@ -22,7 +36,9 @@ A bundle is a JSON object:
 What it checks is listed at the top of the file. In short: the key belongs
 to the resource that was paid for; the seller signed the offer and the
 receipt; both name the same terms; the payment's nonce is
-`SHA-256(JCS({ idempotencyKey, termsHash }))`, so the payer's own signature
+`SHA-256(JCS({ operationKey, termsHash }))` for receipt version 2.
+Historical version 1 receipts use `idempotencyKey` in that input. The
+signed version determines the spelling. Mixed fields fail. The payer's signature
 covers those terms; the answer is the one the receipt names; and, with
 `--rpc`, the transaction spent that nonce for that payer and moved the amount
 to the payee.
