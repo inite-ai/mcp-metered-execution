@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { boundNonce, receiptNonce, canonical, didOf, didUrl, receiptSummary, resultHash, verify } from './paid-call.mjs';
+import { boundNonce, receiptNonce, canonical, didOf, didUrl, receiptSummary, resultHash, strictParse, verify } from './paid-call.mjs';
 
 /**
  * fixtures/demo.json is what a buyer kept from one call on the INITE gateway
@@ -519,4 +519,30 @@ test('one signed receipt supports independent unchecked, unavailable, mismatch a
   assert.equal(confirmed.exhausted,true);
   assert.ok(Number.isFinite(Date.parse(confirmed.checkedAt)));
   assert.deepEqual(kept,original);
+});
+
+/**
+ * Text that JSON.parse accepts and changes on the way in. Two answers that
+ * differ only there would share a `resultHash`, or one honest answer would
+ * get two from two parsers, so a bundle holding such text is refused.
+ */
+test('text that two parsers read differently is refused before it is hashed', () => {
+  // What JSON.parse makes of it: the reason the text itself has to be read.
+  assert.equal(canonical(JSON.parse('{"n":12345678901234567890}')), '{"n":12345678901234567000}');
+  assert.equal(canonical(JSON.parse('{"n":12345678901234567891}')), '{"n":12345678901234567000}');
+  assert.equal(canonical(JSON.parse('{"a":1,"a":2}')), '{"a":2}');
+  assert.throws(() => strictParse('{"n":12345678901234567890}'), /beyond 2\^53/);
+  assert.throws(() => strictParse('[9007199254740992]'), /beyond 2\^53/);
+  assert.throws(() => strictParse('{"a":1,"a":2}'), /used twice/);
+  // The same name spelled with an escape is still the same name.
+  assert.throws(() => strictParse('[{"x":{"a":1,"\\u0061":2}}]'), /used twice/);
+  assert.throws(() => strictParse('["\\ud800"]'), /lone surrogate/);
+  assert.throws(() => canonical({ text: '\ud800' }), /lone surrogate/);
+  assert.throws(() => canonical({ '\ud800': 1 }), /lone surrogate/);
+  assert.throws(() => strictParse('{} x'), /after the value/);
+  // What stays: the edge of exact integers, doubles written with an exponent
+  // (RFC 8785's own vectors), a surrogate pair, and the same name in two objects.
+  const kept = '{"a":[9007199254740991,-9007199254740991,1e21,1.2345678901234568e+20,-0,4.50],"b":"\\ud83d\\ude00","c":[{"k":1},{"k":2}]}';
+  assert.deepEqual(strictParse(kept), JSON.parse(kept));
+  assert.equal(canonical(strictParse(kept)), '{"a":[9007199254740991,-9007199254740991,1e+21,123456789012345680000,0,4.5],"b":"😀","c":[{"k":1},{"k":2}]}');
 });

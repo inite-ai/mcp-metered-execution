@@ -83,14 +83,87 @@ const PROXIES = [
  * writes them, which is the rule of RFC 8785 (section 3.2.2.3): 21.0 is `21`.
  */
 export function canonical(value) {
+  if (typeof value === 'string' && !value.isWellFormed()) {
+    throw new Error('a string with a lone surrogate has no RFC 8785 text');
+  }
   if (Array.isArray(value)) return `[${value.map((v) => canonical(v ?? null)).join(',')}]`;
   if (value && typeof value === 'object') {
     const entries = Object.entries(value)
       .filter(([, v]) => v !== undefined)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(',')}}`;
+    return `{${entries.map(([k, v]) => `${canonical(k)}:${canonical(v)}`).join(',')}}`;
   }
   return JSON.stringify(value ?? null);
+}
+
+/**
+ * JSON.parse for text whose hash will be compared, refusing what two parsers
+ * read differently (RFC 7493, I-JSON). Three things pass JSON.parse and change
+ * the value on the way in, so two different answers would share a hash, or one
+ * honest answer would get two:
+ *
+ *   - a name used twice in one object (which one wins depends on the parser);
+ *   - an integer written out beyond 2^53 - 1 (`12345678901234567890` is read
+ *     as …567000; write such a number as a string);
+ *   - a string with a lone surrogate (it has no UTF-8 form).
+ */
+export function strictParse(text) {
+  let at = 0;
+  const fail = (why) => {
+    throw new Error(`not hashable JSON at ${at}: ${why}`);
+  };
+  const space = () => {
+    while (' \t\n\r'.includes(text[at]) && at < text.length) at++;
+  };
+  const string = () => {
+    const from = at++;
+    while (at < text.length && text[at] !== '"') at += text[at] === '\\' ? 2 : 1;
+    if (at >= text.length) fail('a string does not end');
+    const value = JSON.parse(text.slice(from, ++at));
+    if (!value.isWellFormed()) fail('a string has a lone surrogate');
+    return value;
+  };
+  const value = () => {
+    space();
+    const c = text[at];
+    if (c === '"') string();
+    else if (c === '{') {
+      const names = new Set();
+      at++;
+      for (space(); text[at] !== '}'; space()) {
+        if (names.size && text[at++] !== ',') fail('expected , or }');
+        space();
+        if (text[at] !== '"') fail('expected a name');
+        const name = string();
+        if (names.has(name)) fail(`the name ${JSON.stringify(name)} is used twice`);
+        names.add(name);
+        space();
+        if (text[at++] !== ':') fail('expected :');
+        value();
+      }
+      at++;
+    } else if (c === '[') {
+      at++;
+      let some = false;
+      for (space(); text[at] !== ']'; space()) {
+        if (some && text[at++] !== ',') fail('expected , or ]');
+        some = true;
+        value();
+      }
+      at++;
+    } else {
+      const token = /^(-?\d+(\.\d+)?([eE][+-]?\d+)?|true|false|null)/.exec(text.slice(at, at + 400));
+      if (!token) fail('expected a value');
+      if (/^-?\d+$/.test(token[0]) && !Number.isSafeInteger(Number(token[0]))) {
+        fail(`the integer ${token[0]} is beyond 2^53 - 1 and would be read as another number`);
+      }
+      at += token[0].length;
+    }
+  };
+  value();
+  space();
+  if (at !== text.length) fail('text after the value');
+  return JSON.parse(text);
 }
 
 const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -473,7 +546,13 @@ async function main(argv) {
     console.error('--rpc requires an HTTP or HTTPS URL');
     process.exit(2);
   }
-  const bundle = JSON.parse(readFileSync(file, 'utf8'));
+  let bundle;
+  try {
+    bundle = strictParse(readFileSync(file, 'utf8'));
+  } catch (error) {
+    console.error(`${file}: ${error.message}`);
+    process.exit(2);
+  }
   const outcome = await verify(bundle, { rpc, fetchDid: argv.includes('--fetch-did') });
   console.log(receiptSummary(outcome));
   const chain = outcome.checks.find(c => c.name === 'chain');

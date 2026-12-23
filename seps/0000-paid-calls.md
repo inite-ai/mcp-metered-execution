@@ -441,6 +441,21 @@ part. `resultHash` is over RFC 8785 text with its number rule (section
 `-0.0` is `0`. A serializer that only sorts keys gives another hash for an
 honest answer. A number is the IEEE 754 double it parses to, so a result
 that needs an integer beyond 2^53 to survive SHOULD carry it as a string.
+
+Three kinds of text pass an ordinary JSON parser and change on the way in,
+and a hash over what the parser returned no longer names one answer. The
+integer `12345678901234567890` and the integer `12345678901234567891` are
+both read as `12345678901234567000`, so one receipt would cover either. A
+name used twice in one object is read as its last use by some parsers and
+its first by others, so an honest answer gets two hashes. A string with a
+lone surrogate has no UTF-8 form and no RFC 8785 text. These are the
+exclusions of I-JSON ([RFC 7493](https://www.rfc-editor.org/rfc/rfc7493.html)).
+A server MUST NOT sign a `resultHash` over a result whose text has an
+integer written out beyond 2^53 - 1, a repeated name or a lone surrogate,
+and a verifier MUST refuse to hash one, reading the text and not the
+parsed value. The reference verifier does (`strictParse`), with a test.
+What a server does with a tool that returned such a result is open
+question 12.
 One vector, from the review of this text (FSIG issue 22): the result
 `{"content":[{"type":"text","text":"21 C, wind 4 m/s"}],"structuredContent":{"tempC":21.0,"windMs":4.0,"humidity":0.62}}`
 has `resultHash`
@@ -463,6 +478,9 @@ version 1 evidence below uses `idempotencyKey` in both the receipt and
 the nonce input. Renaming a signed field changes the canonical bytes.
 Verifiers select the format by signed version and reject mixed formats.
 The old name is invalid on new authorizations.
+The offer and the receipt carry versions of their own: under receipt
+version 2 the offer stays version 1, and a verifier that expects one
+number for both rejects an honest call.
 
 Built on both sides (inite-ai/inite-billing-service: the gateway's nonce
 check in pull request 345, the signed offer and receipt and the wallet's
@@ -633,6 +651,23 @@ and this extension's authorization with `method: "x402"`, `max` and
    settle. At T + 1 it cannot. A reverted payment alone warrants no paid
    receipt. A rail without a deadline can still transfer funds late. Rule 5
    under client settlement covers payment without execution.
+   **A payment landed by somebody else (proposed).** An `exact`
+   authorization is settled by whoever broadcasts it, and it passes
+   through gateways and logs on its way. In
+   [case 10d](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7901652491)
+   the payer's own transaction reverted, the signed authorization was then
+   readable in that transaction's input, and another party copied it and
+   landed it inside the window. The money went to the payee the payer
+   signed for, so nothing was stolen, but the server did not submit it.
+   A server that finds a nonce already used, with no call of its own under
+   that `operationKey`, MUST NOT answer only that the authorization is
+   used. It reads the rail for that payer and nonce. If the transfer paid
+   the offer's payee the signed amount, the call is paid: the server runs
+   it and names that transaction in the receipt, or signs `not_executed`
+   under rule 5 of the client-settles rules. A payer treats a reverted
+   transaction inside the window as unknown, never as unpaid. Not built on
+   the INITE gateway when this was written; see the Reference
+   Implementation table.
 7. **The statement names the settlement.** `charged` is the amount settled.
    `settlement` repeats `transaction`, `network` and `payer` from the
    `SettlementResponse`. If the server answered before the transaction was
@@ -719,8 +754,9 @@ this text (frostyhand, FSIG issue 22, 2026-12-09). Rule 4 incorporates
 5. A paid call that does not run gets a signed receipt that says so:
    `termsHash`, the key, the rail's reference, no `resultHash`, and the
    outcome `not_executed` (the word [metered execution](0000-metered-execution.md)
-   uses for an execution that did nothing). Where the server settles this
-   case does not arise: a call that does not run is not settled.
+   uses for an execution that did nothing). Where the server settles, a
+   call that does not run is not settled by the server. The payment can
+   still land without it: see "A payment landed by somebody else" below.
 
 #### Recovering a lost answer (proposed)
 
@@ -901,6 +937,38 @@ authority able to establish complete coverage and enforce closure as
 above. A signature over an empty search alone is insufficient.
 Resolution never replenishes the original approval. Reconcile payment
 status separately, including a paid `not_executed` receipt.
+
+On a rail whose payment carries a deadline the token enforces, the payment
+side of a final `none` can be checked by anyone
+([three runs](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7875472643)).
+The receipt names its closure point (on EIP-3009, `validBefore`), is
+signed after it, and the host itself sees chain time past it with the
+nonce unused. A `none` signed earlier stays `unknown`. If the rail shows
+the nonce used, a final `none` does not close the purchase: the money
+moved, and the proof gets a signed `not_executed`. The execution side
+still rests on the server's word that nothing runs under the key.
+
+**The approval behind each key.** Receipts cannot tell a second payment
+for one approval from a second approved purchase: under a fresh key both
+verify, with the same payer, resource, tool and arguments
+([9d and its controls](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7793844232)).
+A host MUST keep, across restarts, which approval authorized each
+`operationKey`, written before the signer is called. That record is the
+audit evidence, and only the payer can enforce the rule it supports.
+
+**The charge is the payment for the saved nonce (case 9e).** An answer can
+arrive without its settlement member
+([observed on x402 over HTTP](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7888445591)).
+The host keeps the answer, keeps the approval reserved and treats the
+charge as unknown, never as unpaid. It closes the charge by asking the
+rail for the payer and the nonce it saved before signing, not by looking
+for a transfer of the right amount to the right payee: in the
+[run](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7900250831)
+a second transfer of the same amount to the same payee, under another
+nonce, sat seven blocks away with the same log indices. A client that
+collects observations keys them by transaction hash and log index, since
+the log index alone merged the two. A purchase is resolved when both the
+charge and the result are closed.
 
 In the proposed observation, identify the authority (`source`), the range
 examined (`window`), the time of the observation (`checkedAt`) and whether
@@ -1202,3 +1270,34 @@ of it turned up.
 11. **Which group.** SEP-2007 had none. The Financial Services IG cannot
    sponsor and its charter excludes pricing discussions. A working group for
    payments does not exist.
+12. **A result that cannot be hashed.** The tool has run and returned
+   text with an integer beyond 2^53 - 1, a repeated name or a lone
+   surrogate. The server must not sign a `resultHash` for it. Does it
+   charge and sign a receipt with no `resultHash`, so the answer is
+   delivered and unattested, or refuse to charge for work already done?
+13. **A result that comes later.** A call answered with a task, as MCP
+   2026-07-28 allows, returns a handle first and the answer afterwards.
+   Which of the two does `resultHash` cover, when is the call charged,
+   and what does a cancellation in between cost? Nothing here says, and
+   nothing is built.
+14. **A transfer that leaves the chain.** A receipt names a transaction
+   that a reorganization later drops. With the deadline cap of rule 6 the
+   authorization may have expired by then and cannot be landed again. Who
+   bears that, and how many confirmations a receipt should wait for, is
+   not decided. `confirming` covers only the time before the first
+   confirmation.
+15. **A receipt read years later.** `did:web` says who signs today. After
+   a key is rotated or a domain lapses, an old receipt verifies only
+   against a DID document the buyer kept. Should the receipt carry the
+   key, or the seller publish its past keys with dates?
+16. **Hashes of small answers.** `resultHash` over "yes" or "no", or
+   `argumentsHash` over one city name, is found by trying the candidates,
+   and receipts are shown to auditors. Does a receipt need a salt kept
+   with the answer?
+17. **A refund has no binding.** A paid `not_executed` receipt leaves the
+   seller owing money, and nothing ties a refund transfer to the
+   operation it repays, so two refunds or none look alike on the rail.
+18. **A paid server behind a paid server.** A gateway that resells a paid
+   tool replaces the upstream's statement with its own, and the removal
+   rule for `resultHash` drops the member either way. The upstream's
+   receipt does not reach the buyer.

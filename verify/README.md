@@ -105,6 +105,9 @@ so. Six days of the proxies' logs on Base held 3311 settlements and none
 inside a batch, so that path is tested on a real trace put under a made-up
 outer call (`fixtures/base-mainnet-trace.json`), never on a real batch. Results are hashed as RFC 8785
 writes them: numbers as ECMAScript does (`21.0` is `21`), so a seller whose
-serializer keeps `21.0` signs a hash no verifier reproduces. An integer
-beyond 2^53 in a result is hashed as the double it parses to. A DID document
+serializer keeps `21.0` signs a hash no verifier reproduces. A bundle
+whose text holds an integer written out beyond 2^53 - 1, a name used twice
+in one object or a string with a lone surrogate is refused before anything
+is hashed: a parser changes such text on the way in, and the hash would no
+longer name one answer. A DID document
 says who signs today, not who signed last year: keep it with the receipt.
