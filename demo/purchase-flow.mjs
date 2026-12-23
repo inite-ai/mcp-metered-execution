@@ -56,6 +56,7 @@ async function presentPurchase(rig, show) {
   await show({
     name: 'recover',
     ...recovered.step,
+    observation: lookup.reply.result.observation,
     checkpoint: lookup.checkpoint,
     savedBy: lookup.savedBy,
     restoredBy: lookup.restoredBy,
@@ -113,12 +114,16 @@ async function openSession(rig, show) {
 /** @param {Rig} rig @param {Show} show */
 async function requestOffer(rig, show) {
   const { quote, counts, did } = rig;
-  await show(await discover(rig));
+  const catalogue = await discover(rig);
+  await show(catalogue);
   // One exchange, two views. The first shows the refusal. The next checks
   // the signed terms inside that very same response without a new call.
   const original = await quote();
   const { terms, hash } = original;
-  assert.equal(terms.amount, '20000');
+  // This run changes the tariff only after recovery. The first quote
+  // must agree with the seller's listing before we ask for a signature.
+  const listing = catalogue.tools.find(entry => entry.name === tool);
+  assert.deepEqual(listing.price, { amount: terms.amount, unit: terms.currency });
   assert.deepEqual(counts, { signatures: 0, executions: 0, submissions: 0 });
   const challenge = {
     resultType: original.response.result.resultType,
@@ -156,6 +161,7 @@ async function signOriginal(rig, { actor, offer, show }) {
   const signedCounts = { ...counts };
   await show({
     name: 'authorize',
+    wallet: payment.wallet,
     challengeId: offer.response.id,
     validBefore: auth.validBefore,
     validUntil: offer.terms.validUntil ?? null,

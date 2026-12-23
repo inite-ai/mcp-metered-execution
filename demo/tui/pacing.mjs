@@ -26,7 +26,10 @@ export function cues(step) {
     case 'offer':
       return [[750, 'Host · verifying the signed terms in reply #' + step.rpcId]];
     case 'authorize':
-      return [[700, 'Wallet · checking the limit and signing ' + amount(step.amount)]];
+      return [
+        [650, 'Agent · generate a new operationKey for this purchase'],
+        [750, 'Billing wallet · check the cap and sign ' + amount(step.amount) + ' with the derived nonce'],
+      ];
     case 'reject':
       return [[750, 'Server · checking altered request #' + step.rpcId + ' for ' + amount(step.offered)]];
     case 'execute':
@@ -73,7 +76,7 @@ export function cues(step) {
   }
 }
 
-/** @param {Step} step @param {{color:boolean, signal:AbortSignal, draw:(frame:string)=>void}} options */
+/** @param {Step} step @param {{color:boolean, signal:AbortSignal, draw:(frame:string, cue:{marker:string,action:string,stage:number})=>void}} options */
 export async function present(step, { color, signal, draw }) {
   const paint = palette(color);
   if ('metric' in step) {
@@ -87,6 +90,11 @@ export async function present(step, { color, signal, draw }) {
           '',
           paint('2', '  Enter / Esc  show verdict'),
         ].join('\n'),
+        {
+          marker: '◇',
+          stage,
+          action: stage === 1 ? 'Copying the original evidence' : 'Checking the edited copy offline',
+        },
       );
       try {
         await delay(1050, undefined, { signal });
@@ -99,7 +107,10 @@ export async function present(step, { color, signal, draw }) {
   }
   const mode = step.fork ? 'LOCAL BASE FORK' : 'LOCAL SIMULATION';
   const lines = [paint('1;36', '  PLAYBACK  ·  ' + mode), ''];
-  for (const [duration, action] of cues(step)) {
+  for (const [index, [duration, action]] of cues(step).entries()) {
+    // Confirmation precedes the saved receipt. The agent times out only
+    // after the final wait, even though the complete trace is in memory.
+    const stage = step.name === 'settle' ? (index < 3 ? 1 : 2) : index ? 2 : 1;
     const end = performance.now() + duration;
     let tick = 0;
     while (!signal.aborted && performance.now() < end) {
@@ -111,6 +122,7 @@ export async function present(step, { color, signal, draw }) {
           '',
           paint('2', '  Enter / Esc  skip wait'),
         ].join('\n'),
+        { marker, action, stage },
       );
       try {
         await delay(Math.min(100, Math.max(1, end - performance.now())), undefined, { signal });

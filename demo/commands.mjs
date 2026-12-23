@@ -2,6 +2,7 @@
 export const commands = [
   ['agent', 'Sign in and read the agent wallet', '[register]'],
   ['demo', 'Run a fresh purchase and walk through the trace'],
+  ['trace', 'Switch between slides and the detailed trace'],
   ['recovery', 'Jump to the recorded operationKey lookup'],
   ['check', 'Verify the Base snapshot offline'],
   ['login', 'INITE Auth · wallet:pay consent and wallet balance'],
@@ -12,10 +13,12 @@ export const commands = [
   ['whoami', 'Show this session and the last wallet reading'],
   ['logout', 'Forget the local authorization and wallet'],
   ['fork', 'Run the paid call on a local Base fork'],
-  ['scenarios', 'Browse the scenario list'],
-  ['run', 'Run N, all or 13 rpc', 'N'],
+  ['proposals', 'Discuss recovery over MCP without a live run', '[N]'],
+  ['scenarios', 'Browse five groups of cases', '[1–5]'],
+  ['run', 'Run N, N-M, 9d, scope, held, 9457, all or 13 rpc', 'N'],
   ['case', 'Show expected and observed results', 'N'],
   ['coverage', 'View this session’s results'],
+  ['limits', 'Show observed limitations'],
   ['failures', 'List failed runs'],
   ['roles', 'See who participates and what each party does'],
   ['steps', 'See the timeline for the last run'],
@@ -56,9 +59,21 @@ export function parseCommand(line, fallback) {
 
   if (
     arg &&
-    !['agent', 'mcp', 'ru', 'request', 'step', 'guide', 'save', 'note', 'inspect', 'run', 'case'].includes(
-      command,
-    )
+    ![
+      'agent',
+      'mcp',
+      'ru',
+      'request',
+      'step',
+      'guide',
+      'save',
+      'note',
+      'inspect',
+      'run',
+      'case',
+      'scenarios',
+      'proposals',
+    ].includes(command)
   )
     throw Error('Unexpected arguments for /' + command);
 

@@ -33,13 +33,24 @@ Run **`npm start`** from the repository root with Node.js 22+ and npm.
 Use `/agent` to sign in with a saved agent key and read its wallet.
 `/agent register` publishes a new DID and opens a live wallet on first use.
 For a rehearsal without an account, use `/demo` with disposable funds
-or `/fork` on a local Base fork. `/run all` covers 12 checks and two draft
-models. `/check` verifies a separate saved Base transaction offline.
+or `/fork` on a local Base fork. Use `/proposals` to discuss
+[paid MCP recovery](seps/0000-paid-calls.md#recovery-after-dispatch-proposal-for-discussion)
+without running a seller. Try `/run 9d` for a lost reply followed by a new price.
+`/run scope` shows why an empty ledger can still admit a late write.
+`/run 9457` separates HTTP diagnostics from the signed MCP offer.
+`/run held` tests a pending instruction across two client restarts.
+`/run 53-57` exercises two agents sharing a user wallet and a crash during handoff.
+`/run 58-61` covers eight workers, two more crash points and result access.
+`/run stale` reproduces two charges when workers rely on a stale approval.
+Compare with `/run race` under the same budget.
+`/run window` compares an interrupted and a complete search of the same prefix.
+`/run all` covers 58 checks and five draft
+models. `/limits` lists reproduced limitations. `/check` verifies a separate saved Base transaction offline.
 Compare `/mcp 7` with `/mcp 9` to follow one `operationKey` through a lost reply.
 Use `/inspect 5` for the roles of the RPC id, HTTP header and signed nonce.
 Press `/` to browse commands. Dependencies are prepared automatically.
 
-[Console guide](demo/README.md) · [Инструкция на русском](demo/GUIDE.ru.md)
+[Console guide](demo/README.md) · [Инструкция на русском](demo/GUIDE.ru.md) · [Памятка к FSIG 17 декабря](demo/FSIG-2026-12-17.ru.md)
 
 ## Status
 

@@ -25,13 +25,7 @@ function observations(step) {
             : 'The harness created local agent ' + step.agentRef + '. No live login was used.',
         ],
         ['Permission', 'A local owner signed a test grant. The wallet verifies it before signing.'],
-        [
-          'Budget',
-          amount(step.balance) +
-            ' available, ' +
-            step.perCallLimit +
-            ' USDC per call. Prepaid credits are separate.',
-        ],
+        ['Budget', amount(step.balance) + ' available, ' + step.perCallLimit + ' USDC per call.'],
       ];
     case 'discover':
       return [
@@ -44,8 +38,8 @@ function observations(step) {
             step.server +
             ' · client supports ' +
             step.supported.join(', ') +
-            '. Server accepts ' +
-            step.accepted.join(', ') +
+            '. Shared method ' +
+            step.supported.filter(method => step.accepted.includes(method)).join(', ') +
             '.',
         ],
         [
@@ -58,10 +52,7 @@ function observations(step) {
             step.required.join(', ') +
             '.',
         ],
-        ...step.tools.map(row => [
-          row.name,
-          row.price.amount + ' ' + row.price.unit + ' · ' + row.description,
-        ]),
+        ...step.tools.map(row => [row.name, amount(row.price.amount) + ' per lookup · ' + row.description]),
         [
           'Gateway',
           'Discovery is optional. Every request stands on its own. Declaring wallet support grants no permission to spend.',
@@ -88,10 +79,7 @@ function observations(step) {
           'Draft',
           'The seller’s MCP server returns the x402 PaymentRequired object in structuredContent and as JSON in content[0].text. Billing supplies the signed terms in result._meta["ai.inite/paid-calls"].',
         ],
-        [
-          'Fallback',
-          'Without this extension Billing can use prepaid credits or report insufficient credits in text. The host never uses that text as a quote.',
-        ],
+        ['Fallback', 'A text error alone cannot authorize payment. The host requires a structured offer.'],
         ['Next', 'Step 4 verifies the signed x402 terms in this response. No second request is sent.'],
       ];
     case 'offer':
@@ -99,7 +87,7 @@ function observations(step) {
         ['Capability', 'The host supports ' + step.advertised.join(', ') + '. It has not signed a payment.'],
         [
           'Challenge',
-          '#' + step.rpcId + ' · ' + step.reason + ' · seller accepts ' + step.methods.join(' or ') + '.',
+          '#' + step.rpcId + ' · ' + step.reason + ' · selected method ' + step.option.method + '.',
         ],
         [
           'Selection',
@@ -126,7 +114,7 @@ function observations(step) {
         ],
         [
           'operationKey',
-          'The host saves one key per purchase. INITE puts it in params._meta["ai.inite/paid-calls"].operationKey. This is a proposal, outside core MCP.',
+          'The host adds 16 random bytes in hex to call_. A retry reuses the key. A second purchase gets a fresh key, even for the same quote.',
         ],
         [
           'HTTP',
@@ -134,9 +122,9 @@ function observations(step) {
         ],
         [
           'Budget',
-          'Host limit ' +
+          'The test wallet policy from step 1 sets the host limit of ' +
             step.perCallLimit +
-            ' USDC. This authorization covers exactly ' +
+            ' USDC. The seller’s quote sets max.amount and authorization.value to ' +
             amount(step.amount) +
             '.',
         ],
@@ -146,7 +134,9 @@ function observations(step) {
         ],
         [
           'Authorization',
-          'EIP-3009 requires block time strictly before validBefore = ' + step.validBefore + '.',
+          'EIP-3009 signs the wallet address, quoted payee and amount, time window and nonce. validBefore = ' +
+            step.validBefore +
+            ' is exclusive.',
         ],
         [
           'One purchase',
@@ -154,7 +144,7 @@ function observations(step) {
         ],
         [
           'Binding',
-          'Nonce = SHA-256(JCS({operationKey, termsHash})). The field name is part of the signed input.',
+          'Nonce = SHA-256(JCS({operationKey, termsHash})). Change the key or quote and the original signed nonce no longer matches.',
         ],
         ['Delivery', 'The wallet returns the authorization locally. The seller has not received it yet.'],
       ];
@@ -229,6 +219,15 @@ function observations(step) {
         [
           'FSIG #20',
           'The generic proposal places operationKey under params._meta["io.github.kingyewchoo/call-outcome"] on tools/call. INITE already carries it in paid-calls. We use that value directly.',
+        ],
+        [
+          'Search scope',
+          step.observation.checkedAt +
+            ' · ' +
+            step.observation.source +
+            ' · ' +
+            step.observation.window.kind +
+            '. Billing checked the current record for this buyer, seller and key. A complete read cannot rule out a delayed write.',
         ],
         [
           'Lookup envelope',

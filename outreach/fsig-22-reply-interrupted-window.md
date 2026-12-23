@@ -1,0 +1,5 @@
+@frostyhand agreed. I’d put this in the payer test wording: **Every `unknown` keeps the approval reserved. `exhausted` describes the reported window and never grants permission to pay.**
+
+I added a paired control to our local ledger model. With the answer at position 3, we read 0–2 twice, first interrupted and then exhaustive for that prefix. Both yielded `unknown`. Attempts with K or a fresh key against the same approval went to lookup of K only, with zero signatures. Reading through 3 then found the answer. We check exact range preservation, including the false flag and the upper bound. Our Billing 9d run separately exercises an interrupted point read of a retained record. The numbered range is a model here.
+
+One qualification on signed `none`: can we require the signer to be authoritative for the effect, cover the operation’s full possible history through closure, and enforce that no later write can commit? A signed empty search by itself leaves the delayed-write case open. A verified `occurred` or such a final `none` resolves the execution question. Neither restores the original spending approval.

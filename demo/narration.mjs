@@ -17,7 +17,7 @@ export const commentary = {
     'Discover tools and prices',
     'params._meta declares x402 support. It authorizes no payment.',
     'MCP defines tool discovery. INITE’s paid-calls draft adds prices.',
-    'The seller sets the fee in Billing credits. USDC terms come next.',
+    'The signed USDC price comes with the unpaid call’s reply.',
   ],
   unpaid: [
     'Call without authorizing payment',
@@ -33,7 +33,7 @@ export const commentary = {
   ],
   authorize: [
     'Sign once · no transfer yet',
-    'RPC id pairs messages. Save operationKey + termsHash per purchase.',
+    'Host creates operationKey from call_ and 16 random bytes in hex.',
     'Nonce = SHA-256(JCS({operationKey, termsHash})).',
     'Original kept. Next we deliberately lower the amount on a copy.',
   ],

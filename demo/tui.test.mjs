@@ -1,4 +1,5 @@
 import { palette } from './tui/theme.mjs';
+import { baseUSDC } from './protocol.mjs';
 import { timeline } from './timeline.mjs';
 import assert from 'node:assert/strict';
 import { emitKeypressEvents } from 'node:readline';
@@ -309,9 +310,9 @@ test('skipping a playback interval cancels its remaining cues', async () => {
     name: 'discover',
     server: 'test',
     version: '1',
-    tools: [{ name: 'read', description: 'read', price: { amount: '2', unit: 'ai.inite/credit' } }],
+    tools: [{ name: 'read', description: 'read', price: { amount: '20000', unit: baseUSDC } }],
     supported: ['x402'],
-    accepted: ['prepaid', 'x402'],
+    accepted: ['x402'],
     tool: 'read',
     description: 'read',
     required: [],

@@ -1,12 +1,13 @@
 import { stripVTControlCharacters } from 'node:util';
 import { palette } from './theme.mjs';
+import { presentation } from './presentation.mjs';
 import { outline } from './outline.mjs';
 import { fit, wrapOutput } from './text.mjs';
 
 /**
  * @typedef {[columns: number, rows: number]} Size
  * @typedef {import('./editor.mjs').Point} Point
- * @typedef {{lines: string[], cursor: Point}} Frame
+ * @typedef {{lines: string[], cursor: Point, slide?: boolean}} Frame
  * @typedef {import('./mouse.mjs').Link} Link
  */
 
@@ -219,6 +220,18 @@ export function terminalView({ color, light = false }) {
         current: '',
         links: [],
       };
+    if (state.viewer) return state.viewer.render({ width, rows, paint });
+    const slide = app.slide;
+    if (
+      slide &&
+      columns >= 68 &&
+      rows >= 17 &&
+      !failure &&
+      !app.notice &&
+      (state.cue || (!busy && !editor.text && !matches.length && !transcript.offset))
+    ) {
+      return presentation(slide, { columns, rows, paint, cue: state.cue });
+    }
     const margin = rows >= 12 ? 1 : 0;
     const pad = color ? shade('', ' '.repeat(width)) : '─'.repeat(width);
     const input = composer(state, [columns, Math.min(8, Math.floor(rows / 3))]);
@@ -303,5 +316,6 @@ export function diffFrame(previous, frame) {
   for (const [i, line] of frame.lines.entries()) {
     if (line !== previous?.lines[i]) out += '\x1b[' + (i + 1) + ';1H\x1b[2K' + line;
   }
+  if (frame.slide) return out;
   return out + '\x1b[' + (y + 1) + ';' + (x + 1) + 'H\x1b[?25h';
 }

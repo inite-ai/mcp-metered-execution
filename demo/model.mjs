@@ -3,13 +3,7 @@
 import { createHash, generateKeyPairSync, randomUUID, sign, verify } from 'node:crypto';
 import { invoiceBalance, purchaseRequest } from './invoices.mjs';
 import assert from 'node:assert/strict';
-import {
-  lookupParams,
-  outcomeMetadata,
-  matchOperation,
-  outcomeExtension as extension,
-  outcomeMethod,
-} from './operation.mjs';
+import { lookupParams, outcomeMetadata, matchOperation, outcomeMethod } from './operation.mjs';
 import { afterRestart } from './restart.mjs';
 import { canonical, resultHash } from '../verify/paid-call.mjs';
 
@@ -19,8 +13,7 @@ const purchase = 'ai.inite/paid-calls';
 function paidRequest({ operationKey, termsHash }) {
   const _meta = {
     ...structuredClone(outcomeMetadata),
-    [extension]: { operationKey },
-    [purchase]: { termsHash },
+    [purchase]: { operationKey, termsHash },
   };
   return { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { ...purchaseRequest, _meta } };
 }
@@ -40,10 +33,9 @@ function model(interrupted) {
     const reference = createHash('sha256').update(credential).digest('hex');
     if (ledger.has(reference)) throw Error('challenge_used');
     const { _meta, arguments: args } = request.params;
-    const { operationKey } = _meta[extension];
+    const { operationKey, termsHash } = _meta[purchase];
     if (records.has(operationKey)) throw Error('operation_used');
     ledger.add(reference);
-    const { termsHash } = _meta[purchase];
     const answer = interrupted ? undefined : invoiceBalance(args.invoiceId);
     if (answer) executions++;
     const receipt = {
@@ -53,7 +45,7 @@ function model(interrupted) {
       ...(answer ? { outcome: 'executed', resultHash: resultHash(answer) } : { outcome: 'not_executed' }),
     };
     const signature = sign(null, Buffer.from(JSON.stringify(receipt)), privateKey).toString('base64url');
-    const record = { receipt, signature, ...(answer ? { result: answer } : {}) };
+    const record = { receipt, signature, ...(answer ? { savedResult: answer } : {}) };
     records.set(operationKey, structuredClone(record));
     return record;
   }
@@ -70,7 +62,7 @@ function model(interrupted) {
       ...copy,
       replayed: true,
       outcome: 'occurred',
-      answer: copy.result ? 'available' : 'unavailable',
+      answer: copy.savedResult ? 'available' : 'unavailable',
     };
   }
   function check(record) {
@@ -90,7 +82,7 @@ function model(interrupted) {
     lookup,
     check,
     discardResult(operationKey) {
-      delete records.get(operationKey).result;
+      delete records.get(operationKey).savedResult;
     },
     get counts() {
       return { payments: ledger.size, executions };
@@ -155,7 +147,7 @@ export async function modelCase(id) {
   if (id === 10) {
     assert.deepEqual(recovered, { ...dropped, replayed: true });
     assert.equal(recovered.receipt.outcome, 'not_executed');
-    assert.ok(!('resultHash' in recovered.receipt) && !('result' in recovered));
+    assert.ok(!('resultHash' in recovered.receipt) && !('savedResult' in recovered));
     return {
       observed: 'Signed not_executed. No result hash. Reconcile the paid call.',
       counts: store.counts,
@@ -163,7 +155,7 @@ export async function modelCase(id) {
   }
   assert.deepEqual(recovered, { ...dropped, replayed: true, outcome: 'occurred', answer: 'available' });
   assert.ok('resultHash' in dropped.receipt);
-  assert.equal(resultHash(recovered.result), dropped.receipt.resultHash);
+  assert.equal(resultHash(recovered.savedResult), dropped.receipt.resultHash);
 
   const beforeEviction = store.counts;
   store.discardResult(request.operationKey);
@@ -196,5 +188,29 @@ export async function modelCase(id) {
       final: store.counts,
     },
     counts: store.counts,
+  };
+}
+
+// FSIG #22 case 10c. This boundary is a proposal. Billing's current
+// seller omits validUntil. The quote ends inclusively, EIP-3009 exclusively.
+export function deadlineModel() {
+  const last = 1_800_000_000;
+  const cap = (paymentEnd, validUntil) =>
+    validUntil === undefined ? paymentEnd : Math.min(paymentEnd, validUntil + 1);
+  const ends = cap(last + 60, last);
+  assert.equal(ends, last + 1);
+  assert.ok(last < ends);
+  assert.equal(last + 1 < ends, false);
+  assert.equal(cap(last - 30, last), last - 30);
+  assert.equal(cap(last + 60, undefined), last + 60);
+  return {
+    observed: 'A quote can shorten the wallet window, never extend it.',
+    facts: [
+      ['Quote cutoff', 'T = ' + last + ' · inclusive UTC second'],
+      ['Payment cutoff', 'validBefore = ' + ends + ' · exclusive'],
+      ['At T', 'Within the proposed window.'],
+      ['At T + 1', 'Expired. Earlier wallet deadlines still win.'],
+    ],
+    action: 'Use the earlier deadline when validUntil is present.',
   };
 }

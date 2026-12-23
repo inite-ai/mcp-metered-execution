@@ -1,3 +1,4 @@
+import { isHttpProblem } from './problem.mjs';
 // Only the operation that produced an event may update it. Never retain
 // a request body, a browser URL with query parameters, or response headers.
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -48,9 +49,13 @@ export async function billingFetch(url, init) {
   try {
     const response = await fetch(url, init);
     const optional = kind === 'stream' && response.status === 405;
+    // Never copy provider details or consume the response body used by the SDK.
+    const refusal = isHttpProblem(response)
+      ? 'HTTP ' + response.status + ' · RFC 9457 problem · no tool outcome'
+      : 'Billing declined this request';
     finish(
       optional ? '405 optional' : response.status,
-      optional ? 'POST only. No stream needed.' : response.ok ? reply : 'Billing declined this request',
+      optional ? 'POST only. No stream needed.' : response.ok ? reply : refusal,
     );
     return response;
   } catch (error) {

@@ -15,7 +15,9 @@ test('the palette prioritizes exact commands and stops at arguments', () => {
   assert.deepEqual(suggestions('/unknown'), []);
 });
 
-test('guide and check work without starting Billing, with or without color', async () => {
+test('guide and check work without starting Billing, with or without color', async t => {
+  // Both renderers must observe the same instant for the dated chain report.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 16) });
   const run = () => assert.fail('unexpected Billing launch');
   const plain = session({ run });
   const styled = session({ run, color: true });

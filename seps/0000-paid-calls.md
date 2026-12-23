@@ -227,8 +227,9 @@ Rules:
   whether the agent signs a second one. A kept result is the client's
   private data: a server that keeps it SHOULD keep it protected and no
   longer than the key.
-- A request that was not charged (refused, or ended in an error) leaves its
-  key unused.
+- A refusal before dispatch leaves the key unused. After dispatch, the
+  absence of a charge alone says nothing about tool effects. See the
+  [proposed recovery rules](#recovery-after-dispatch-proposal-for-discussion).
 - Of two requests under one key that arrive together, at most one is answered
   with a result.
 - A server MUST remember a charged key for at least `keyLifetime` if it
@@ -255,6 +256,36 @@ supported method and verify its terms before requesting authorization.
 A text refusal or `isError` alone is insufficient. Where another method
 supports a different result shape, a profile MUST specify the carrier
 before paid calls can be used with that method.
+
+**Optional diagnostics (INITE profile, proposed).** An HTTP endpoint that
+can choose its error representation MAY return
+[RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457.html)
+as `application/problem+json`. If present, `status` matches the HTTP
+response status. Preserve any required JSON-RPC envelope. A 503 during
+lookup gives the host no new evidence about the original operation.
+A successful lookup with `outcome: "unknown"` is a valid result.
+
+For a fresh MCP refusal whose schema permits it, a seller MAY include
+`structuredContent.problem` alongside the existing method data. This is
+an application convention. RFC 9457 defines the HTTP representation.
+For example, the following fragment describes a refusal over stdio,
+where there is no HTTP status to report.
+
+```json
+{
+  "problem": {
+    "type": "https://github.com/inite-ai/mcp-metered-execution/blob/main/seps/0000-paid-calls.md#refusal",
+    "title": "Payment required",
+    "detail": "Review the signed offer before authorizing this call."
+  }
+}
+```
+
+Hosts MAY display this diagnostic. They MUST NOT derive a price, payment
+authorization, retry decision or execution outcome from it or from an
+HTTP status. The challenge in `_meta` and verification of the selected
+terms remain mandatory for this flow. If a diagnostic belongs to a
+signed result, include it before hashing. Never append it on recovery.
 
 Example of a prepaid-only refusal:
 
@@ -640,6 +671,14 @@ ledger of spent nonces. A payer using the bound nonce defined above MUST
 keep the original scheme with the purchase and MUST NOT sign again under
 the same key, even if offered another scheme.
 
+**Proposed payer rule across rails** ([FSIG #22, 9d](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7779713397)).
+While a purchase is unresolved, the payer MUST NOT authorize another
+payment to recover it, under the original key or a fresh key. A revised
+offer does not constitute approval for a new purchase. Apply this check
+before invoking the signer, including after a restart. A client that
+settles directly may already have transferred funds by the time the
+server can refuse another execution.
+
 ### Rails where the client settles (proposed, not built)
 
 Everything above is for a rail where the client authorizes and the server
@@ -687,9 +726,10 @@ this text (frostyhand, FSIG issue 22, 2026-12-09). Rule 4 incorporates
 
 [MPP over MCP §§12.2 and 12.4](https://paymentauth.org/draft-payment-transport-mcp-00#section-12.2)
 requires rejection of a credential for a used challenge and bars the
-client from keeping the credential beyond immediate use. Two tests follow.
-In each, count payments on the ledger and executions at the tool.
-Both counts must be one.
+client from keeping the credential beyond immediate use. Cases 9a and 9b
+exercise that constraint. Cases 9c and 9d also apply to other rails.
+Count payments on the ledger and executions at the tool. Each original
+purchase must have one of each through recovery.
 
 - **9a. Duplicate delivery.** Deliver the paid request twice in the
   harness. The second delivery fails the credential check.
@@ -701,6 +741,24 @@ Both counts must be one.
   The server authenticates the original caller, checks current access
   and matches the saved call and payment. Possession of the key alone
   gives no access.
+- **9c. Answer unavailable.** After 9b, discard the saved answer while
+  retaining the receipt. Repeat the authorized lookup and check that the
+  original signed receipt is byte-identical. Return `occurred` and
+  `answer: "unavailable"`. The verifier skips the missing answer check.
+- **9d. Reprice after restart.** Drop the first successful reply. Restart
+  the client from its checkpoint and present a new signed offer for the
+  same tool and arguments at a different price. Resolve the original key
+  against its saved terms. Count zero additional payment signatures,
+  transfers and executions. A timeout or `unknown` keeps recovery unresolved.
+  As a separate positive control, explicitly approve a new purchase at the
+  revised price. Expect a fresh key, one new payment and one new execution.
+
+For the [published v2 evidence](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7757877942),
+9b and 9c share a transfer. The repriced control has a second confirmed
+transfer under the original scoped key and a signed `not_executed`
+receipt. An auditor comparing the pair should flag the second payment
+even when both receipts verify in isolation. Compare distinct transfers
+within a purchase, since a receipt may appear in multiple lookup responses.
 
 **One key per intended purchase.** The host sends
 `params._meta["ai.inite/paid-calls"].operationKey` on the paid
@@ -741,6 +799,183 @@ The [local demo](../demo/README.md#one-operationkey-per-purchase) calls
 that handler on step 9 and compares it with x402 replay on step 13.
 [Case 12](../demo/model.mjs)
 models a one-use proof and subsequent loss of the saved result offline.
+[Case 49](../demo/cases/repriced.mjs) exercises 9d with a simulated
+server-settled payment and a separate approval after successful recovery.
+
+#### Recovery after dispatch (proposal for discussion)
+
+Consider a client that sends `create_invoice` once and loses the reply.
+A second `tools/call` could create another invoice even if the first
+payment failed. The client needs to know what happened to the call,
+whether it can recover the answer and what happened to the payment.
+Use the same scoped `operationKey` for all three questions.
+
+The following rules are candidates for the paid profile of the proposed
+lookup. They do not require a gateway, a particular rail or a storage
+design. The field names below are for interoperability testing.
+
+| What the server can establish | Proposed lookup result | Client action |
+| --- | --- | --- |
+| The effect is unresolved while the tool is still running | `outcome: "unknown"` | Wait and repeat the lookup within the client's retry budget. On timeout, reconcile. |
+| The server cannot establish what happened | `outcome: "unknown"` | Reconcile. Silence, a lost connection and a missing record do not establish non-execution. |
+| Execution is established but answer availability is still being determined | `outcome: "occurred"`, omit `answer` | Repeat the lookup within the retry budget. |
+| Execution completed and the answer can be returned | `outcome: "occurred"`, `answer: "available"` | Verify the original receipt and result before accepting the answer. Preserve any tool error. |
+| Execution completed but the answer cannot be returned | `outcome: "occurred"`, `answer: "unavailable"` | Keep the original receipt when available. A new purchase needs explicit approval. |
+| A client-settled payment succeeded and the seller can attest that the tool never ran | Signed `not_executed` receipt under rule 5 | Reconcile that payment. There is no result digest. |
+
+When `answer` is `available`, include the original tool result as
+`savedResult`. Omit it otherwise. An omitted `answer` makes no claim
+about availability. A server expecting progress may suggest when to
+check again. A timeout on the lookup adds no evidence of execution or
+non-execution. This keeps the [#20 outcome vocabulary](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/20#issuecomment-7779713990)
+independent of the payment status.
+
+**Held instructions (client test proposal).** Deliver the same verified
+`occurred` reply for K three times across two client restarts. Stop the
+first worker after saving the outcome and before deciding a held instruction.
+Retain the evidence of intent and its source locally. A model suggestion
+cannot become a user confirmation during handoff. With intent unresolved,
+show exactly one held instruction and make zero signer calls. A confirmed
+retry becomes a duplicate of K. A separately approved purchase may proceed
+once with a fresh key if the budget still permits it after counting K.
+Keep its link to K in the host's audit record. These are client decisions.
+The outcome of K stays unchanged across all branches.
+See [the proposed control in #20](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/20#issuecomment-7815839797).
+
+**Shared wallet and worker handoff (client test proposal).** Two agents
+may act for the same user. Treat permission to use a funding account,
+authority to continue a particular instruction and permission to retrieve
+its result as separate checks. A wallet address or an agent DID alone
+cannot identify a purchase. No additional wire identifier is required.
+
+Have two workers read one held instruction. Before the signer is invoked,
+atomically claim that instruction, persist its fresh `operationKey` and
+reserve the approved amount against the applicable shared budget. Require
+one signer call. Stop the winner after signing and again in a separate run
+after settlement, before saving the receipt. A replacement authorized in
+the same recovery scope looks up the persisted key. Keep unresolved funds
+reserved on `unknown`. Count a verified completion once. As a control,
+approve two independent identical calls. With room for both, expect two
+distinct keys. With room for one, leave the other instruction held.
+
+For a sensitivity check, let both workers observe the same held approval
+before either proceeds. In an isolated test host, omit only the recheck
+for an existing claim at commit. Keep enough budget for two fees and
+persist both keys before signing. Expect two keys and two transfers.
+Restore the check and require one of each. If a stored key survives a
+stale transition back to held, keep its fee counted and reconcile that
+key without issuing a new authorization.
+
+As a negative control, grant B spending access to A’s funding account
+without granting B authority over A’s instruction. While pending and
+again after settlement, deny B both the claim and the saved answer.
+Report the enforcement layer and the number of seller lookups separately.
+The [portable assertion](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/20#issuecomment-7855648662)
+is that an unauthorized caller receives neither the saved result nor
+its receipt. A host enforcing the decision locally should also make
+zero seller lookups. This keeps the attempt and its timing private from
+the seller. A seller enforcing its own buyer scope receives the lookup
+and may return an indistinguishable `unknown` without disclosing data.
+Test that scope with a separate buyer account. This alone cannot show
+that the seller distinguishes agents within one account.
+
+Then authorize B to continue and read in the original recovery scope.
+Expect the original result with zero additional signatures or paid sends.
+
+**When can a negative lookup establish `none`?** For a dispatched write,
+an exhaustive empty search establishes absence only within its window.
+The authority for the effect must also prevent a later commit for that
+operation across all execution paths. The search must cover the entire
+possible history through that decision, including any writes that won a
+race with it. A stale snapshot remains insufficient even after closure.
+If either guarantee is missing, retain `unknown` on a negative lookup.
+Expiry of a client timeout or of a cached answer cannot close a write.
+See [the scope discussion in #20](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/20#issuecomment-7782854753).
+
+**Payer decision (proposal).** Every `unknown` keeps the purchase unresolved
+and its approval reserved, regardless of `exhausted`. Block new payment
+authorizations under both the original key and a fresh key for that
+approval. A verified `occurred` establishes execution. Accept `none` as
+final only with a verified receipt bound to this operation from an
+authority able to establish complete coverage and enforce closure as
+above. A signature over an empty search alone is insufficient.
+Resolution never replenishes the original approval. Reconcile payment
+status separately, including a paid `not_executed` receipt.
+
+In the proposed observation, identify the authority (`source`), the range
+examined (`window`), the time of the observation (`checkedAt`) and whether
+the range was fully searched (`exhausted`). Keep the observation outside
+`savedResult` and the original receipt. If the server supplies no coverage
+data, the host can log its own request interval and mark coverage unknown.
+That interval cannot establish which records the server examined.
+Preserve reported coverage exactly, including partial ranges. In the
+[interrupted-read control](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7859342410),
+a search through position 2 misses the record at 3. Fail the test if the
+host changes false to true, drops the window or expands it to include 3.
+A complete search of the same prefix still cannot resolve the purchase.
+Apply the same separation to [verification reports in #22](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7782828204).
+A confirmed transfer alone does not establish the tool effect.
+
+Example from the INITE prototype, shown as a fragment of a lookup result.
+The server uses the authenticated buyer and seller to scope the key.
+
+```json
+{
+  "outcome": "unknown",
+  "observation": {
+    "source": "retained-paid-calls",
+    "window": { "kind": "current-record", "operationKey": "call_0123456789abcdef" },
+    "checkedAt": "2026-12-16T19:30:00.000Z",
+    "exhausted": true
+  }
+}
+```
+
+The server completed a point read of the currently recoverable record.
+An empty or expired entry leaves the operation unresolved. On a storage
+read failure the same lookup returns `unknown` with `exhausted: false`.
+This source cannot attest to a full tool history or prevent a late commit.
+A positive lookup returns the observation alongside the signed answer.
+
+
+A lookup MUST NOT dispatch the tool or initiate a transfer. A host
+MUST NOT turn any of these responses into an automatic new purchase. If a
+write may already have taken effect, even a retry under the same key
+requires a guarantee against repeating the effect or reconciliation
+with the tool. One charge alone gives no such guarantee.
+
+The server MAY include the current `settlement` on the lookup response.
+Use `confirming` while awaiting a definitive decision, `confirmed` when the
+original payment succeeds, and `failed` only on definitive failure.
+Omission leaves payment status unspecified. Bind this observation to the
+original payment reference. A client verifies the reference against its
+saved evidence and the rail's confirmation policy before treating the
+charge as final. A timeout is insufficient evidence of failure.
+
+For example, these are projections of two possible **lookup** results
+after the same provisional reply. The first can include the saved answer
+and original receipt. The second reports execution even though payment
+failed. It issues no paid receipt. Neither rewrites the provisional reply.
+
+```json
+[
+  {"outcome":"occurred","answer":"available","settlement":{"status":"confirmed"}},
+  {"outcome":"occurred","answer":"unavailable","settlement":{"status":"failed"}}
+]
+```
+
+The query's `outcome`, `answer` and current `settlement` stay outside the
+original signed result. A receipt for an earlier provisional reply cannot
+prove final payment. A tool can also return `isError: true` after applying
+some effects. Preserve its original content and apply the advertised
+`chargesErrors` policy. The application decides how to resume partial work.
+
+The [ten proposed cases](../verify/fixtures/paid-recovery.json) give each
+party's expected behavior. Their `lookup` objects contain only the fields
+under comparison. They omit the RPC envelope, references, signatures and
+result bodies. Test each case with one approved purchase. Compare the
+reply fields, original signed bytes, tool effects and confirmed transfers
+independently. Include a fresh session and a new RPC id for the lookup.
 
 ### Agents that pay, agents that are paid
 

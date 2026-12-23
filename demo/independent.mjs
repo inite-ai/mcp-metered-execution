@@ -27,9 +27,11 @@ const digest = value => {
   return createHash('sha256').update(json).digest('hex');
 };
 
-async function remote(url, hash) {
+class EvidenceMismatch extends Error {}
+
+async function remote(url, hash, fetcher) {
   async function rpc(method, params) {
-    const res = await fetch(url, {
+    const res = await fetcher(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       redirect: 'error',
@@ -40,12 +42,27 @@ async function remote(url, hash) {
     if (!res.ok || !reply.result || reply.error) throw Error(new URL(url).hostname + ' missing ' + method);
     return reply.result;
   }
-  const [chainId, tx, receipt] = await Promise.all([
+  const [chainId, tx, receipt, head] = await Promise.all([
     rpc('eth_chainId', []),
     rpc('eth_getTransactionByHash', [hash]),
     rpc('eth_getTransactionReceipt', [hash]),
+    rpc('eth_blockNumber', []),
   ]);
   const block = await rpc('eth_getBlockByNumber', [receipt.blockNumber, false]);
+  if (
+    ![head, receipt.blockNumber, chainId].every(
+      v => /^0x[0-9a-f]+$/i.test(v) && Number.isSafeInteger(Number(v)),
+    ) ||
+    Number(head) < Number(receipt.blockNumber) ||
+    !block.hash ||
+    !Array.isArray(block.transactions) ||
+    !tx.hash ||
+    !receipt.transactionHash ||
+    !tx.blockHash ||
+    !receipt.blockHash ||
+    !Array.isArray(receipt.logs)
+  )
+    throw Error('Incomplete RPC response');
   if (
     Number(chainId) !== 8453 ||
     tx.hash !== hash ||
@@ -54,12 +71,14 @@ async function remote(url, hash) {
     receipt.blockHash !== block.hash ||
     !block.transactions.includes(hash)
   )
-    throw Error('Inconsistent RPC evidence');
+    throw new EvidenceMismatch('Inconsistent RPC evidence');
   return {
     tx,
     receipt,
     timestamp: Number(block.timestamp),
     blockHash: block.hash,
+    block: Number(receipt.blockNumber),
+    tip: Number(head),
     source: new URL(url).hostname,
   };
 }
@@ -107,7 +126,7 @@ async function verifyChain(evidence, receipt) {
   };
 }
 
-export async function crossCheck(bundle = load('base-mainnet-call'), live = false) {
+export async function crossCheck(bundle = load('base-mainnet-call'), live = false, fetcher = fetch) {
   const { did, terms, result } = bundle;
   const [method] = did.verificationMethod;
   const jwk = method.publicKeyJwk;
@@ -172,20 +191,51 @@ export async function crossCheck(bundle = load('base-mainnet-call'), live = fals
     throw Error('Unexpected Base purchase');
   // Header at block 68168062, read from both listed RPCs. The compact
   // repository snapshot contains the logs and input but omits the header.
-  const sources = live
-    ? await Promise.all(networks.map(url => remote(url, r.transaction)))
-    : [{ ...saved, source: 'snapshot', timestamp: 0x6b195bb4 }];
-  if (live && sources[0].blockHash !== sources[1].blockHash) throw Error('RPCs disagree');
-  let chainChecks = [];
-  for (const source of sources) {
-    const chain = await verifyChain(source, { ...r, payTo: o.payTo });
-    requireAll(chain);
-    chainChecks = Object.keys(chain);
+  // Keep each source's verdict even if the other one fails. The two
+  // nodes may have different tips while agreeing about the transfer block.
+  async function observe(url) {
+    const source = url ? new URL(url).hostname : 'snapshot';
+    const window = { transaction: r.transaction, network: r.network, block: saved.block };
+    /** @param {'matched'|'confirmed'|'mismatch'|'unavailable'} status
+     * @param {{checks?:string[],failed?:string[],blockHash?:string,confirmations?:number,window?:{transaction:string,network:string,block:number,tip:number}}} [details] */
+    const result = (status, details = {}) => ({
+      source,
+      window,
+      checkedAt: new Date().toISOString(),
+      status,
+      exhausted: status === 'confirmed' || status === 'matched',
+      ...details,
+    });
+    try {
+      const evidence = url ? await remote(url, r.transaction, fetcher) : { ...saved, timestamp: 0x6b195bb4 };
+      const checks = await verifyChain(evidence, { ...r, payTo: o.payTo });
+      const failed = Object.keys(checks).filter(key => checks[key] !== true);
+      if (failed.length || evidence.block !== saved.block) return result('mismatch', { failed });
+      if (!url) return result('matched', { checks: Object.keys(checks) });
+      return result('confirmed', {
+        checks: Object.keys(checks),
+        blockHash: evidence.blockHash,
+        window: { ...window, tip: evidence.tip },
+        confirmations: evidence.tip - evidence.block + 1,
+      });
+    } catch (error) {
+      return result(error instanceof EvidenceMismatch ? 'mismatch' : 'unavailable');
+    }
   }
-  const names = [...Object.keys(checks), ...chainChecks];
+  const observations = await Promise.all((live ? networks : [null]).map(observe));
+  const passed = observations.filter(row => row.status === 'matched' || row.status === 'confirmed');
+  const disagreement = live && passed.length === 2 && passed[0].blockHash !== passed[1].blockHash;
+  const ok = passed.length === observations.length && !disagreement;
+  const names = [...Object.keys(checks), ...(passed[0]?.checks ?? [])];
   return {
-    observed: names.length + ' checks including ' + chainChecks.length + ' chain checks per source.',
-    sources: sources.map(s => s.source),
+    ok,
+    observed: disagreement
+      ? 'RPCs disagree on the transfer block.'
+      : ok
+        ? names.length + ' checks including ' + passed[0].checks.length + ' chain checks per source.'
+        : 'Incomplete evidence. See each source below.',
+    observations,
+    sources: observations.map(s => s.source),
     checks: names,
     tx: r.transaction,
   };

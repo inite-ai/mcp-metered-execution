@@ -82,15 +82,15 @@ export const exchanges = {
       'server/discover · MCP ' + d.version + ' · INITE Billing gateway',
       [
         ['params._meta', d.supported.join(' / ') + '  ·  capability only'],
-        ['Seller accepts', d.accepted.join(' / ') + '  ·  payment options'],
+        ['Shared method', d.supported.filter(m => d.accepted.includes(m)).join(' / ')],
       ],
     ],
     [
-      'tools/list · each tool’s _meta["ai.inite/paid-calls"].price',
+      'tools/list · available tools',
       [
         ...d.tools.map(
-          ({ name, description, price }) =>
-            /** @type {Field} */ ([name, price.amount + ' credits  ·  ' + description]),
+          ({ name, price, description }) =>
+            /** @type {Field} */ ([name, amount(price.amount) + ' · ' + description]),
         ),
         ['Required input', d.required.join(', ')],
         ['Selected tool', d.tool + '  ·  read amount due'],
@@ -103,7 +103,7 @@ export const exchanges = {
       'Paid MCP server → Host · reply #' + d.request.id + ' · result.isError = true',
       [
         ['structuredContent', 'PaymentRequired  ·  x402 v2'],
-        ['result._meta', d.reason + '  ·  ' + d.methods.join(' / ')],
+        ['result._meta', d.reason + '  ·  ' + 'x402 offer available'],
       ],
     ],
   ],
@@ -321,6 +321,7 @@ export const exchanges = {
     [
       'Verifier → Saved Base logs',
       [
+        ['Checked at', d.observation.checkedAt + ' · snapshot matched · live unchecked'],
         ['Transaction', d.tx],
         ['Block / payTo', d.block + '  /  ' + short(d.payee)],
         ['Checks passed', d.checks.length + '  ·  ' + d.checks.join(', ')],

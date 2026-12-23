@@ -38,26 +38,29 @@ export function syntax(json, paint) {
 
 // Seller signatures remain in the saved proof. Avoid printing pages of
 // compact JWS in the console when explaining the surrounding fields.
+export function messageJSON(message) {
+  const duplicate =
+    message.result?.structuredContent?.x402Version === 2
+      ? JSON.stringify(message.result.structuredContent)
+      : undefined;
+  return JSON.stringify(
+    message,
+    (key, value) =>
+      key === 'text' && duplicate && value === duplicate
+        ? '[same JSON as structuredContent · ' + value.length + ' chars]'
+        : (key === 'signature' || key === 'receipt') && typeof value === 'string' && value.length > 80
+          ? '[seller JWS · ' + value.length + ' chars]'
+          : value,
+    2,
+  );
+}
+
 export function wireLines(wire, paint) {
   return wire.flatMap(([route, message]) => {
-    const duplicate =
-      message.result?.structuredContent?.x402Version === 2
-        ? JSON.stringify(message.result.structuredContent)
-        : undefined;
-    const body = JSON.stringify(
-      message,
-      (key, value) =>
-        key === 'text' && duplicate && value === duplicate
-          ? '[same JSON as structuredContent · ' + value.length + ' chars]'
-          : key === 'signature' && typeof value === 'string' && value.length > 80
-            ? '[seller JWS · ' + value.length + ' chars]'
-            : value,
-      2,
-    );
     return [
       '',
       paint('1;36', '  ' + route),
-      ...syntax(body, paint)
+      ...syntax(messageJSON(message), paint)
         .split('\n')
         .map(line => '    ' + line),
     ];

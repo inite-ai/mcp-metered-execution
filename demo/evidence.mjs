@@ -20,7 +20,7 @@ export async function evidence(
     if (!result) throw Error('No snapshot for ' + method);
     return { json: async () => ({ result }) };
   };
-  const { checks, offer, receipt } = await verify(bundle, { rpc: 'snapshot', fetch: snapshot });
+  const { checks, offer, receipt } = await verify(bundle, { rpc: 'snapshot', snapshotBlock: chain.block, fetch: snapshot });
   for (const check of checks) {
     if (check.ok !== true) throw Error('Base verification failed at ' + check.name);
   }
@@ -69,6 +69,7 @@ export async function evidence(
   }
   return {
     source: 'Base mainnet snapshot',
+    observation: checks.find(c => c.name === 'chain'),
     did: bundle.did.id,
     block: chain.block,
     tool: bundle.terms.tool,

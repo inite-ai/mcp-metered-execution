@@ -3,10 +3,14 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 // Relay the actual envelopes from Billing. A second high-level SDK client
 // here would create its own handshake and renumber every forwarded call.
-export async function openLedger() {
+export async function openLedger({ drafts = false, upgraded = false } = {}) {
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [fileURLToPath(new URL('./invoice-server.mjs', import.meta.url))],
+    args: [
+      fileURLToPath(new URL('./invoice-server.mjs', import.meta.url)),
+      ...(drafts ? ['--drafts'] : []),
+      ...(upgraded ? ['--upgraded'] : []),
+    ],
   });
   const pending = new Map();
   transport.onmessage = message => {

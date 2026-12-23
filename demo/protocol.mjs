@@ -3,6 +3,7 @@ import { quoteHashes } from './quote-hashes.mjs';
 import { statusTool } from './invoices.mjs';
 
 export const paid = 'ai.inite/paid-calls';
+export const baseUSDC = 'eip155:8453/erc20:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 export const outcomeExtension = 'io.github.kingyewchoo/call-outcome';
 export const revision = '2026-07-28';
 export const versionKey = 'io.modelcontextprotocol/protocolVersion';
@@ -18,13 +19,23 @@ export const declared = {
 
 // Only local MCP messages enter the trace. Remove the spendable signature
 // before a message crosses the worker boundary, including in --json mode.
-export function captureMessage(message) {
-  const copy = structuredClone(message);
-  const payment = copy.params?._meta?.['x402/payment'];
+function redactPayment(meta) {
+  const payment = meta?.['x402/payment'];
   if (payment) {
     const { authorization } = payment.payload;
     payment.payload = { authorization, signature: '[redacted]' };
   }
+}
+
+export function captureMetadata(meta) {
+  const copy = structuredClone(meta);
+  redactPayment(copy);
+  return copy;
+}
+
+export function captureMessage(message) {
+  const copy = structuredClone(message);
+  redactPayment(copy.params?._meta);
   return copy;
 }
 
@@ -56,9 +67,9 @@ export async function discover(rig) {
   const listings = tools.map(({ name, description, _meta }) => {
     const tariff = _meta?.[paid];
     assert.equal(tariff?.basis, 'fixed', 'Expected a fixed catalogue price');
-    assert.equal(tariff.price.unit, 'ai.inite/credit');
-    assert.equal(tariff.price.amount, '2');
-    return { name, description, price: tariff.price };
+    assert.equal(tariff.price.unit, baseUSDC, 'Expected a Base USDC catalogue price');
+    assert.match(tariff.price.amount, /^\d+$/, 'Expected atomic USDC');
+    return { name, description, price: tariff.price, chargesErrors: tariff.chargesErrors };
   });
   assert.deepEqual(rig.counts, { signatures: 0, executions: 0, submissions: 0 });
   return {
@@ -112,7 +123,11 @@ export function selectOffer(request, response) {
   const required = result.structuredContent;
   assert.equal(required?.x402Version, 2);
   assert.equal(result.content[0]?.type, 'text');
-  assert.deepEqual(JSON.parse(result.content[0].text), required);
+  // A diagnostic belongs to the tool envelope. Compare the complete
+  // x402 payloads independently of optional human-readable explanations.
+  const { problem, ...paymentRequired } = required;
+  const text = JSON.parse(result.content[0].text);
+  assert.deepEqual(text, Object.hasOwn(text, 'problem') && problem ? required : paymentRequired);
   const { method, ...requirements } = option;
   assert.equal(method, 'x402');
   assert.deepEqual(required.accepts[0], requirements, 'Different x402 terms');
@@ -126,6 +141,8 @@ export function selectOffer(request, response) {
   assert.equal(terms.argumentsHash, hashes.argumentsHash, 'Wrong arguments');
   assert.equal(row.termsHash, hashes.termsHash, 'Wrong terms hash');
   assert.equal(terms.amount, option.amount, 'Price mismatch');
+  assert.equal(terms.currency, baseUSDC, 'Expected a Base USDC offer');
+  assert.deepEqual(data.price, { amount: terms.amount, unit: terms.currency }, 'Conflicting offer price');
   assert.equal(terms.payee.toLowerCase(), option.payTo.toLowerCase(), 'Payee mismatch');
   assert.equal(terms.currency, option.network + '/erc20:' + option.asset.toLowerCase(), 'Currency mismatch');
   return { row, option };

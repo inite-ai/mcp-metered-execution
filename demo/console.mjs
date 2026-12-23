@@ -2,6 +2,7 @@ import { createInterface, emitKeypressEvents } from 'node:readline';
 import { present } from './tui/pacing.mjs';
 import { session } from './session.mjs';
 import { commandAt, mouseOff, mouseOn, MouseReports } from './tui/mouse.mjs';
+import { MessageViewer } from './tui/messages.mjs';
 import { CommandInput } from './tui/input.mjs';
 import { diffFrame, inputWidth, terminalView, Transcript } from './tui/layout.mjs';
 
@@ -48,6 +49,8 @@ function interactive() {
     failure: '',
     progress: '',
     preview: '',
+    cue: undefined,
+    viewer: undefined,
   };
   let frame;
   let closed = false;
@@ -83,7 +86,8 @@ function interactive() {
       await present(step, {
         color,
         signal,
-        draw(preview) {
+        draw(preview, cue) {
+          state.cue = cue;
           state.preview = preview;
           redraw();
         },
@@ -91,6 +95,7 @@ function interactive() {
     } finally {
       pause = undefined;
       state.preview = '';
+      state.cue = undefined;
     }
   }
   function report(message) {
@@ -135,16 +140,31 @@ function interactive() {
     }
   }
 
+  function showMessage(packet = undefined) {
+    if (state.viewer) state.viewer.select(packet);
+    else state.viewer = new MessageViewer(app.slide, packet);
+    redraw();
+  }
+
+  function closeMessage() {
+    state.viewer = undefined;
+    redraw();
+  }
+
   /** @param {import('./tui/mouse.mjs').MouseEvent} event */
   function pointer(event) {
     if (state.busy || !frame || !tracking) return;
     if (event.type === 'wheel') {
-      transcript.offset += event.lines;
+      if (state.viewer) state.viewer.scroll(event.lines);
+      else if (!frame.slide) transcript.offset += event.lines;
       redraw();
     }
     if (event.type === 'click') {
       const command = commandAt(frame.links, event.point);
       if (!command) return;
+      if (command === 'close') return closeMessage();
+      if (command === 'packet:default') return showMessage();
+      if (command.startsWith('packet:')) return showMessage(Number(command.slice(7)));
       state.failure = '';
       void submit(command, { fromEditor: false });
     }
@@ -153,6 +173,12 @@ function interactive() {
   function keypress(_text, key) {
     const event = !input.pasting && mouse.read(key.sequence);
     if (event) return pointer(event);
+    if (state.viewer) {
+      if (key.ctrl && ['c', 'd'].includes(key.name)) return stop();
+      if (['space', 'escape', 'return'].includes(key.name)) return closeMessage();
+      state.viewer.key(key.name);
+      return redraw();
+    }
     if (key.name === 'escape' && app.pending && !input.pasting && !input.editor.text) {
       app.cancel();
       return;
@@ -170,6 +196,15 @@ function interactive() {
       !input.pasting
     )
       return void submit('/back', { fromEditor: false });
+    if (frame?.slide && !input.pasting && !key.ctrl && !key.meta && !key.shift) {
+      if (key.name === 'space') {
+        if (frame.links.some(link => link[3] === 'packet:default')) showMessage();
+        return;
+      }
+      if (key.name === 'end') return void submit('/step ' + app.slide.total, { fromEditor: false });
+      if (key.name === 'left') return void submit('/back', { fromEditor: false });
+      if (key.name === 'right') return void submit('/next', { fromEditor: false });
+    }
     const action = input.handle(key, inputWidth(stdout.columns || 80));
     switch (action?.type) {
       case 'quit':

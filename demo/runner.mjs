@@ -33,7 +33,10 @@ async function run(job) {
     return withFork(node => trace(root, node));
   }
   const id = Number(job);
-  if (![1, 2, 3, 4, 5, 9, 11, 14].includes(id)) throw Error('Unknown worker job');
+  const { cases, extraCase } = await import('./scenarios.mjs');
+  if (cases[id - 1]?.[1] !== 'Billing') throw Error('Unknown worker job');
+  const scenario = extraCase(id);
+  if (scenario) return scenario.run(prepareBilling());
   const { billingCase } = await import('./billing-cases.mjs');
   return billingCase(prepareBilling(), id);
 }

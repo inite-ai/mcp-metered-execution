@@ -14,6 +14,26 @@ records payment without execution and must have neither a result nor a
 result hash. A missing answer alone gives no such information. Older
 receipts without an outcome are labelled `unspecified`.
 
+The chain observation belongs to the verifier's report. Rechecking the
+same receipt can give a different observation without changing any signed
+bytes. Each row identifies the source (RPC origin only), query window,
+UTC check time and whether the evidence check completed. Here
+`exhausted` applies only to the transaction query. It says nothing about
+the history of a tool operation.
+
+| Chain status | Evidence |
+| --- | --- |
+| `unchecked` | No chain read was made. Check the reason before relying on the report. |
+| `matched` | A saved snapshot supplied matching evidence offline. |
+| `unavailable` | The requested source supplied no usable answer. The requested verification remains incomplete. |
+| `mismatch` | The evidence conflicts with the claim, for example a reverted transaction. |
+| `confirmed` | A live RPC supplied matching transfer evidence and a chain tip covering the transfer block. |
+
+The count includes the transfer block (`tip - block + 1`). Apply the
+payment rail's finality policy separately. Both `unavailable` and
+`mismatch` fail the requested check. A chain observation alone cannot
+establish execution of a tool.
+
 [frostyhand's Base Sepolia examples in FSIG #22](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7720870782)
 give two different outcomes. These commands use the bundled DID documents.
 The optional RPC checks the transfers. It does not establish domain

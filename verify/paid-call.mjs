@@ -212,18 +212,71 @@ function settlementsIn(trace) {
   return found;
 }
 
-async function onChain(rpc, receipt, offer, fetcher) {
-  const ask = async (method, params) => {
-    const answer = await fetcher(rpc, {
+// The query, its coverage and its result belong to the observer. A later
+// check may see more evidence without changing a byte of the signed bundle.
+function chainReader(rpc, fetcher) {
+  return async (method, params) => {
+    const response = await fetcher(rpc, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      signal: AbortSignal.timeout(15000),
     });
-    return (await answer.json()).result;
+    if (response.ok === false) throw Error('RPC unavailable');
+    const reply = await response.json();
+    if (reply?.error || reply?.result == null) throw Error('No RPC result');
+    return reply.result;
   };
-  const mined = await ask('eth_getTransactionReceipt', [receipt.transaction]);
-  if (!mined) return { problem: 'the chain does not know this transaction' };
-  if (mined.status !== '0x1') return { problem: 'the transaction reverted' };
+}
+
+async function chainObservation(receipt, offer, options) {
+  const { rpc, fetch: fetcher = fetch } = options;
+  const snapshot = rpc === 'snapshot';
+  const window = { transaction: receipt.transaction, network: receipt.network };
+  const source = !rpc ? 'offline' : snapshot ? 'snapshot' : URL.canParse(rpc) ? new URL(rpc).origin : 'invalid RPC';
+  const record = (status, ok, detail, exhausted = false) => ({
+    name: 'chain', ok, detail, status, source, window, exhausted,
+    checkedAt: new Date().toISOString(),
+  });
+  if (!rpc) return record('unchecked', null, 'no --rpc given');
+  if (!receipt.transaction) return record('unchecked', false, 'the receipt names no transaction');
+  if (!['exact', 'upto'].includes(offer.scheme))
+    return record('unchecked', null, 'unsupported settlement scheme');
+
+  if (snapshot && !options.fetch) return record('unchecked', false, 'missing snapshot reader');
+  const ask = chainReader(rpc, fetcher);
+  try {
+    const mined = await ask('eth_getTransactionReceipt', [receipt.transaction]);
+    if (mined.transactionHash && !same(mined.transactionHash, receipt.transaction))
+      return record('mismatch', false, 'RPC returned a different transaction');
+    if (!['0x0', '0x1'].includes(mined.status) || !Array.isArray(mined.logs))
+      return record('unavailable', false, 'incomplete transaction receipt');
+    if (snapshot) window.block = options.snapshotBlock;
+    if (mined.blockNumber != null) window.block = Number(mined.blockNumber);
+    if (mined.status === '0x0') return record('mismatch', false, 'the transaction reverted', true);
+    const seen = await checkSettlement({ ask, receipt, offer, mined });
+    if (seen.unavailable) return record('unavailable', false, seen.unavailable);
+    if (seen.problem) return record('mismatch', false, seen.problem, true);
+
+    const detail = `${receipt.transaction} spent the nonce and paid ${receipt.amount}, by ${seen.how}`;
+    if (snapshot) return record('matched', true, detail + ' · saved evidence only', true);
+    if (!mined.transactionHash || !/^0x[0-9a-f]+$/i.test(mined.blockNumber) || !Number.isSafeInteger(window.block) || window.block < 0)
+      return record('unavailable', false, 'missing transaction identity or block');
+    const [network, tip] = await Promise.all([ask('eth_chainId', []), ask('eth_blockNumber', [])]);
+    if (!/^0x[0-9a-f]+$/i.test(network) || !/^0x[0-9a-f]+$/i.test(tip))
+      return record('unavailable', false, 'invalid network or chain height');
+    if ('eip155:' + Number(network) !== receipt.network)
+      return record('mismatch', false, 'RPC network differs from receipt');
+    window.tip = Number(tip);
+    if (!Number.isSafeInteger(window.tip) || window.tip < window.block)
+      return record('unavailable', false, 'RPC tip does not cover the transfer block');
+    return { ...record('confirmed', true, detail, true), confirmations: window.tip - window.block + 1 };
+  } catch {
+    return record('unavailable', false, 'RPC returned no usable evidence for this query');
+  }
+}
+
+async function checkSettlement({ ask, receipt, offer, mined }) {
   const fromToken = mined.logs.filter((l) => same(l.address, receipt.asset));
   const moved = fromToken.some(
     (l) =>
@@ -244,15 +297,15 @@ async function onChain(rpc, receipt, offer, fetcher) {
 
   // No log names the nonce: Permit2 keeps it in a bitmap. The call does.
   const tx = await ask('eth_getTransactionByHash', [receipt.transaction]);
-  if (!tx) return { problem: 'the chain does not know this transaction' };
+  if (!tx?.to || typeof tx.input !== 'string') return { unavailable: 'missing transaction data' };
   let call = permit2Call(tx, offer.scheme);
   let how = 'the call to x402’s Permit2 proxy';
   if (!PROXIES.some((p) => same(p.address, tx.to))) {
     // The settlement, if there is one, is inside another call: ask for the trace.
-    const trace = await ask('debug_traceTransaction', [receipt.transaction, { tracer: 'callTracer' }]);
+    const trace = await ask('debug_traceTransaction', [receipt.transaction, { tracer: 'callTracer' }]).catch(() => null);
     if (!trace) {
       return {
-        problem:
+        unavailable:
           'no log names the nonce and the transaction is not a call to x402’s Permit2 proxy; if the settlement is inside a batch, this node gives no trace to read it from (debug_traceTransaction)',
       };
     }
@@ -385,17 +438,7 @@ export async function verify(bundle, options = {}) {
     );
   } else say('answer', null, 'no result in the bundle');
 
-  if (!options.rpc) say('chain', null, 'no --rpc given');
-  else if (!r.transaction) say('chain', false, 'the receipt names no transaction');
-  else if (o.scheme !== 'exact' && o.scheme !== 'upto') {
-    say('chain', null, `not implemented for the ${o.scheme} scheme`);
-  } else {
-    const seen = await onChain(options.rpc, r, o, fetcher).catch((e) => ({
-      problem: `the node failed: ${e.message}`,
-    }));
-    if ('how' in seen) say('chain', true, `${r.transaction} spent the nonce and paid ${r.amount}, by ${seen.how}`);
-    else say('chain', false, seen.problem);
-  }
+  checks.push(await chainObservation(r, o, options));
 
   return { ok: checks.every((c) => c.ok !== false), checks, offer: o, receipt: r };
 }
@@ -403,7 +446,12 @@ export async function verify(bundle, options = {}) {
 // Verification can succeed for a paid call that never ran. Never present
 // an unverified receipt as the outcome, or infer delivery from a payment.
 export function receiptSummary(report) {
-  if (!report.ok) return 'Receipt outcome unverified. Evidence checks failed.';
+  if (!report.ok) {
+    const failures = report.checks.filter(check => check.ok === false);
+    if (failures.length === 1 && failures[0].status === 'unavailable')
+      return 'Settlement unverified. The RPC returned no usable evidence.';
+    return 'Receipt outcome unverified. Evidence checks failed.';
+  }
   const { outcome, reason } = report.receipt;
   if (outcome === 'not_executed') {
     const why = reason === 'paid_after_validUntil' ? ' (paid_after_validUntil)' : '';
@@ -421,9 +469,19 @@ async function main(argv) {
     process.exit(2);
   }
   const rpc = argv.includes('--rpc') ? argv[argv.indexOf('--rpc') + 1] : undefined;
+  if (argv.includes('--rpc') && (!URL.canParse(rpc) || !['http:', 'https:'].includes(new URL(rpc).protocol))) {
+    console.error('--rpc requires an HTTP or HTTPS URL');
+    process.exit(2);
+  }
   const bundle = JSON.parse(readFileSync(file, 'utf8'));
   const outcome = await verify(bundle, { rpc, fetchDid: argv.includes('--fetch-did') });
   console.log(receiptSummary(outcome));
+  const chain = outcome.checks.find(c => c.name === 'chain');
+  if (chain) {
+    console.log('Chain evidence  ' + chain.status + '  ·  ' + chain.source + '  ·  ' + chain.checkedAt);
+    console.log('Query  ' + JSON.stringify(chain.window) + '  ·  exhausted=' + chain.exhausted);
+    if (chain.confirmations != null) console.log('Confirmations  ' + chain.confirmations);
+  }
   for (const c of outcome.checks) {
     const mark = c.ok === true ? 'ok  ' : c.ok === false ? 'FAIL' : 'skip';
     console.log(`${mark}  ${c.name.padEnd(10)} ${c.detail ?? ''}`);

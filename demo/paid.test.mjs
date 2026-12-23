@@ -8,11 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { boundNonce, canonical, verify } from '../verify/paid-call.mjs';
 import { evidence } from './evidence.mjs';
 import { timeline } from './timeline.mjs';
-import { discover as discoverTools, paid as extension, selectOffer } from './protocol.mjs';
+import { baseUSDC, discover as discoverTools, paid as extension, selectOffer } from './protocol.mjs';
 import { session as createSession } from './session.mjs';
 import { compactRequest } from './wire.mjs';
 import { createHash } from 'node:crypto';
 import { terminalView, Transcript } from './tui/layout.mjs';
+import { MessageViewer } from './tui/messages.mjs';
 import { Editor } from './tui/editor.mjs';
 import { commandAt } from './tui/mouse.mjs';
 import { stripVTControlCharacters as plain } from 'node:util';
@@ -102,6 +103,7 @@ test('Billing: one authorized charge, one tool run, same receipt after repricing
       assert.equal(hello.result.resultType, 'complete');
       for (const step of steps) {
         for (const [, packet] of step.wire ?? []) {
+          assert.doesNotMatch(JSON.stringify(packet), /prepaid|ai\.inite\/credit/i);
           if (packet.method) {
             assert.equal(packet.params._meta['io.modelcontextprotocol/protocolVersion'], '2026-07-28');
             assert.ok(packet.params._meta['io.modelcontextprotocol/clientInfo'].name);
@@ -116,10 +118,12 @@ test('Billing: one authorized charge, one tool run, same receipt after repricing
         }
       }
       assert.deepEqual(capabilities.extensions[extension].methods, ['x402']);
-      assert.deepEqual(hello.result.capabilities.extensions[extension].methods, ['prepaid', 'x402']);
+      assert.deepEqual(hello.result.capabilities.extensions[extension].methods, ['x402']);
+      assert.deepEqual(hello.result.capabilities.extensions[extension].units, [baseUSDC]);
       assert.deepEqual(list.params._meta[clientKey], capabilities);
       for (const toolEntry of catalogue.result.tools) {
-        assert.deepEqual(toolEntry._meta[extension].price, { unit: 'ai.inite/credit', amount: '2' });
+        assert.deepEqual(toolEntry._meta[extension].price, { unit: baseUSDC, amount: '20000' });
+        assert.deepEqual(toolEntry._meta[extension].price, response.result._meta[extension].price);
       }
       assert.match(renderStep(discover, [2, timeline.length]), /INITE.*draft adds prices/);
       assert.match(renderStep(unpaid, [3, timeline.length]), /isError = true/);
@@ -219,6 +223,9 @@ test('Billing: one authorized charge, one tool run, same receipt after repricing
           r.result.structuredContent.accepts = [];
         },
         r => {
+          r.result._meta[extension].price.amount = '20001';
+        },
+        r => {
           r.result.content[0].text = '{}';
         },
         r => {
@@ -277,9 +284,33 @@ test('Billing: one authorized charge, one tool run, same receipt after repricing
       assert.equal(tool.wire[2][1].id, tool.rpcId);
       assert.ok(!('x402/payment' in tool.wire[1][1].params._meta));
       assert.equal(paid.wire[0][1].id, tool.rpcId);
-      assert.equal(retry.wire[1][1].result.savedResult._meta['ai.inite/paid-calls'].replayed, true);
+      const lookup = retry.wire[1][1].result;
+      assert.deepEqual(retry.observation, lookup.observation);
+      assert.equal(retry.observation.window.operationKey, query.params.operationKey);
+      assert.equal(retry.observation.exhausted, true);
+      assert.ok(!('observation' in lookup.savedResult));
+      assert.equal(lookup.savedResult._meta['ai.inite/paid-calls'].replayed, true);
       assert.doesNotMatch(result.stdout, /0x[a-f0-9]{130}/i);
     });
+    await t.test(
+      'wallet input comes from the host and quote, and its redacted output matches the paid request',
+      () => {
+        const { input, meta } = auth.wallet;
+        assert.equal(auth.wire, undefined);
+        assert.match(input.operationKey, /^call_[0-9a-f]{32}$/);
+        assert.equal(input.operationKey, auth.operationKey);
+        assert.equal(input.maxAmount, session.perCallLimit);
+        assert.deepEqual(input.paymentRequired, response.result._meta[extension]);
+        assert.deepEqual(meta[extension], tool.wire[0][1].params._meta[extension]);
+        assert.deepEqual(meta['x402/payment'], tool.wire[0][1].params._meta['x402/payment']);
+        const { signature, authorization } = meta['x402/payment'].payload;
+        assert.equal(signature, '[redacted]');
+        assert.equal(authorization.nonce, boundNonce(offer.hash, input.operationKey));
+        assert.equal(authorization.value, offer.terms.amount);
+        assert.equal(authorization.to.toLowerCase(), offer.terms.payee.toLowerCase());
+        assert.equal(authorization.from, session.payer);
+      },
+    );
     await t.test('one signature covers the original fee and the harness tampers only with a copy', () => {
       assert.equal(auth.perCallLimit, '0.05');
       assert.equal(auth.max, '20000');
@@ -578,6 +609,146 @@ test('Billing: one authorized charge, one tool run, same receipt after repricing
         for (const line of lines) assert.ok(line.length <= 79, line);
       }
     });
+    await t.test('call slides fit one frame and preserve the evidence across recovery', async () => {
+      let runs = 0;
+      const app = createSession({
+        run: async () => {
+          runs++;
+          return { steps };
+        },
+      });
+      const state = { app, transcript: new Transcript(), editor: new Editor(), matches: [], choice: 0 };
+      const layout = terminalView({ color: true });
+      await app.execute('/demo');
+      for (const [i, step] of steps.entries()) {
+        await app.execute('/step ' + (i + 1));
+        for (const [cols, rows] of [
+          [68, 17],
+          [69, 21],
+          [80, 24],
+          [120, 30],
+          [160, 44],
+        ]) {
+          const frame = layout(state, [cols, rows]);
+          assert.equal(frame.lines.length, rows);
+          assert.equal(frame.slide, true);
+          if (step.wire || step.wallet) {
+            assert.ok(frame.links.some(l => l[3] === 'packet:default'));
+            for (const [y, start, end, link] of frame.links) {
+              assert.equal(commandAt(frame.links, [start, y]), link);
+              assert.ok(
+                plain(frame.lines[y])
+                  .slice(start, end)
+                  .includes(link === 'packet:default' ? 'JSON' : '▸'),
+              );
+            }
+          } else assert.deepEqual(frame.links, []);
+          const text = plain(frame.current);
+          assert.match(text, /LOCAL SIMULATION/);
+          assert.match(text, /Problem  .*\?/);
+          assert.match(text, /Solution  /);
+          assert.doesNotMatch(text, /prepaid|credits/i);
+          assert.doesNotMatch(text, /Details|Who    |MCP JSON|PgDn|0x[a-f0-9]{130}/i);
+          assert.ok(
+            frame.lines.every(l => plain(l).length < cols),
+            step.name,
+          );
+          const exchanges = frame.lines.filter(l => /[│▸] [^ ]/.test(plain(l)));
+          assert.ok(exchanges.length >= 3 && exchanges.length <= 5, step.name);
+          assert.ok(frame.lines.filter(l => plain(l).trim()).length <= 16, step.name);
+          if (step.counts) {
+            assert.ok(text.includes('Tool runs  ' + step.counts.executions));
+            assert.ok(text.includes('Transfers sent  ' + step.counts.submissions));
+          } else {
+            assert.match(text, /REJECTED/);
+            assert.ok(text.includes(step.metric));
+          }
+        }
+      }
+      const screen = () => plain(layout(state, [80, 24]).current);
+      await app.execute('/step 3');
+      assert.match(screen(), /terms\[0\].*x402.*0.02 USDC/);
+      const viewer = new MessageViewer(app.slide);
+      const json = () => plain(layout({ ...state, viewer }, [80, 24]).current);
+      assert.match(json(), /"method": "tools\/call"/);
+      viewer.key('right');
+      assert.match(json(), /Reply #3/);
+      viewer.key('end');
+      assert.match(json(), /"termsHash"/);
+      viewer.key('left');
+      assert.match(json(), /"invoiceId": "INV-1042"/);
+      await app.execute('/step 4');
+      assert.ok(screen().includes('result._meta["ai.inite/paid-calls"].terms[0].terms'));
+      assert.ok(screen().includes('H(' + JSON.stringify(offer.args) + ')'));
+      assert.ok(screen().includes('H(body + termsId) = ' + offer.hash.slice(0, 8)));
+      assert.match(screen(), /tool .* argumentsHash .* amount .* currency .* payee/);
+      assert.ok(screen().includes(offer.terms.termsId));
+      const quoteViewer = new MessageViewer(app.slide);
+      const quoteScreen = () => plain(layout({ ...state, viewer: quoteViewer }, [80, 24]).current);
+      assert.ok(quoteScreen().includes(offer.terms.termsId));
+      quoteViewer.key('home');
+      assert.match(quoteScreen(), /"jsonrpc": "2.0"/);
+      quoteViewer.key('tab');
+      assert.match(quoteScreen(), /"structuredContent"/);
+      const reversed = structuredClone(offer);
+      reversed.wire[1][1].result._meta[extension].terms.unshift({ method: 'other' });
+      const reordered = createSession({ run: async () => ({ steps: [reversed] }) });
+      await reordered.execute('/demo');
+      const frame = layout({ ...state, app: reordered }, [80, 24]);
+      assert.ok(plain(frame.current).includes('terms[1].terms'));
+      await app.execute('/step 5');
+      assert.match(screen(), /ai\.inite\/paid-calls\.operationKey/);
+      assert.match(screen(), /payment-identifier\.info\.id/);
+      assert.match(screen(), /call_ \+ 16 random bytes in hex/);
+      assert.match(screen(), /Seller quote.*reply #3/);
+      assert.match(screen(), /0.02 USDC ≤ 0.05 USDC limit from step 1/);
+      assert.ok(screen().includes('Nonce ' + auth.nonce.slice(2, 10)));
+      assert.match(screen(), /params\._meta ready.*no transfer/);
+      const signing = new MessageViewer(app.slide);
+      const page = () => plain(layout({ ...state, viewer: signing }, [80, 24]).current);
+      assert.match(page(), /Local wallet.*Wallet input/);
+      assert.match(page(), /"maxAmount": "0.05"/);
+      assert.doesNotMatch(page(), /JSON-RPC|#undefined/);
+      signing.key('right');
+      assert.ok(
+        page()
+          .replace(/\n  /g, '')
+          .includes(canonical({ operationKey: auth.operationKey, termsHash: offer.hash })),
+      );
+      signing.key('right');
+      assert.match(page(), /"value": "20000"/);
+      signing.key('right');
+      assert.equal(page().split(auth.operationKey).length - 1, 2);
+      signing.key('home');
+      assert.match(page(), /"x402\/payment"/);
+      await app.execute('/step 8');
+      for (const stage of [1, 2]) {
+        const cue = { stage, marker: '◇', action: 'Waiting' };
+        const waiting = plain(layout({ ...state, cue, busy: true }, [80, 24]).current);
+        assert.doesNotMatch(waiting, /ETIMEDOUT|REPLY LOST/);
+        assert.equal(waiting.includes('collected'), stage === 2);
+      }
+      assert.match(screen(), /ETIMEDOUT.*✕.*0.02 USDC collected/);
+      for (const n of [8, 9, 13]) {
+        await app.execute('/step ' + n);
+        assert.ok(screen().includes(paid.receiptHash.slice(0, 8)));
+        assert.ok(screen().includes(paid.operationKey.slice(5, 13)));
+        assert.match(screen(), /Tool runs  1.*Transfers sent  1/);
+      }
+      await app.execute('/recovery');
+      const recovered = screen();
+      assert.match(recovered, /No payment sent/);
+      assert.match(recovered, /RECOVERED/);
+      await app.execute('/trace');
+      assert.match(screen(), /replayed = true/);
+      await app.execute('/trace');
+      assert.equal(screen(), recovered);
+      state.editor.reset('/step 10');
+      assert.ok(!layout(state, [80, 24]).slide);
+      state.editor.clear();
+      assert.equal(screen(), recovered);
+      assert.equal(runs, 1);
+    });
     await t.test('the responsive outline jumps to recorded steps and survives resize', async () => {
       let runs = 0;
       const app = createSession({
@@ -590,6 +761,7 @@ test('Billing: one authorized charge, one tool run, same receipt after repricing
       const state = { app, transcript: new Transcript(), editor: new Editor(), matches: [], choice: 0 };
       const layout = terminalView({ color: true });
       await app.execute('/demo');
+      await app.execute('/trace');
       for (const [cols, rows] of [
         [80, 24],
         [108, 24],

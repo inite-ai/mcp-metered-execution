@@ -2,7 +2,8 @@ import { views, guide } from './views.mjs';
 import { parseCommand, page } from './commands.mjs';
 import { playback } from './playback.mjs';
 export { commands, suggestions } from './commands.mjs';
-import { accountPanel, scenarioPanel } from './panels.mjs';
+import { accountPanel } from './panels.mjs';
+import { scenarioPanel } from './cases/panel.mjs';
 import { purchase, runWorker } from './purchase.mjs';
 import { evidence } from './evidence.mjs';
 import { palette } from './screens.mjs';
@@ -14,6 +15,7 @@ export function session(options = {}) {
   const progress = options.progress ?? (() => {});
   const account = accountPanel({ paint, signal, refresh: options.refresh, load: options.loadAccount });
   const scenarios = scenarioPanel({ paint, signal, progress });
+  let detailed = false;
   let failed = false;
   let view = 'home';
   const player = playback();
@@ -38,11 +40,13 @@ export function session(options = {}) {
     const subject = account.subject();
     const next = fork ? await runWorker({ mode, subject }, signal) : await run(signal, subject);
     player.load(next);
+    detailed = false;
     view = 'trace';
     await options.present?.(player.current);
   }
 
   async function move(delta) {
+    if (view === 'scenarios' && scenarios.move(delta)) return;
     if (view === 'guide') {
       section = Math.max(0, section + delta);
       if (section === guide.length) view = 'home';
@@ -115,8 +119,10 @@ export function session(options = {}) {
         view = 'account';
         await account.execute(command, arg);
         break;
+      case 'proposals':
       case 'scenarios':
       case 'coverage':
+      case 'limits':
       case 'failures':
       case 'case':
         scenarios.select(command, arg);
@@ -133,6 +139,11 @@ export function session(options = {}) {
         break;
       case 'notes':
         view = 'notes';
+        break;
+      case 'trace':
+        player.recorded();
+        detailed = view !== 'trace' || !detailed;
+        view = 'trace';
         break;
       case 'recovery':
         player.select(String(player.recorded().steps.findIndex(step => step.name === 'recover') + 1));
@@ -206,6 +217,11 @@ export function session(options = {}) {
     get notice() {
       return notice;
     },
+    get slide() {
+      if (detailed || view !== 'trace' || inspection || showingRoles) return;
+      const { trace, index } = player.selection;
+      return { step: player.current, index, total: trace.steps.length };
+    },
     get outline() {
       if (view !== 'trace' || inspection || showingRoles) return undefined;
       const { trace, index } = player.selection;
@@ -231,6 +247,7 @@ export function session(options = {}) {
     hint() {
       if (showingRoles || inspection) return 'Enter  return';
       if (view === 'home') return account.active() ? 'Enter  refresh /wallet' : 'Enter  sign in as agent';
+      if (view === 'scenarios') return scenarios.hint();
       if (view === 'trace' || view === 'guide') return 'Enter  next   b  back';
       return 'Enter  return';
     },

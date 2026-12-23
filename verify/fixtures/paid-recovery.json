@@ -1,0 +1,82 @@
+[
+  {
+    "case": 28,
+    "when": "The server accepted a call and is still working.",
+    "server": "Return unknown while the effect remains unresolved.",
+    "client": "Poll the same key. Do not submit another call.",
+    "test": "Pause the tool. Observe unknown, then occurred.",
+    "lookup": {"outcome":"unknown"}
+  },
+  {
+    "case": 29,
+    "when": "Confirmation arrives after a provisional reply.",
+    "server": "Report current settlement outside the saved result.",
+    "client": "Match the payment reference and original receipt.",
+    "test": "Same signed result, current payment now confirmed.",
+    "lookup": {"outcome":"occurred","answer":"available","settlement":{"status":"confirmed"}}
+  },
+  {
+    "case": 30,
+    "when": "Payment fails after a provisional reply.",
+    "server": "Report failed settlement separately from execution.",
+    "client": "Keep the result provisional. Reconcile the payment.",
+    "test": "A late failure never counts as a confirmed charge.",
+    "lookup": {"outcome":"occurred","answer":"unavailable","settlement":{"status":"failed"}}
+  },
+  {
+    "case": 32,
+    "when": "The answer expires before the purchase record.",
+    "server": "Return occurred + unavailable and original receipt.",
+    "client": "Close the purchase. Ask before buying again.",
+    "test": "Expire the body. Original resultHash still verifies.",
+    "lookup": {"outcome":"occurred","answer":"unavailable","settlement":{"status":"confirmed"}}
+  },
+  {
+    "case": 33,
+    "when": "The server cannot retain the paid answer.",
+    "server": "Report proven execution even if the body is lost.",
+    "client": "Verify the receipt. Reconcile if proof is missing.",
+    "test": "Lose the body. One charge, no second execution.",
+    "lookup": {"outcome":"occurred","answer":"unavailable","settlement":{"status":"confirmed"}}
+  },
+  {
+    "case": 34,
+    "when": "The answer exceeds the replay size limit.",
+    "server": "Report unavailable. Never return a truncated copy.",
+    "client": "Keep the original signed digest. No automatic retry.",
+    "test": "Oversize the result. No partial answer or new fee.",
+    "lookup": {"outcome":"occurred","answer":"unavailable","settlement":{"status":"confirmed"}}
+  },
+  {
+    "case": 40,
+    "when": "The server loses contact after dispatching a write.",
+    "server": "Return unknown if the effect cannot be established.",
+    "client": "Reconcile the write before another tools/call.",
+    "test": "Drop the reply. No automatic second write.",
+    "lookup": {"outcome":"unknown"}
+  },
+  {
+    "case": 43,
+    "when": "A write completes before payment fails.",
+    "server": "Preserve occurred even when settlement fails.",
+    "client": "Reconcile payment separately. Keep the existing write.",
+    "test": "One write, failed payment, no repeat of tools/call.",
+    "lookup": {"outcome":"occurred","answer":"unavailable","settlement":{"status":"failed"}}
+  },
+  {
+    "case": 44,
+    "when": "The tool ran and payment settled before the answer was saved.",
+    "server": "Report occurred. Answer availability is still unknown.",
+    "client": "Poll the same key. Never pay again to fetch a result.",
+    "test": "Same payment. Answer becomes available on next lookup.",
+    "lookup": {"outcome":"occurred","settlement":{"status":"confirmed"}}
+  },
+  {
+    "case": 47,
+    "when": "A completed tool error follows a partial write.",
+    "server": "Replay the original error result and charge statement.",
+    "client": "Inspect completed effects before resuming any work.",
+    "test": "Same isError, resultHash and fee. One write.",
+    "lookup": {"outcome":"occurred","answer":"available","settlement":{"status":"confirmed"}}
+  }
+]

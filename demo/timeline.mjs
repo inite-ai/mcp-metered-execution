@@ -18,7 +18,7 @@ export const timeline = /** @type {const} */ ([
   ...challengeNames,
   'verify',
 ]);
-export const traceVersion = 'v15/' + timeline.join('/');
+export const traceVersion = 'v16/' + timeline.join('/');
 export const incompatible = 'Demo changed while this console was open. Restart with npm start.';
 
 export function validateTrace(trace) {

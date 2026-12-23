@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { loseReply } from './delivery.mjs';
 import { afterRestart } from './restart.mjs';
-import { lookupParams, matchOperation, outcomeMethod } from './operation.mjs';
+import { checkObservation, lookupParams, matchOperation, outcomeMethod } from './operation.mjs';
 import { paid } from './protocol.mjs';
 import { verify } from '../verify/paid-call.mjs';
 
@@ -24,6 +24,7 @@ export async function recoverOperation(rig, { authorization, offer }) {
       const reply = await rig.dispatch(query);
       assert.equal(reply.id, query.id);
       assert.equal(await rig.balance(), balance, 'Lookup changed the buyer balance');
+      checkObservation(reply.result, saved.operationKey);
       const { outcome, answer, savedResult, receipt } = reply.result;
       assert.equal(outcome, 'occurred', 'Outcome unknown. Reconcile before paying again.');
       assert.equal(answer, 'available');

@@ -165,7 +165,7 @@ test('the chain: the transaction spent that nonce and paid that amount', async (
     },
   ];
   const node = (mined) => async () => ({ json: async () => ({ result: mined }) });
-  const chain = async (mined) => (await outcome(b, { rpc: 'http://node', fetch: node(mined) })).chain;
+  const chain = async (mined) => (await outcome(b, { rpc: 'snapshot', fetch: node(mined) })).chain;
 
   assert.equal(await chain({ status: '0x1', logs: logs(r.nonce, r.amount) }), true);
   assert.equal(await chain({ status: '0x1', logs: logs(`0x${'00'.repeat(32)}`, r.amount) }), false);
@@ -230,7 +230,7 @@ test('the chain, Permit2: the nonce is read from the call to x402’s proxy', as
   const chain = async (b, tx, mined) =>
     (
       await outcome(b, {
-        rpc: 'http://node',
+        rpc: 'snapshot',
         fetch: async (_url, request) => ({
           json: async () => ({
             result: JSON.parse(request.body).method === 'eth_getTransactionByHash' ? tx : mined,
@@ -320,7 +320,7 @@ test('the chain: five real settlements on Base are read right', async () => {
         result: JSON.parse(request.body).method === 'eth_getTransactionByHash' ? one.tx : one.receipt,
       }),
     });
-    const chain = async (nonce) => (await outcome(paid(nonce), { rpc: 'http://node', fetch: node })).chain;
+    const chain = async (nonce) => (await outcome(paid(nonce), { rpc: 'snapshot', fetch: node })).chain;
     assert.equal(await chain(one.nonce), true, one.what);
     assert.equal(await chain(`0x${'11'.repeat(32)}`), false, one.what);
   }
@@ -351,7 +351,7 @@ test('the chain: a settlement inside a batch is read from the trace', async () =
   const batcher = `0x${'7'.repeat(40)}`;
   const chain = async (traced) => {
     const seen = await verify(b, {
-      rpc: 'http://node',
+      rpc: 'snapshot',
       fetch: async (_url, request) => {
         const method = JSON.parse(request.body).method;
         return {
@@ -404,7 +404,7 @@ test('one real paid call, settled on Base: all eight checks', async () => {
       result: JSON.parse(request.body).method === 'eth_getTransactionByHash' ? chain.tx : chain.receipt,
     }),
   });
-  const seen = await verify(kept, { rpc: 'http://node', fetch: node });
+  const seen = await verify(kept, { rpc: 'snapshot', fetch: node });
   assert.equal(seen.ok, true);
   assert.deepEqual(
     seen.checks.map((c) => c.ok),
@@ -413,12 +413,12 @@ test('one real paid call, settled on Base: all eight checks', async () => {
   assert.equal(seen.receipt.transaction, chain.transaction);
   assert.match(seen.checks.find((c) => c.name === 'terms').detail, /which is these arguments/);
   // Other arguments than the ones the terms name: not the call that was paid for.
-  const elsewhere = await verify({ ...kept, arguments: { city: 'Porto' } }, { rpc: 'http://node', fetch: node });
+  const elsewhere = await verify({ ...kept, arguments: { city: 'Porto' } }, { rpc: 'snapshot', fetch: node });
   assert.equal(elsewhere.checks.find((c) => c.name === 'terms').ok, false);
   // Another answer under the same receipt, or the receipt of the made-up call: not this payment.
-  const other = await verify({ ...kept, result: { content: [{ type: 'text', text: 'rain' }] } }, { rpc: 'http://node', fetch: node });
+  const other = await verify({ ...kept, result: { content: [{ type: 'text', text: 'rain' }] } }, { rpc: 'snapshot', fetch: node });
   assert.equal(other.checks.find((c) => c.name === 'answer').ok, false);
-  const madeUp = await verify(bundle(), { rpc: 'http://node', fetch: node });
+  const madeUp = await verify(bundle(), { rpc: 'snapshot', fetch: node });
   assert.equal(madeUp.checks.find((c) => c.name === 'chain').ok, false);
 });
 
@@ -449,22 +449,74 @@ test('FSIG #22 case 9b: the recovered answer still matches the original receipt'
   assert.equal(resultHash(kept.result), signed);
 
   // Model just the lookup response. The original tool result travels inside it.
-  const lookup = { outcome: 'occurred', replayed: true, answer: structuredClone(kept.result) };
-  const statement = lookup.answer._meta['ai.inite/paid-calls'];
+  const vectors = JSON.parse(readFileSync(new URL('./fixtures/paid-recovery.json', import.meta.url)));
+  const fields = id => vectors.find(row => row.case === id).lookup;
+  const lookup = { ...fields(29), replayed: true, receipt: kept.receipt, savedResult: structuredClone(kept.result) };
+  assert.equal(lookup.outcome, 'occurred');
+  assert.equal(lookup.answer, 'available');
+  assert.equal(lookup.settlement.status, 'confirmed');
+  const statement = lookup.savedResult._meta['ai.inite/paid-calls'];
   assert.equal(statement.receipt.signature, kept.receipt);
-  assert.equal(resultHash(lookup.answer), signed);
-  const recovered = await outcome({ ...kept, receipt: statement.receipt.signature, result: lookup.answer });
+  assert.equal(resultHash(lookup.savedResult), signed);
+  const recovered = await outcome({ ...kept, receipt: statement.receipt.signature, result: lookup.savedResult });
   assert.equal(recovered.receipt, true);
   assert.equal(recovered.answer, true);
+  // The receipt remains verifiable after the answer is gone. Do not
+  // reconstruct the missing body or imply that its contents were checked.
+  const expired = { ...fields(32), receipt: lookup.receipt };
+  assert.equal(expired.answer, 'unavailable');
+  assert.equal(expired.outcome, lookup.outcome);
+  const { result, ...evidence } = kept;
+  const after = await verify({ ...evidence, receipt: expired.receipt });
+  assert.equal(after.receipt.resultHash, signed);
+  assert.equal(after.checks.find(c => c.name === 'receipt').ok, true);
+  assert.equal(after.checks.find(c => c.name === 'answer').ok, null);
+
   // A same-payment x402 retry can also mark the excluded charge statement.
   statement.replayed = true;
-  assert.equal(resultHash(lookup.answer), signed);
+  assert.equal(resultHash(lookup.savedResult), signed);
   statement.replayed = false;
 
   // Adding #20 metadata after signing changes the answer, even with the same content.
-  lookup.answer._meta['io.github.kingyewchoo/call-outcome'] = { outcome: 'occurred' };
-  assert.equal(resultHash(lookup.answer), 'bfd1f166db6ae06a0846c9c02121ed8a05c08eafe265d53e51b1946b13b3b5b2');
-  const checks = await outcome({ ...kept, result: lookup.answer });
+  lookup.savedResult._meta['io.github.kingyewchoo/call-outcome'] = { outcome: 'occurred' };
+  assert.equal(resultHash(lookup.savedResult), 'bfd1f166db6ae06a0846c9c02121ed8a05c08eafe265d53e51b1946b13b3b5b2');
+  const checks = await outcome({ ...kept, result: lookup.savedResult });
   assert.equal(checks.receipt, true);
   assert.equal(checks.answer, false);
+});
+
+test('one signed receipt supports independent unchecked, unavailable, mismatch and confirmed reports', async () => {
+  const kept = JSON.parse(readFileSync(new URL('./fixtures/base-mainnet-call.json',import.meta.url)));
+  const saved = JSON.parse(readFileSync(new URL('./fixtures/base-mainnet-call-chain.json',import.meta.url)));
+  const original = structuredClone(kept);
+  const rpc = 'https://node.example/path?label=test';
+  const observe = async options => (await verify(kept,options)).checks.find(check=>check.name==='chain');
+  const offline = await observe({});
+  assert.equal(offline.status,'unchecked');
+  assert.equal(offline.exhausted,false);
+  assert.equal(offline.source,'offline');
+  const mined = {...saved.receipt,transactionHash:saved.transaction,blockNumber:'0x'+saved.block.toString(16)};
+  const reader = receipt => async (_url,{body}) => {
+    const {method} = JSON.parse(body);
+    const result = {eth_getTransactionReceipt:receipt,eth_chainId:'0x2105',eth_blockNumber:'0x'+(saved.block+5).toString(16)}[method];
+    return Response.json({result});
+  };
+  for(const fetch of [reader(null),async()=>{throw Error('timeout')},async()=>Response.json({error:{code:-1}}),
+      async()=>new Response('offline',{status:503}),reader({status:'0x1'}),reader(saved.receipt)]) {
+    const missing=await observe({rpc,fetch});
+    assert.equal(missing.status,'unavailable');
+    assert.equal(missing.ok,false);
+    assert.equal(missing.exhausted,false);
+  }
+  const wrong=await observe({rpc,fetch:reader({...mined,status:'0x0'})});
+  assert.equal(wrong.status,'mismatch');
+  assert.equal(wrong.ok,false);
+  const confirmed=await observe({rpc,fetch:reader(mined)});
+  assert.equal(confirmed.status,'confirmed');
+  assert.equal(confirmed.confirmations,6);
+  assert.equal(confirmed.window.block,saved.block);
+  assert.equal(confirmed.source,'https://node.example');
+  assert.equal(confirmed.exhausted,true);
+  assert.ok(Number.isFinite(Date.parse(confirmed.checkedAt)));
+  assert.deepEqual(kept,original);
 });

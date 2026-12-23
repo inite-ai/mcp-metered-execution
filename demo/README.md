@@ -1,12 +1,45 @@
 # INITE paid MCP calls
 
 Run `npm start` in the repository root with Node.js 22+ and npm.
-The demo fits 80 × 24. At 108 × 24 a clickable outline appears beside
-the trace. At 120 × 30 it also groups the steps by phase and leaves room
-for a progress line and spacing. Selecting a step reuses the recorded run.
-Set `NO_COLOR=1` to disable highlighting. Press `/` for commands,
-Tab to complete, Enter to submit. The [Russian guide](GUIDE.ru.md)
-also opens with `/guide`. [Each step explained in Russian](STEPS.ru.md) is available through **RU** or `/ru N`. Use `/guide 4` for the two-minute script.
+For screen sharing, use an 80 × 24 terminal with a large font. Enter
+`/demo` for a simulation or `/fork` for a local Base fork. Both start
+in presentation mode. Use **←** and **→** to move between slides or
+**End** to jump to the final proof. The buyer and seller stay on opposite
+sides of the screen. For an edited copy the original stays on the left.
+
+Read the exchange below each diagram from top to bottom. On step 3 the
+agent finds the x402 offer in the refusal. Step 4 shows
+the selected terms in that reply. Billing combines the tool and argument
+digest with the seller’s amount, currency and payee, then adds a terms ID.
+The agent hashes the full terms and checks the seller’s signed offer locally.
+
+**Space** opens the captured JSON-RPC messages. Select a row marked **▸**
+to open that message directly. Inside the viewer use **← →** for messages,
+**↑ ↓** or **PgUp/PgDn** to scroll and **Tab** to jump between fields.
+On step 4 the viewer starts at the selected terms. **Home** shows the
+start of the reply. **Esc** or **Space** returns to the same slide.
+The viewer abbreviates duplicate JSON and long seller signatures.
+The payment signature is redacted before the trace leaves the worker.
+
+On step 5 **Space** opens the local wallet call. Use **→** to see the
+canonical nonce input, the EIP-3009 fields and the two entries for
+`params._meta`. The last tab opens at the two copies of the purchase
+key. **Home** scrolls to the start. No MCP request goes out on this step.
+
+The host generates `call_` plus 16 random bytes in hex for a new purchase.
+Retries reuse that key. The seller supplies the signed terms in reply #3.
+The wallet checks the quoted 0.02 USDC against the local 0.05 USDC cap
+from step 1. Both `authorization.value` and the outgoing `max.amount`
+equal the quoted 20000 atomic units. The local cap stays in the wallet.
+The wallet signs a transfer authorization whose nonce is the SHA-256
+digest of the canonical JSON object containing `operationKey` and `termsHash`.
+Slides abbreviate each key or digest. Verification uses the full values.
+Use `/trace` to switch to the detailed trace and back at the same step.
+Below 68 columns or 17 rows the console uses the scrollable trace.
+At 108 × 24 the detailed trace also has a clickable outline.
+Set `NO_COLOR=1` to disable highlighting. Press `/` for commands.
+The [Russian guide](GUIDE.ru.md) opens with `/guide`. Use `/ru N`
+for [individual steps](STEPS.ru.md) and `/guide 4` for the talk.
 
 ## One operationKey per purchase
 
@@ -104,20 +137,22 @@ separates transfer confirmation from the host waiting for delivery.
 These intervals are scripted for presentation. Enter or Esc skips the
 current wait. Direct jumps, inspection and piped output stay instant. Use `b`
 and Enter to go back. `/steps` lists steps and `/step 9` jumps to recovery.
-Click **Details** or use `/inspect 8` to see roles, hashes and raw amounts
+In the detailed trace, click **Details** or use `/inspect 8` to see roles, hashes and raw amounts
 in millionths of a USDC. Click **Back** or press Esc to return. `/roles`
 describes all participants. Inspection never re-executes the call.
 
-Click **MCP JSON** or use `/mcp N` for the recorded JSON-RPC messages.
+In the detailed trace, click **MCP JSON** or use `/mcp N` for the recorded JSON-RPC messages.
 Open `/mcp 2` to see the host declare x402 support on `server/discover` and
-Billing accept prepaid and x402. The host repeats its capability on
-`tools/list` and `tools/call` because this gateway is stateless. Both
-listings include the seller’s fixed price of two `ai.inite/credit` units.
+Billing confirm support. The host repeats its capability on
+`tools/list` and `tools/call` because this gateway is stateless.
+The host declares only x402. Billing calculates each tool's Base USDC price
+before replying. The catalogue shows `20000` atomic units (0.02 USDC).
+The agent checks the signed offer for the actual call and matches the
+payment method by name. The slides read the index from that reply.
 
 Steps 3 and 4 show **one exchange**. Request #3 carries no spending
 authorization. The seller returns a tool result with `isError: true`. The host reads
-the signed USDC amount from that same reply. It never converts credits
-or interprets an insufficient-credit message as a payment instruction.
+the signed USDC amount from that same reply.
 
 The paid trace uses [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
 with the official TypeScript SDK 2.4.0 stdio server. Every request carries
@@ -155,9 +190,9 @@ signatures. Use PgUp and PgDn to read the full exchange.
 | 0–35 s | 1–4 | The test wallet holds 1 USDC. Billing lists prices during discovery. One unsigned call gets a PaymentRequired result and a signed offer. The tool has yet to run. |
 | 35–55 s | 5–6 | The wallet checks a 0.05 USDC limit and signs the exact 0.02 USDC fee once. The harness changes only the amount on a copy to 0.01. Billing rejects the mismatch without a transfer. |
 | 55–75 s | 7–8 | Both screens show request #5. The server accepts the authorization and runs one lookup. The invoice still has 15 USDC due. On step 8 the server settles the 0.02 USDC fee and saves the result and receipt. The harness drops the reply. The observer sees it in `/mcp 8`. The host sees only ETIMEDOUT. |
-| 75–90 s | 9 | A new client process restores operationKey. The local lookup returns the original receipt and answer without sending any payment. Compare Receipt SHA-256 across steps 8, 9 and 13. |
+| 75–90 s | 9 | A new client process restores operationKey. The local lookup returns the original receipt and answer without sending any payment. Follow the same receipt fingerprint on steps 8, 9 and 13. |
 | 90–100 s | 10–13 | Change the purchase key to show a nonce mismatch. Restore the key and switch to invoice_status at the same fee. Billing rejects the different tool. Raise the catalogue price and retry with the original key. The recovered receipt still says 0.02 USDC. |
-| 100–120 s | 14–20 | Show one mutation and jump to `/step 20`. The verifier checks the same recovered invoice and receipt. Simulation uses seven checks. The fork adds a check against Anvil logs. |
+| 100–120 s | 14–20 | Show one mutation and press End to jump to step 20. The verifier checks the same recovered invoice and receipt. Simulation uses seven checks. The fork adds a check against Anvil logs. |
 
 ### Two different kinds of rejection
 
@@ -194,23 +229,161 @@ the supplied document. Neither name establishes control of a public domain.
 
 ## Check the scenarios
 
-`/scenarios` lists the matrix. Use `/run N`, `/run all`, `/case N`,
-`/coverage` and `/failures`. Eight cases exercise Billing, three mutate
-evidence, and one independently checks the Base example. Case 4 uses
-the same local lookup as step 9. Cases 2, 3 and 5 exercise Billing's
-existing x402 replay. Cases 10 and 12
-are **draft models** of client settlement before failed execution and
-credential-free MPP lookup. Case 12 first recovers the signed result, then
-discards the saved result and looks up the same purchase again. The second
-lookup reports `occurred` with `answer: "unavailable"` and the original
-receipt. The payment and execution counters stay at one. Neither model
-makes live MPP calls.
+Use **`/proposals`** for a protocol discussion. `/proposals 43` shows
+the client and server obligations under discussion when a write succeeds
+and payment fails. The JSON shows proposed lookup fields only. Read
+[the draft](../seps/0000-paid-calls.md#recovery-after-dispatch-proposal-for-discussion)
+and [portable examples](../verify/fixtures/paid-recovery.json). Opening
+a proposal requires no account, wallet, server process or RPC connection.
+
+Use `/scenarios 1` through `/scenarios 5` to browse. Enter advances one
+group and `b` goes back. Try `/run 40`, `/run 27-35` or `/run all`.
+`/case N` compares this session’s observation with the proposal where
+one exists. Enter returns to the list. `/coverage` summarizes this session.
+`/limits` lists reproduced limitations. A **LIMIT** counts as a successful
+reproduction, even when the observed reply differs from the proposal.
+`/failures` lists unexpected failures. These counts measure test execution
+only. They do not certify protocol conformance.
+
+| Cases | Question |
+| --- | --- |
+| 1–14 | Can the client verify and recover one purchase across retries, restarts, price changes and concurrent calls? |
+| 15–26 | What distinguishes a second purchase from a retry? How do stale offers, wallet policies and payment deadlines affect the call? |
+| 27–35 | What can a lookup establish before delivery, while processing, after settlement, after losing the answer and after a seller restart? |
+| 36–48 | Did the tool apply a write? Can the host distinguish a tool error, incomplete input, failed settlement and loss of the reply? |
+| 49 · 9d | Can the host recover after a restart and a price change without another signature, transfer or execution? |
+| 50 · scope | Can a delayed write commit after an exhaustive lookup found nothing? |
+| 51 · 9457 | Can an HTTP error or a diagnostic alone prompt the host to sign? |
+| 52 · held | Does a held instruction survive repeated recovery without losing who confirmed intent? |
+| 53 · race | Can two agents both sign one user instruction? |
+| 54–55 · signed, settled | What can a replacement recover after a signature or settlement? |
+| 56–57 · group, funded | Do independent purchases share one wallet cap across agent DIDs? |
+| 58 · eight | Can eight permitted workers consume one approval twice? |
+| 59 · claim | What survives a crash before the signer is called? |
+| 60 · tool | Can an in-flight request finish after its caller dies? |
+| 61 · authority | Can a second spender claim a task or read its result without permission? |
+| 62 · stale | Can two workers persist different keys against one approval? |
+| 63 · window | Can an exhaustive search of positions 0–2 resolve a purchase at position 3? |
+
+The 58 checks include 54 local runs using the pinned Billing code,
+three changes to copies of historical evidence and an independent Base
+snapshot check. Cases 19–23 exercise local wallet policy. Case 35 starts
+two seller processes in sequence and copies two simulated storage rows.
+It does not exercise a database crash. Cases 36, 40, 43 and 47 use a
+disposable `create_invoice` tool. An observer checks the ledger directly
+for exactly one draft. The test harness injects the failures.
+Submitted transactions and confirmed charges are counted separately.
+The local balance is derived from confirmed test rows.
+
+Run **`/run 9d`** (case 49) to compare recovery with a separately approved
+purchase. A replacement client reads the checkpoint and sees a revised signed
+offer. The original lookup restores the 0.02 USDC receipt. The **Recovery only**
+row reports the change in signer calls, tool runs and transfer submissions.
+All three must stay at zero and the confirmed balance must stay at 0.98 USDC.
+Only then does the harness simulate fresh approval for the same arguments at
+0.03 USDC with a different key. The two purchases total 0.05 USDC.
+Use `/case 9d` to review the observation without executing the scenario again.
+This local run uses a simulated chain. See the [interoperability proposal](https://github.com/modelcontextprotocol/financial-services-interest-group/issues/22#issuecomment-7779713397)
+for the separate client-settled example on Base Sepolia.
+
+Case 9d deliberately interrupts the first read of the saved answer. Billing
+returns `unknown` and `observation.exhausted: false`. A second lookup with
+the same key succeeds. Read `/mcp 9` in the main demo for the complete
+server response. The window covers the current record for this buyer,
+seller and key. It says nothing about the tool's history.
+
+**`/run scope`** compares two orders of
+events in a simulated invoice ledger. A delayed write can still commit after
+an empty search. In the control the ledger closes the operation first,
+rejects the late write and reports `none` after a complete read through closure.
+
+**`/run held`** delivers the same verified `occurred` reply to three consecutive
+client processes in each branch. The first exits after recording the original
+outcome. Its replacements read a local checkpoint. With no decision or a
+model suggestion, one instruction stays visible. An application-confirmed
+retry becomes a duplicate. For a separately approved second lookup, the
+first 0.02 USDC counts against the total budget. A 0.03 cap holds the
+instruction and a 0.05 cap permits one new 0.02 payment under a fresh key.
+The fixture supplies the local decisions and uses simulated settlement.
+**`/run 53-57`** uses one disposable user wallet. The fixture gives
+the user an opaque account ID and the wallet a separate ID. Each agent has its own
+signed test grant. The host separately controls which agents can work on
+each instruction. Both workers read the same initial snapshot in case 53.
+A single local commit claims the instruction, reserves the fee and stores
+the fresh `operationKey` before signing. The other worker sees the same key.
+
+Cases 54 and 55 terminate the requesting process after the second signature
+or after settlement, respectively. An explicitly authorized replacement
+uses the same seller account and looks up the persisted key. An unknown
+outcome keeps the fee reserved. A matching signed receipt completes the
+purchase. The wallet, broker and seller survive both process exits.
+
+In 56 and 57 each agent has its own approval for the same 0.02 USDC lookup.
+A 0.03 wallet cap admits one purchase. A 0.05 cap admits both under different
+keys. The host reserves funds before asking Billing to sign. The local
+Billing wallet also checks its own shared cap. A separate test calls
+Billing without the host guard and confirms that the second agent cannot
+reuse the first purchase key or exceed the cap with a new one.
+The harness uses a private directory
+per wallet and atomic hard links on one filesystem. It tests process loss
+and concurrent claims. Distributed coordination, power loss and live Auth
+or custody failover are outside the fixture.
+
+**`/run 58-61`** adds four controls. Case 58 gates eight processes on
+the same held snapshot. Run `node demo/repeat-races.mjs` from the root
+for 100 runs each of cases 62, 53 and 58. Each run has enough room for
+two purchases but only one approval. Both protected cases must produce
+one signature, tool execution and confirmed transfer.
+
+Case 59 stops the worker immediately after reservation. Case 60 pauses
+the original seller after the invoice tool returns, kills the requesting
+worker, checks for `unknown`, releases the seller and verifies the result
+under the same key. No authoritative outcome can mean an indefinite hold.
+
+Case 61 checks both claim and result access while pending and after
+settlement. Before an explicit continuation grant, agent B's read must
+produce zero seller lookups. After the grant, B verifies the original
+answer with one lookup. A separate buyer account submits the same key
+to the local Billing gateway while pending and after settlement. Both
+lookups return `unknown` without the answer or receipt. The fixture
+supplies both identities locally. This covers buyer scoping and local
+host policy. OAuth interoperability remains untested.
+
+**`/run stale`** uses an isolated test worker for the negative control.
+Both processes read one held instruction before either proceeds. Each
+persists an independent reservation without checking for an existing
+claim at commit. Both fees fit the 0.05 USDC cap. The harness requires
+two distinct stored keys before signing, two verified receipts and two
+confirmed local transfers. REPRODUCED means the intentional defect was
+observed. Compare with `/run race` (one transfer) and `/run funded`
+(two separate approvals). A stale status alongside a saved key must
+preserve the fee and permit recovery only.
+
+**`/run 9457`** pairs a simulated HTTP 503 with a local signed quote.
+The demo adds an optional `structuredContent.problem` to a copy of the
+refusal. This [proposed profile](../seps/0000-paid-calls.md#refusal)
+leaves the actual Billing response intact. Removing the challenge from
+`result._meta` prevents offer selection. No signature or transfer occurs.
+
+**`/run window`** models an interrupted read and a complete read of
+positions 0–2. Both miss the answer at 3. Trying either the original or
+a fresh key for the same approval leads only to a lookup of the original
+key. A later read through 3 finds the answer. Compare with `/run 9d`,
+where Billing actually checks a single retained record.
+
+The five models cover a payment without execution (10), recovery without
+retaining a one-use credential (12), an optional quote deadline (48)
+an authoritative ledger closing an operation (50) and range preservation (63).
+Case 12 drops the answer after successful recovery. A second lookup
+returns `occurred`, `answer: "unavailable"` and the original signed
+receipt. These models use no live MPP endpoint.
 
 `/check` works without dependencies. `/run 13` runs this repo’s second
 verifier against the saved transaction and recorded block timestamp.
 `/run 13 rpc` checks the same 39 conditions including seven on-chain
 checks against both mainnet.base.org and base-rpc.publicnode.com.
-Check the listed sources before describing a result as live.
+Each RPC has a dated observation with its own block height and confirmation
+count. An unavailable source leaves the two-source check incomplete.
 
 `/save recovered.json` writes a new private file containing the recovered
 test bundle. Verify it with `node verify/paid-call.mjs recovered.json`.
@@ -256,7 +429,7 @@ network access for npm, GitHub and Prisma. It uses `npm ci` with dependency
 scripts disabled in `demo/`, then explicitly generates the Prisma client
 without a database engine. No external database, separately cloned repo
 or account is required. The package lock pins
-[Billing at 98f18de](https://github.com/inite-ai/inite-billing-service/tree/98f18de9b8cb475b69faa7706661a87267101357).
+[Billing at a54a317](https://github.com/inite-ai/inite-billing-service/tree/a54a317531ebf36b63ba16df485c7e1ea1140ba3).
 Rehearse once while online. Subsequent runs reuse the local installation
 while the lockfile is unchanged. Each purchase runs in its own process,
 so signing keys and counters start fresh. A failed run leaves the last

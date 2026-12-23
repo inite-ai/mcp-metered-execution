@@ -1,5 +1,6 @@
 // Optional integration. Only the demo command loads Billing's in-memory gateway.
 // One process per run: Billing's demo installs a local tool and chain for the process.
+import { newOperationKey } from './operation.mjs';
 import { sellerEndpoint } from './seller-endpoint.mjs';
 import { purchaseRequest } from './invoices.mjs';
 import { makeWallet, perCallLimit } from './test-wallet.mjs';
@@ -10,7 +11,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { boundNonce } from '../verify/paid-call.mjs';
 
-import { paid, declared, selectOffer } from './protocol.mjs';
+import { paid, declared, selectOffer, captureMetadata } from './protocol.mjs';
 export { paid };
 // In the delegated wallet API, Billing builds this context from an INITE
 // Auth token. This harness calls the service directly with test identities.
@@ -20,14 +21,14 @@ const { name: tool, arguments: args } = purchaseRequest;
 const origin = 'https://billing.test';
 export const resource = origin + '/mcp/s/invoices';
 
-function load(root) {
+function load(root, testSeal) {
   if (!existsSync(resolve(root, 'scripts/paid-call-demo.ts'))) {
     throw Error(
       'Billing demo unavailable. See demo/README.md for --billing or run node demo/paid.mjs check.',
     );
   }
   if (process.argv.includes('--live')) throw Error('Live payments are disabled.');
-  process.env.KEY_SEAL_SECRET = randomBytes(32).toString('base64');
+  process.env.KEY_SEAL_SECRET = testSeal ?? randomBytes(32).toString('base64');
   const billing = createRequire(resolve(root, 'package.json'));
   billing('ts-node').register({
     transpileOnly: true,
@@ -62,11 +63,11 @@ async function createSeller(billing) {
 
   return { service, server, did, read };
 }
-async function invoiceBridge(billing, counts) {
+async function invoiceBridge(billing, counts, drafts) {
   // Count at the simulated boundaries, independently of the gateway's receipt.
   const transport = billing('./src/workers/pinned-post');
   const { openLedger } = await import('./invoice-client.mjs');
-  const ledger = await openLedger();
+  const ledger = await openLedger({ drafts });
   const exchanges = [];
   transport.postToPinnedAddress = async packet => {
     const message = JSON.parse(packet.body);
@@ -85,15 +86,20 @@ async function invoiceBridge(billing, counts) {
   return { ledger, transport, exchanges };
 }
 
-async function localSettlement(billing, { service, wallet, account, counts, node }) {
+async function localSettlement(billing, { service, wallet, account, counts, node, openingBalance }) {
   const settlements = service.x402Calls.settlements;
   if (node) await node.attach({ billing, settlements, account });
   const chain = (await settlements.relayer()).client;
-  // The stock demo chain has no balance ledger. Account for confirmed
-  // transfers once per transaction, using the actual authorization value.
-  const debits = new Map();
+  // Read mined rows independently of response delivery. Replays, late
+  // confirmations and dropped replies cannot manufacture or hide a debit.
+  const confirmed = async () => {
+    const rows = await service.prisma.x402Payment.findMany();
+    return rows.filter(row => row.status === 'mined' && row.payer === account.address.toLowerCase());
+  };
   wallet.usdcBalance =
-    node?.balance ?? (async () => 1_000_000n - [...debits.values()].reduce((a, b) => a + b, 0n));
+    node?.balance ??
+    (async () =>
+      (await confirmed()).reduce((balance, row) => balance - BigInt(row.settledRaw), openingBalance));
   const balance = async () => String(await wallet.usdcBalance(account.address));
   const submit = chain.sendRawTransaction;
   let tx;
@@ -103,14 +109,8 @@ async function localSettlement(billing, { service, wallet, account, counts, node
     return tx;
   };
 
-  function record(response) {
-    const transfer = response.result?._meta?.[paid]?.settlement;
-    if (transfer?.transaction && !transfer.status && !node) {
-      debits.set(transfer.transaction, BigInt(response.result._meta[paid].charged.amount));
-    }
-  }
   return {
-    record,
+    confirmed,
     balance,
     settlements,
     chain,
@@ -120,7 +120,7 @@ async function localSettlement(billing, { service, wallet, account, counts, node
   };
 }
 
-function buyer({ service, server, did, read }, { wallet, delegation, record, caller }) {
+function buyer({ service, server, did, read }, { wallet, delegation, caller }) {
   const send = sellerEndpoint({ service, server }, caller);
   let id = 0;
   const rpc = (method, params) => ({ jsonrpc: '2.0', id: ++id, method, params });
@@ -136,7 +136,6 @@ function buyer({ service, server, did, read }, { wallet, delegation, record, cal
     const response = await send(message);
     if (response.result) assert.equal(response.result.resultType, 'complete', 'Expected complete MCP result');
     assert.equal(response.id, message.id, 'MCP response id mismatch');
-    record(response);
     return response;
   }
 
@@ -162,20 +161,23 @@ function buyer({ service, server, did, read }, { wallet, delegation, record, cal
     };
   }
 
-  async function authorize(original) {
+  async function authorize(
+    original,
+    { operationKey = newOperationKey(), identity = delegation.identity } = {},
+  ) {
     const { hash, terms } = original;
     // One key identifies one intended purchase across transport retries.
     // Recompute the nonce independently to catch a wallet that signs the
     // right amount but fails to bind it to this quote and purchase key.
-    const operationKey = 'call_' + randomBytes(16).toString('hex');
-    const { meta } = await wallet.signToolPayment(delegation.identity, {
+    const input = {
       server: resource,
-      tool,
-      arguments: args,
-      paymentRequired: original.required,
+      tool: original.request.params.name,
+      arguments: original.request.params.arguments,
       maxAmount: perCallLimit,
       operationKey,
-    });
+      paymentRequired: original.required,
+    };
+    const { meta } = await wallet.signToolPayment(identity, input);
     const auth = meta['x402/payment'].payload.authorization;
     assert.equal(auth.nonce, boundNonce(hash, operationKey));
     assert.equal(meta[paid].termsHash, hash);
@@ -187,20 +189,31 @@ function buyer({ service, server, did, read }, { wallet, delegation, record, cal
     assert.equal(meta[paid].max.amount, auth.value);
     assert.equal(auth.to.toLowerCase(), terms.payee.toLowerCase());
 
-    return { operationKey, meta, auth };
+    // This is a local service call. Only the public input and redacted
+    // output enter the trace. The delegation context stays in this worker.
+    return { operationKey, meta, auth, wallet: { input, meta: captureMetadata(meta) } };
   }
 
-  return { rpc, request, dispatch, call, quote, authorize };
+  return { rpc, request, dispatch, send, call, quote, authorize };
 }
 
 // Each worker owns one in-memory seller, one wallet and one ledger.
-/** @param {{node?:any,subject?:string}} [options] */
+/** @typedef {{node?:any,subject?:string,drafts?:boolean,openingBalance?:bigint,
+ *   testSeal?:string,sharedCap?:string,signatureLimit?:number,limits?:{daily?:string,monthly?:string,perPayment?:string}}} RigOptions
+ * @param {RigOptions} [options] */
 export async function createRig(root, options = {}) {
-  const billing = load(root);
+  const billing = load(root, options.testSeal);
   const { callFingerprint, usdcUnit } = billing('./src/mcp/mcp-x402-calls');
   const seller = await createSeller(billing);
   const counts = { signatures: 0, executions: 0, submissions: 0 };
-  const { wallet, account, delegation } = makeWallet(billing, { counts, origin, subject: options.subject });
+  const { wallet, account, delegation } = makeWallet(billing, {
+    counts,
+    origin,
+    subject: options.subject,
+    signatureLimit: options.signatureLimit,
+    limits: options.limits,
+    sharedCap: options.sharedCap,
+  });
   delegation.enter(delegation.identity);
 
   const settlement = await localSettlement(billing, {
@@ -209,11 +222,22 @@ export async function createRig(root, options = {}) {
     wallet,
     counts,
     node: options.node,
+    openingBalance: options.openingBalance ?? 1_000_000n,
   });
   const caller = { userId: 'demo', roles: [], isService: false };
-  const client = buyer(seller, { wallet, delegation, record: settlement.record, caller });
-  const bridge = await invoiceBridge(billing, counts);
+  const client = buyer(seller, { wallet, delegation, caller });
+  const bridge = await invoiceBridge(billing, counts, options.drafts);
   return {
+    // Worker-only fixtures for fault injection. They never enter a trace.
+    store: seller.service.prisma,
+    // Separate authenticated buyer scope in the local gateway fixture.
+    otherBuyer: { rpc: client.rpc, dispatch: sellerEndpoint(seller, { ...caller, userId: 'other-buyer' }) },
+    clock: now => {
+      const calls = seller.service.x402Calls;
+      const begin = calls.begin.bind(calls);
+      calls.begin = input => begin({ ...input, now });
+    },
+    openingBalance: options.openingBalance ?? 1_000_000n,
     localRpc: options.node?.localRpc,
     ...bridge,
     ...client,
@@ -237,6 +261,7 @@ export async function createRig(root, options = {}) {
     server: seller.server,
     did: seller.did,
     balance: settlement.balance,
+    confirmed: settlement.confirmed,
     chain: settlement.chain,
     settlements: settlement.settlements,
     get tx() {

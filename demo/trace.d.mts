@@ -20,7 +20,12 @@ type RecoveredCall = Call &
 export type Wire = [route: string, message: Record<string, unknown>][];
 type LocalSteps = {
   discover: {
-    tools: { name: string; description: string; price: { amount: string; unit: string } }[];
+    tools: {
+      name: string;
+      description: string;
+      chargesErrors?: boolean;
+      price: { amount: string; unit: string };
+    }[];
     supported: string[];
     accepted: string[];
     server: string;
@@ -63,6 +68,7 @@ type LocalSteps = {
   authorize: Call &
     Payment &
     Agent & {
+      wallet: { input: Record<string, unknown>; meta: Record<string, any> };
       validBefore: string;
       validUntil: string | null;
       challengeId: number;
@@ -119,6 +125,12 @@ type LocalSteps = {
   replayAfterReprice: RecoveredCall & { newPrice: string };
   recover: RecoveredCall & {
     checkpoint: { operationKey: string; termsHash: string };
+    observation: {
+      source: string;
+      window: { kind: string; operationKey: string };
+      checkedAt: string;
+      exhausted: boolean;
+    };
     savedBy: number;
     restoredBy: number;
   };

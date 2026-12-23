@@ -33,3 +33,16 @@ export function invoiceBalance(invoiceId) {
     structuredContent: { invoiceId, amountDue, currency },
   };
 }
+
+// Every execution creates another local draft. No operation key reaches
+// this function to mask a second execution by the seller.
+export function createDraft(templateId) {
+  const template = invoices.get(templateId);
+  if (!template) throw Error('Unknown template');
+  const invoiceId = 'INV-' + (1042 + invoices.size);
+  invoices.set(invoiceId, { items: [...template.items], posted: [] });
+  return {
+    content: [{ type: /** @type {const} */ ('text'), text: 'Created draft ' + invoiceId }],
+    structuredContent: { invoiceId, templateId },
+  };
+}
