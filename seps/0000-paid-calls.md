@@ -454,8 +454,18 @@ A server MUST NOT sign a `resultHash` over a result whose text has an
 integer written out beyond 2^53 - 1, a repeated name or a lone surrogate,
 and a verifier MUST refuse to hash one, reading the text and not the
 parsed value. The reference verifier does (`strictParse`), with a test.
-What a server does with a tool that returned such a result is open
-question 12.
+
+A tool can still return such a result, and by then it has run. The server
+delivers the result and charges for the call, and its receipt carries no
+`resultHash` and the member `unattested` with the reason
+(`"result_not_hashable"`): the receipt proves the payment and the terms
+and says that it names no answer. A verifier reports that and fails
+nothing; it fails a receipt that carries both, and it fails unhashable
+text under a receipt that does name an answer. Charging is the choice
+made here because the work is done and the buyer has the answer, and
+because a call that is free whenever the tool prints a large number is
+free to whoever can lead it to print one. Built on the INITE gateway in
+inite-ai/inite-billing-service pull request 378, in review.
 One vector, from the review of this text (FSIG issue 22): the result
 `{"content":[{"type":"text","text":"21 C, wind 4 m/s"}],"structuredContent":{"tempC":21.0,"windMs":4.0,"humidity":0.62}}`
 has `resultHash`
@@ -1272,34 +1282,29 @@ of it turned up.
 11. **Which group.** SEP-2007 had none. The Financial Services IG cannot
    sponsor and its charter excludes pricing discussions. A working group for
    payments does not exist.
-12. **A result that cannot be hashed.** The tool has run and returned
-   text with an integer beyond 2^53 - 1, a repeated name or a lone
-   surrogate. The server must not sign a `resultHash` for it. Does it
-   charge and sign a receipt with no `resultHash`, so the answer is
-   delivered and unattested, or refuse to charge for work already done?
-13. **A result that comes later.** A call answered with a task, as MCP
+12. **A result that comes later.** A call answered with a task, as MCP
    2026-07-28 allows, returns a handle first and the answer afterwards.
    Which of the two does `resultHash` cover, when is the call charged,
    and what does a cancellation in between cost? Nothing here says, and
    nothing is built.
-14. **A transfer that leaves the chain.** A receipt names a transaction
+13. **A transfer that leaves the chain.** A receipt names a transaction
    that a reorganization later drops. With the deadline cap of rule 6 the
    authorization may have expired by then and cannot be landed again. Who
    bears that, and how many confirmations a receipt should wait for, is
    not decided. `confirming` covers only the time before the first
    confirmation.
-15. **A receipt read years later.** `did:web` says who signs today. After
+14. **A receipt read years later.** `did:web` says who signs today. After
    a key is rotated or a domain lapses, an old receipt verifies only
    against a DID document the buyer kept. Should the receipt carry the
    key, or the seller publish its past keys with dates?
-16. **Hashes of small answers.** `resultHash` over "yes" or "no", or
+15. **Hashes of small answers.** `resultHash` over "yes" or "no", or
    `argumentsHash` over one city name, is found by trying the candidates,
    and receipts are shown to auditors. Does a receipt need a salt kept
    with the answer?
-17. **A refund has no binding.** A paid `not_executed` receipt leaves the
+16. **A refund has no binding.** A paid `not_executed` receipt leaves the
    seller owing money, and nothing ties a refund transfer to the
    operation it repays, so two refunds or none look alike on the rail.
-18. **A paid server behind a paid server.** A gateway that resells a paid
+17. **A paid server behind a paid server.** A gateway that resells a paid
    tool replaces the upstream's statement with its own, and the removal
    rule for `resultHash` drops the member either way. The upstream's
    receipt does not reach the buyer.

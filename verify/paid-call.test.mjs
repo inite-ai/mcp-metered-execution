@@ -546,3 +546,27 @@ test('text that two parsers read differently is refused before it is hashed', ()
   assert.deepEqual(strictParse(kept), JSON.parse(kept));
   assert.equal(canonical(strictParse(kept)), '{"a":[9007199254740991,-9007199254740991,1e+21,123456789012345680000,0,4.5],"b":"😀","c":[{"k":1},{"k":2}]}');
 });
+
+/**
+ * An answer no hash can name is still paid for and delivered: the seller signs
+ * a receipt that says so. The verifier reports it and fails nothing, and fails
+ * when unhashable text sits under a receipt that does name an answer.
+ */
+test('a receipt that says unattested names no answer; unhashable text under a resultHash fails', async () => {
+  const kept = bundle();
+  const honest = await verify(kept, { refusedText: 'the integer 12345678901234567890 is beyond 2^53 - 1' });
+  const answer = honest.checks.find((c) => c.name === 'answer');
+  assert.equal(answer.ok, false);
+  assert.match(answer.detail, /cannot be hashed/);
+  // The same checks with a receipt payload that says unattested: built here, so its
+  // signature is not the seller's and only the answer check is looked at.
+  const [head, body, sig] = kept.receipt.split('.');
+  const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+  delete payload.resultHash;
+  payload.unattested = 'result_not_hashable';
+  const said = { ...kept, receipt: [head, Buffer.from(canonical(payload)).toString('base64url'), sig].join('.') };
+  const seen = await verify(said, { refusedText: 'x' });
+  const reported = seen.checks.find((c) => c.name === 'answer');
+  assert.equal(reported.ok, null);
+  assert.match(reported.detail, /did not attest the answer: result_not_hashable/);
+});

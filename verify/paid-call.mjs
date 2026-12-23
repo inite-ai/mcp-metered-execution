@@ -26,6 +26,9 @@
  *   6. payer      the payment's nonce is SHA-256(JCS({operationKey, termsHash})) for receipt v2:
  *                 the payer's own signature covers these terms
  *   7. answer     `result` hashes to the receipt's `resultHash` (if given).
+ *                 A receipt that says `unattested` names no answer: reported,
+ *                 not failed. Text no hash can name under a receipt that does
+ *                 name an answer fails.
  *                 Hashed without `_meta["x402/payment-response"]` and without
  *                 the extension's own statement in `_meta`; a `_meta` that is
  *                 then empty is left out too
@@ -502,6 +505,19 @@ export async function verify(bundle, options = {}) {
       !conflict,
       conflict ? 'not_executed conflicts with result or resultHash' : 'no answer or resultHash, as required',
     );
+  } else if (r.unattested) {
+    // The seller ran the call, was paid and signed that it names no answer:
+    // the result's text is one no hash can name (see strictParse).
+    const conflict = Object.hasOwn(r, 'resultHash');
+    say(
+      'answer',
+      conflict ? false : null,
+      conflict
+        ? 'unattested conflicts with resultHash'
+        : `the seller did not attest the answer: ${r.unattested}`,
+    );
+  } else if (options.refusedText) {
+    say('answer', false, `the bundle cannot be hashed and the receipt names an answer: ${options.refusedText}`);
   } else if (bundle.result) {
     const validResult = matches('resultHash', canonicalResult(bundle.result), r.resultHash);
     say(
@@ -532,7 +548,8 @@ export function receiptSummary(report) {
   }
   const label = outcome === 'executed' ? 'executed' : outcome === undefined ? 'unspecified' : 'unrecognized';
   const checked = report.checks.some(c => c.name === 'answer' && c.ok === true);
-  return `Receipt outcome  ${label}. ${checked ? 'Answer matches the receipt.' : 'Answer unavailable for verification.'}`;
+  const unattested = report.receipt?.unattested;
+  return `Receipt outcome  ${label}. ${checked ? 'Answer matches the receipt.' : unattested ? `Answer not attested by the seller (${unattested}).` : 'Answer unavailable for verification.'}`;
 }
 
 async function main(argv) {
@@ -546,14 +563,23 @@ async function main(argv) {
     console.error('--rpc requires an HTTP or HTTPS URL');
     process.exit(2);
   }
+  // A bundle whose text cannot be hashed is still read: its receipt may say
+  // the answer is unattested, which is the one case where that is honest.
+  const text = readFileSync(file, 'utf8');
   let bundle;
+  let refusedText;
   try {
-    bundle = strictParse(readFileSync(file, 'utf8'));
+    bundle = strictParse(text);
   } catch (error) {
-    console.error(`${file}: ${error.message}`);
-    process.exit(2);
+    refusedText = error.message;
+    try {
+      bundle = JSON.parse(text);
+    } catch {
+      console.error(`${file}: ${error.message}`);
+      process.exit(2);
+    }
   }
-  const outcome = await verify(bundle, { rpc, fetchDid: argv.includes('--fetch-did') });
+  const outcome = await verify(bundle, { rpc, fetchDid: argv.includes('--fetch-did'), refusedText });
   console.log(receiptSummary(outcome));
   const chain = outcome.checks.find(c => c.name === 'chain');
   if (chain) {

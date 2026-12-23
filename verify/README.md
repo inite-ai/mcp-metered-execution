@@ -109,5 +109,7 @@ serializer keeps `21.0` signs a hash no verifier reproduces. A bundle
 whose text holds an integer written out beyond 2^53 - 1, a name used twice
 in one object or a string with a lone surrogate is refused before anything
 is hashed: a parser changes such text on the way in, and the hash would no
-longer name one answer. A DID document
+longer name one answer. The one exception is a receipt that says
+`unattested`: the seller was paid, delivered such an answer and signed that
+it names none, and the verifier reports that instead of failing. A DID document
 says who signs today, not who signed last year: keep it with the receipt.
