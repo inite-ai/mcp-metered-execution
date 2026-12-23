@@ -665,9 +665,11 @@ and this extension's authorization with `method: "x402"`, `max` and
    the offer's payee the signed amount, the call is paid: the server runs
    it and names that transaction in the receipt, or signs `not_executed`
    under rule 5 of the client-settles rules. A payer treats a reverted
-   transaction inside the window as unknown, never as unpaid. Not built on
-   the INITE gateway when this was written; see the Reference
-   Implementation table.
+   transaction inside the window as unknown, never as unpaid. On the INITE
+   gateway this is inite-ai/inite-billing-service pull request 377, in
+   review: before the work it honours only a payment bound by its nonce
+   (rule 4), because every other member of a landed payment can be read
+   off the chain; after the work it honours the claim it already held.
 7. **The statement names the settlement.** `charged` is the amount settled.
    `settlement` repeats `transaction`, `network` and `payer` from the
    `SettlementResponse`. If the server answered before the transaction was
