@@ -465,7 +465,7 @@ text under a receipt that does name an answer. Charging is the choice
 made here because the work is done and the buyer has the answer, and
 because a call that is free whenever the tool prints a large number is
 free to whoever can lead it to print one. Built on the INITE gateway in
-inite-ai/inite-billing-service pull request 378, in review.
+inite-ai/inite-billing-service pull request 378, merged.
 One vector, from the review of this text (FSIG issue 22): the result
 `{"content":[{"type":"text","text":"21 C, wind 4 m/s"}],"structuredContent":{"tempC":21.0,"windMs":4.0,"humidity":0.62}}`
 has `resultHash`
@@ -676,8 +676,8 @@ and this extension's authorization with `method: "x402"`, `max` and
    it and names that transaction in the receipt, or signs `not_executed`
    under rule 5 of the client-settles rules. A payer treats a reverted
    transaction inside the window as unknown, never as unpaid. On the INITE
-   gateway this is inite-ai/inite-billing-service pull request 377, in
-   review: before the work it honours only a payment bound by its nonce
+   gateway this is inite-ai/inite-billing-service pull request 377,
+   merged: before the work it honours only a payment bound by its nonce
    (rule 4), because every other member of a landed payment can be read
    off the chain; after the work it honours the claim it already held.
 7. **The statement names the settlement.** `charged` is the amount settled.
